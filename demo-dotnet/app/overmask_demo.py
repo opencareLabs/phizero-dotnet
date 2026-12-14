@@ -15,7 +15,6 @@ from collections import Counter
 from pathlib import Path
 
 from phizero.evals import fake_patients
-from phizero.fuzzy import similar
 
 run = Path(sys.argv[1])
 o, v = run / "out", run / "vault"
