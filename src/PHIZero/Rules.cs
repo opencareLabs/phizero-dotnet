@@ -44,6 +44,7 @@ public static class Rules
     public static int FuzzyMinLen { get; } = (int)Num(F["min_len"]);
     public static IReadOnlySet<string> StreetWords { get; } = List(F["street_words"]).Select(Str).ToHashSet();
     public static IReadOnlySet<string> StopWords { get; } = List(F["stop_words"]).Select(Str).ToHashSet();
+    public static IReadOnlyList<string> DrugSuffixes { get; } = List(F["drug_suffixes"]).Select(Str).ToList();
 
     public static IReadOnlyDictionary<string, string> Neutral { get; } =
         Map(Doc["neutral"]).ToDictionary(kv => Str(kv.Key), kv => Str(kv.Value));

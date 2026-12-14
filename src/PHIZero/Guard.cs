@@ -144,7 +144,8 @@ public sealed class PHISession
         foreach (var w in words)
         {
             var lw = w.ToLowerInvariant();
-            if (w.Length < 3 || !char.IsUpper(w[0]) || !UnsureWord.IsMatch(w) || Fuzzy.Common.Contains(lw) || Fuzzy.Stop.Contains(lw)) continue;
+            if (w.Length < 3 || !char.IsUpper(w[0]) || !UnsureWord.IsMatch(w) || Fuzzy.Common.Contains(lw) || Fuzzy.Stop.Contains(lw)
+                || Fuzzy.DrugLike(lw)) continue;
             foreach (Match m in Regex.Matches(bare, $"(?<![A-Za-z]){Regex.Escape(w)}(?![A-Za-z])", RegexOptions.CultureInvariant))
                 outp.Add(new Hit(m.Index, m.Index + m.Length, "NAME"));
         }

@@ -68,6 +68,13 @@ public static class Fuzzy
         return best;
     }
 
+    /// <summary>A 7+ letter word ending like a drug name ("Listenapril"): never taken as a name.</summary>
+    public static bool DrugLike(string word)
+    {
+        var w = word.ToLowerInvariant();
+        return w.Length >= 7 && Rules.DrugSuffixes.Any(s => w.EndsWith(s, StringComparison.Ordinal));
+    }
+
     public static bool Similar(string heard, string known) => Score(heard.ToLowerInvariant(), known.ToLowerInvariant()) > 0;
 
     /// <summary>(start, end, letters) for each heard word, plus pairs split by a hyphen or a short piece.</summary>

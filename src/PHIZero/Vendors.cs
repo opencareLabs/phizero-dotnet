@@ -71,7 +71,8 @@ public static class Vendors
     {
         var outp = new List<VendorFinding>();
         e.Settings.TryGetValue("baa_or_dpa", out var baa);
-        if (e.PhiAllowed && e.Endpoint is not ("inproc" or "local") && !True(baa))
+        e.Settings.TryGetValue("self_hosted", out var self);  // a service you run on your own closed network
+        if (e.PhiAllowed && e.Endpoint is not ("inproc" or "local") && !True(baa) && !True(self))
             outp.Add(new(e.Name, e.Vendor ?? "?", "baa_or_dpa", Repr(baa), "fail",
                 "This remote engine is allowed PHI but no signed BAA (US) or DPA (EU/UK) is recorded. Set baa_or_dpa: true only after signing.",
                 "45 CFR 164.502(e); GDPR Art 28"));

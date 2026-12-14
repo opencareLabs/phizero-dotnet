@@ -91,6 +91,8 @@ public sealed class Detector
                 (a, b) = TrimNameEdges(text, a, b);
                 if (b <= a) continue;
             }
+            else if (label == "LOCATION" && StreetOnly(text[a..b]))
+                continue;  // "the pharmacy on Main Street": a street with no house number (spaCy calls it a facility, not a place)
             else if (label == "URL" && CodeFileFull.IsMatch(text[a..b].Trim()))
                 continue;  // "lk_agent.py" in a log line is a source file, not a web address
             else if (label == "ID_NUMBER" && Rules.TraceLine.IsMatch(text[..a]))
@@ -145,7 +147,7 @@ public sealed class Detector
         bool Namey(int x, int y)
         {
             var w = new string(text[x..y].ToLowerInvariant().Where(c => c is >= 'a' and <= 'z').ToArray());
-            return char.IsUpper(text[x]) && !Fuzzy.Common.Contains(w) && !Fuzzy.Stop.Contains(w);
+            return char.IsUpper(text[x]) && !Fuzzy.Common.Contains(w) && !Fuzzy.Stop.Contains(w) && !Fuzzy.DrugLike(w);
         }
         var outp = new List<Span>();
         foreach (var s in spans)
@@ -179,12 +181,18 @@ public sealed class Detector
         {
             var w = text[t.S..t.E];
             var lw = w.ToLowerInvariant();
-            return Fuzzy.Stop.Contains(lw) || !Alpha.IsMatch(w) || (Fuzzy.Common.Contains(lw) && char.IsLower(w[0]));
+            return Fuzzy.Stop.Contains(lw) || !Alpha.IsMatch(w) || (Fuzzy.Common.Contains(lw) && char.IsLower(w[0])) || Fuzzy.DrugLike(lw);
         }
         while (toks.Count > 0 && Drop(toks[0])) toks.RemoveAt(0);
         while (toks.Count > 0 && Drop(toks[^1])) toks.RemoveAt(toks.Count - 1);
         if (toks.Count == 0) return (a, a);
         return (Math.Max(a, toks[0].S), Math.Min(b, toks[^1].E));
+    }
+
+    static bool StreetOnly(string piece)
+    {
+        var words = Lower.Matches(piece.ToLowerInvariant()).Select(m => m.Value).ToList();
+        return words.Count >= 2 && Rules.StreetWords.Contains(words[^1]) && !piece.Any(char.IsDigit);
     }
 
     /// <summary>The digits sit inside one identifier of 3+ letter-led parts joined by - or _.</summary>

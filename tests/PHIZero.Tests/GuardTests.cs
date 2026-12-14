@@ -159,6 +159,11 @@ public class GuardTests
         Assert.Throws<PHIBlockedException>(() => SpeechEngines.Require(pol, "not-there", "tts"));
         Assert.Throws<PHIBlockedException>(() => SpeechEngines.Require(pol, "cloud-tts", "stt"));
         Assert.Equal("local-piper", SpeechEngines.Require(pol, "local-piper", "tts").Name);
+        // a PHI-allowed service on the network needs a BAA/DPA, unless you run it yourself
+        var own = new Engine { Name = "own", Kind = "tts", PhiAllowed = true, Endpoint = "https://localtts:8443/tts" };
+        Assert.Contains(Vendors.CheckEngine(own), x => x.Setting == "baa_or_dpa");
+        own.Settings["self_hosted"] = "true";
+        Assert.Empty(Vendors.CheckEngine(own));
     }
 
     [Fact]
