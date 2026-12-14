@@ -1,9 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <PackageId>PHIZero.Azure</PackageId>
+    <RootNamespace>PHIZero.Azure</RootNamespace>
+    <Description>Optional Azure parts for PHIZero: Azure Health Data Services de-identification as an extra finder (off by default), and Azure AI Speech SDK allow-list and audio-logging checks with PHI-aware TTS routing.</Description>
   </PropertyGroup>
 
   <ItemGroup>
