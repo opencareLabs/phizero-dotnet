@@ -117,7 +117,7 @@ public sealed class Detector
             spans.Add(new Span(a, b, label, r.Score));
         }
         spans.AddRange(WholeAnswer(text, expected, spans));
-        spans = GrowNames(text, spans);
+        spans = GrowNames(text, spans).Where(s => !(s.Label == "NAME" && Rules.MedicineSlot(text, s.Start))).ToList();
         return Merge(spans.Select(s => Trim(text, s)).OfType<Span>().ToList());
     }
 

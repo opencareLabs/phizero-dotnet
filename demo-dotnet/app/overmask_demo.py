@@ -3,7 +3,7 @@
 For each caller turn, two counts of words missing from what the LLM received for that turn:
 * script words: words of the scripted sentence that are not PHI (not part of the fake patient's
   name, date of birth, address or spoken digits) and that Whisper really heard;
-* heard words: every word Whisper wrote that is not PHI and does not sound like a PHI word
+* PHI-free turns: on turns whose script has no PHI, every word Whisper wrote, garbled or not
   (this catches a garbled everyday word, such as "Listenapril" for lisinopril, being masked).
 Writes /out/overmask.json.
 Run inside the boundary (--network none): python overmask_demo.py /rundir
@@ -41,7 +41,7 @@ for r in reqs:
     last_n = len(users)
 patients = fake_patients(10)
 lost, total, turns, unmatched = Counter(), 0, 0, 0
-heard_lost, heard_total = Counter(), 0
+heard_lost, heard_total, clean_turns = Counter(), 0, 0
 for c, masked_users in zip(calls, groups, strict=False):
     pi = int(c["call"].split("-")[-3][1:])
     p = patients[pi]
@@ -49,16 +49,17 @@ for c, masked_users in zip(calls, groups, strict=False):
     heard = [json.loads(line)["heard"] for line in (v / f"heard-{c['call']}.jsonl").read_text().splitlines() if line.strip()]
     for t, h, m in zip(c["turns"], heard, masked_users, strict=False):
         turns += 1
-        # every heard word that is not PHI (and does not sound like it), missing from what the LLM got
-        left = Counter(words(TOKEN.sub(" ", m)))
-        for w in words(h):
-            if w in phi or any(len(x) >= 4 and (similar(w, x) or (len(w) >= 4 and w in x)) for x in phi):
-                continue
-            heard_total += 1
-            if left[w] > 0:
-                left[w] -= 1
-            else:
-                heard_lost[w] += 1
+        # turns whose script carries no PHI ("Hello, I need a refill of my lisinopril."): every word
+        # Whisper wrote, garbled or not, is a normal word; count the ones missing from what the LLM got
+        if not set(words(t["said"])) & phi:
+            clean_turns += 1
+            left = Counter(words(TOKEN.sub(" ", m)))
+            for w in words(h):
+                heard_total += 1
+                if left[w] > 0:
+                    left[w] -= 1
+                else:
+                    heard_lost[w] += 1
         have_h, have_m = Counter(words(h)), Counter(words(TOKEN.sub(" ", m)))
         for w in words(t["said"]):
             if w in phi or have_h[w] == 0:
@@ -72,7 +73,7 @@ for c, masked_users in zip(calls, groups, strict=False):
     unmatched += max(0, len(c["turns"]) - len(masked_users))
 res = {"turns_compared": turns, "turns_without_llm_request": unmatched,
        "script_words_not_phi": total, "script_words_masked": sum(lost.values()), "script_masked": dict(lost.most_common()),
-       "heard_words_not_phi": heard_total, "heard_words_masked": sum(heard_lost.values()),
-       "heard_masked": dict(heard_lost.most_common())}
+       "phi_free_turns": clean_turns, "phi_free_turn_words_heard": heard_total,
+       "phi_free_turn_words_masked": sum(heard_lost.values()), "phi_free_turn_masked": dict(heard_lost.most_common())}
 (o / "overmask.json").write_text(json.dumps(res, indent=1))
 print(json.dumps(res))

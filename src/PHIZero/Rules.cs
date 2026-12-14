@@ -37,6 +37,10 @@ public static class Rules
     public static Regex CodeFile { get; } = Rx(Doc["code_file"]);
     public static Regex TraceLine { get; } = Rx(Doc["trace_line"]);
     public static Regex Slug { get; } = Rx(Doc["slug"]);
+    public static Regex NotNameBefore { get; } = Rx(Doc["not_name_before"]);
+
+    /// <summary>The word at <paramref name="start"/> follows "a refill of my ..." and the like: a medicine, not a name.</summary>
+    public static bool MedicineSlot(string text, int start) => NotNameBefore.IsMatch(text[..start]);
 
     static Dictionary<object, object> F => Map(Doc["fuzzy"]);
     public static double FuzzyHigh { get; } = Num(F["high"]);
