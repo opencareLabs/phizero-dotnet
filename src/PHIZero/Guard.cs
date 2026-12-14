@@ -143,9 +143,10 @@ public sealed class PHISession
         lock (_lock) words = _unsure.ToList();
         foreach (var w in words)
         {
-            var lw = w.ToLowerInvariant();
+            var lw = w.ToLowerInvariant().Replace("'", "");  // "I'm" -> "im", a stop word
+            var head = w.ToLowerInvariant().Split('\'')[0];    // "That's" -> "that"
             if (w.Length < 3 || !char.IsUpper(w[0]) || !UnsureWord.IsMatch(w) || Fuzzy.Common.Contains(lw) || Fuzzy.Stop.Contains(lw)
-                || Fuzzy.DrugLike(lw)) continue;
+                || Fuzzy.DrugLike(lw) || (w.Contains('\'') && (Fuzzy.Common.Contains(head) || Fuzzy.Stop.Contains(head)))) continue;
             foreach (Match m in Regex.Matches(bare, $"(?<![A-Za-z]){Regex.Escape(w)}(?![A-Za-z])", RegexOptions.CultureInvariant))
                 if (!Rules.MedicineSlot(bare, m.Index)) outp.Add(new Hit(m.Index, m.Index + m.Length, "NAME"));
         }
