@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <Authors>opencareLabs</Authors>
+    <Company>opencareLabs</Company>
+    <Copyright>Copyright 2026 opencareLabs</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/opencareLabs/phizero</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/opencareLabs/phizero</RepositoryUrl>
+    <PackageTags>phi;hipaa;gdpr;pii;redaction;healthcare;voice-agent;llm-security</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);SKEXP0001;MEAI001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

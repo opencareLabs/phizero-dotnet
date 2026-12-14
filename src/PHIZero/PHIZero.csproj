@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>PHIZero</PackageId>
+    <RootNamespace>PHIZero</RootNamespace>
+    <Description>Keep patient data (PHI/ePHI) out of every hop of a healthcare AI pipeline, with proof. Microsoft.Extensions.AI guard, Semantic Kernel filters, log and trace scrubbing, transit and vendor checks. Not a compliance guarantee.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The shared rules and fake patients (spec/) and the common-word list, read by Python too. -->
+    <EmbeddedResource Include="..\..\..\spec\rules.yaml" LogicalName="PHIZero.rules.yaml" />
+    <EmbeddedResource Include="..\..\..\spec\fake-patients.yaml" LogicalName="PHIZero.fake-patients.yaml" />
+    <EmbeddedResource Include="..\..\..\src\phizero\data\common_en.txt" LogicalName="PHIZero.common_en.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PHIZero.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Compliance.Redaction" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Abstractions" Version="1.83.0" />
+    <PackageReference Include="OpenTelemetry" Version="1.22.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+
+</Project>
