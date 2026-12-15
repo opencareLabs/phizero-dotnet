@@ -15,6 +15,8 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Microsoft.Extensions.AI;
+using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.ChatCompletion;
 using OpenTelemetry;
 using OpenTelemetry.Trace;
 using PHIZero;
@@ -70,6 +72,15 @@ using var tracer = tpb.AddProcessor(new SimpleActivityExportProcessor(new JsonlS
 TranscriptStore? store = on ? new TranscriptStore("/vault/transcripts", Crypto.KeyFromEnv(policy.Transcripts.KeyEnv), policy.Transcripts.RetentionDays) : null;
 IChatClient vendor = new VendorChatClient(http, llmUrl);
 IChatClient chat = on ? new ChatClientBuilder(vendor).UsePHIZero(guard, "cloud-llm", o => (string)o!.AdditionalProperties!["call"]!).Build() : vendor;
+// CHAT=sk: the same vendor and model through Semantic Kernel, guarded by the PHIZero kernel filters only.
+Kernel? kernel = null;
+if (Env("CHAT", "meai") == "sk")
+{
+    var kb = Kernel.CreateBuilder();
+    kb.Services.AddSingleton<IChatCompletionService>(vendor.AsChatCompletionService());
+    kernel = kb.Build();
+    if (on) kernel.UsePHIZero(guard, "cloud-llm");
+}
 var histories = new Dictionary<string, List<ChatMessage>>();
 var ttsCounts = new Dictionary<string, int> { ["cloud-tts"] = 0, ["local-piper"] = 0 };
 var sentenceSplit = new Regex(@"(?<=[.!?])\s+");
@@ -97,8 +108,13 @@ app.MapPost("/turn", async (HttpRequest req) =>
         string? said = null;
         try
         {
-            var resp = await chat.GetResponseAsync(hist, new ChatOptions { AdditionalProperties = new() { ["call"] = call } });
-            said = on ? (string)resp.AdditionalProperties![PHIZeroChatClient.MaskedTextKey]! : resp.Text;
+            if (kernel is not null)
+                said = await SkTurn(kernel, call, hist);  // restored text; the TTS router finds the PHI in it
+            else
+            {
+                var resp = await chat.GetResponseAsync(hist, new ChatOptions { AdditionalProperties = new() { ["call"] = call } });
+                said = on ? (string)resp.AdditionalProperties![PHIZeroChatClient.MaskedTextKey]! : resp.Text;
+            }
         }
         catch (PHIBlockedException)
         {
@@ -198,6 +214,20 @@ async Task Canary(HttpClient h)
     }
     catch (Exception e) { res = "blocked: " + (e.InnerException?.GetType().Name ?? e.GetType().Name); }
     File.WriteAllText("/out/agent-canary.json", JsonSerializer.Serialize(new { canary = "https://api.openai.com/v1/models", result = res }));
+}
+
+// One Semantic Kernel turn: the history as a chat prompt; each text is a variable, so SK encodes it.
+static async Task<string> SkTurn(Kernel kernel, string call, List<ChatMessage> hist)
+{
+    var t = new System.Text.StringBuilder();
+    var args = new KernelArguments { [PHIZeroKernelFilter.SessionKey] = call };
+    for (int i = 0; i < hist.Count; i++)
+    {
+        t.Append($"<message role=\"{hist[i].Role.Value}\">{{{{$m{i}}}}}</message>\n");
+        args[$"m{i}"] = hist[i].Text;
+    }
+    var r = await kernel.InvokePromptAsync(t.ToString(), args);
+    return r.GetValue<string>() ?? "";
 }
 
 static string Env(string k, string d) => Environment.GetEnvironmentVariable(k) is { Length: > 0 } v ? v : d;

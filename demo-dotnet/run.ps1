@@ -5,7 +5,9 @@
 # 1) control: egress probes on a normal Docker network (proves the probes can see the internet)
 # 2) guarded: everything on an --internal network, PHIZero on
 # 3) unguarded: same, PHIZero off (shows the leak scan is not blind)
-param([switch]$Rebuild, [string[]]$Runs = @('guarded', 'unguarded'), [int]$Patients = 3, [string]$RunTag = '')
+# -Chat sk: the agent calls the model through Semantic Kernel (PHIZero kernel filters) instead of the IChatClient guard.
+param([switch]$Rebuild, [string[]]$Runs = @('guarded', 'unguarded'), [int]$Patients = 3, [string]$RunTag = '',
+      [ValidateSet('meai', 'sk')][string]$Chat = 'meai')
 $ErrorActionPreference = 'Continue'
 $here = $PSScriptRoot
 $root = Split-Path $here -Parent
@@ -55,7 +57,7 @@ foreach ($run in $Runs) {
   $d = Fresh $run
   Copy-Item "$c\out\probe.json" "$d\out\control-probe.json"
   New-Item -ItemType File -Force "$d\out\llm-replies.jsonl" | Out-Null
-  "{""mode"": ""local:$gguf"", ""agent"": ""dotnet""}" | Out-File -Encoding ascii "$d\out\llm-mode.json"
+  "{""mode"": ""local:$gguf"", ""agent"": ""dotnet"", ""chat"": ""$Chat""}" | Out-File -Encoding ascii "$d\out\llm-mode.json"
   $on = if ($run -eq 'guarded') { 'on' } else { 'off' }
   $patients = if ($run -eq 'guarded') { "$Patients" } else { '1' }
   $io = @('-v', "${d}\out:/out", '-v', "${d}\vault:/vault", '-v', "${d}\export:/export", '-v', "${d}:/rundir", '-v', "${certs}:/certs:ro")
@@ -68,7 +70,7 @@ foreach ($run in $Runs) {
   docker exec phz-llm python wait_llama.py
   docker run -d --name phz-cloudtts --network $net --network-alias cloudtts -e VG_ROLE=cloudtts @py $pyImg python cloudtts_stub.py | Out-Null
   docker run -d --name phz-localtts --network $net --network-alias localtts -e VG_ROLE=localtts @py $pyImg python localtts.py | Out-Null
-  docker run -d --name phz-agent --network $net --network-alias agent -e PHIZERO=$on -e PATIENTS=$patients `
+  docker run -d --name phz-agent --network $net --network-alias agent -e PHIZERO=$on -e PATIENTS=$patients -e CHAT=$Chat `
     -e PHIZERO_TRANSCRIPT_KEY=$tkey @io -v "${netModels}:/models:ro" $img | Out-Null
   $memLog = "$d\out\mem.csv"
   $mem = Start-Job -ArgumentList $memLog {

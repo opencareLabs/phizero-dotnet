@@ -41,6 +41,22 @@ public class GuardTests
     }
 
     [Fact]
+    public void QuestionForSeveralItemsDoesNotLabelTheWholeAnswer()
+    {
+        // Found by the clinic chat example: a model asked for three items at once and every answer
+        // was masked whole as a date of birth, so the model never saw a name or a phone token.
+        const string ask = "Could you please provide your full name, date of birth, and record number?";
+        Assert.Null(PHIZero.Detection.Detector.ExpectedLabel(ask));
+        Assert.Equal("DOB", PHIZero.Detection.Detector.ExpectedLabel("Can you confirm your date of birth?"));
+        var s = TestPaths.Guard().Session("multi-ask");
+        s.NoteAgentTurn(ask);
+        Assert.Equal("My name is [NAME_1].", s.Mask("My name is Marisol Quentaro."));
+        s.NoteAgentTurn(ask);
+        var phone = s.Mask("Also text me a reminder at 555-301-6613.");
+        Assert.StartsWith("Also text me a reminder at [PHONE_", phone);
+    }
+
+    [Fact]
     public void VaultIsEncryptedAtRest()
     {
         var v = new Vault();

@@ -14,4 +14,15 @@
     <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
   </ItemGroup>
 
+  <!-- A dotnet tool runs on desktop and server only: ONNX Runtime's iOS and Android bundles and its
+       Windows link libraries (*.lib) are not used at run time. Without this the tool package is 183 MB. -->
+  <Target Name="DropUnusedOnnxNatives" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('runtimes/ios/'))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('runtimes/android/'))
+                Or '%(ResolvedFileToPublish.Extension)' == '.lib'" />
+    </ItemGroup>
+  </Target>
+
 </Project>

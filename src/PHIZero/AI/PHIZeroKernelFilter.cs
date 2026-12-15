@@ -1,4 +1,7 @@
+using System.Net;
 using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.SemanticKernel;
 
 namespace PHIZero.AI;
@@ -32,9 +35,43 @@ public sealed class PHIZeroKernelFilter(PHIGuard guard, string llmEngine, string
         _promptFunctions.AddOrUpdate(context.Function, new object());
         if (context.RenderedPrompt is not { } prompt) return;
         var s = Session(context.Arguments);
-        var masked = s.Mask(prompt, "");
+        var masked = MaskChatPrompt(s, prompt);
         s.AssertClean(masked, llmEngine);
         context.RenderedPrompt = masked;
+    }
+
+    static readonly Regex MessageTag = new(@"<message\b(?<attrs>[^>]*)>(?<body>.*?)</message>",
+        RegexOptions.Singleline | RegexOptions.CultureInvariant);
+    static readonly Regex RoleAttr = new(@"\brole\s*=\s*""(?<role>[^""]*)""", RegexOptions.CultureInvariant);
+
+    /// <summary>A chat prompt (&lt;message role="..."&gt; tags) is masked one message at a time, each
+    /// user message with the assistant message before it as context, as the IChatClient guard does.
+    /// Without that, "Four four seven, two nine one" after "your record number?" lost its label.
+    /// Any other prompt is masked as one text with no context.</summary>
+    static string MaskChatPrompt(PHISession s, string prompt)
+    {
+        if (!MessageTag.IsMatch(prompt)) return s.Mask(prompt, "");
+        var sb = new StringBuilder();
+        int at = 0;
+        string prevAssistant = "";
+        foreach (Match m in MessageTag.Matches(prompt))
+        {
+            sb.Append(s.Mask(prompt[at..m.Index], ""));  // text between tags, if any
+            var role = RoleAttr.Match(m.Groups["attrs"].Value) is { Success: true } r ? r.Groups["role"].Value : "";
+            var body = m.Groups["body"];
+            var ctx = role == "user" ? prevAssistant : "";
+            // SK HTML-encodes variable values ("O'Callaghan" -> "O&#39;Callaghan"); mask the plain text,
+            // then encode it again. A body with child tags (<text>, <image>) is masked as it is.
+            var masked = body.Value.Contains('<')
+                ? s.Mask(body.Value, ctx)
+                : WebUtility.HtmlEncode(s.Mask(WebUtility.HtmlDecode(body.Value), ctx));
+            sb.Append(prompt, m.Index, body.Index - m.Index)
+              .Append(masked)
+              .Append(prompt, body.Index + body.Length, m.Index + m.Length - body.Index - body.Length);
+            if (role == "assistant") prevAssistant = WebUtility.HtmlDecode(body.Value);
+            at = m.Index + m.Length;
+        }
+        return sb.Append(s.Mask(prompt[at..], "")).ToString();
     }
 
     public async Task OnFunctionInvocationAsync(FunctionInvocationContext context, Func<FunctionInvocationContext, Task> next)

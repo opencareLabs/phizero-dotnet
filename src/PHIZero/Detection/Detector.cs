@@ -62,14 +62,22 @@ public sealed class Detector
         return [new RulesFinder(), new BuiltinFinder(), ner];
     }
 
-    /// <summary>Label the answer will carry, judged from what the other speaker just asked.</summary>
+    /// <summary>Label the answer will carry, judged from what the other speaker just asked.
+    /// A question that asks for more than one item ("your full name, date of birth and record number")
+    /// gives no single label: the answer may hold any of them.</summary>
     public static string? ExpectedLabel(string? previousTurn)
     {
         if (string.IsNullOrEmpty(previousTurn)) return null;
         var t = previousTurn.Trim();
         var tail = t.Length > 160 ? t[^160..] : t;
-        foreach (var (rx, label) in Rules.Ask) if (rx.IsMatch(tail)) return label;
-        return null;
+        string? expected = null;
+        foreach (var (rx, label) in Rules.Ask)
+        {
+            if (!rx.IsMatch(tail)) continue;
+            if (expected is not null && expected != label) return null;
+            expected = label;
+        }
+        return expected;
     }
 
     static int Digits(string s) => NumW.Matches(s).Count + Double.Matches(s).Count + 2 * Triple.Matches(s).Count;
