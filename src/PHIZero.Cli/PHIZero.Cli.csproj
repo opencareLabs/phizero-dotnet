@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackageId>PHIZero.Cli</PackageId>
+    <AssemblyName>PHIZero.Cli</AssemblyName>
+    <RootNamespace>PHIZero.Cli</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>phizero</ToolCommandName>
+    <Description>PHIZero command line (dotnet tool): `phizero check` (transit locks and vendor settings in a policy) and `phizero report` (the proof report, same JSON as the Python package).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
+  </ItemGroup>
+
+  <!-- A dotnet tool runs on desktop and server only: ONNX Runtime's iOS and Android bundles and its
+       Windows link libraries (*.lib) are not used at run time. Without this the tool package is 183 MB. -->
+  <Target Name="DropUnusedOnnxNatives" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('runtimes/ios/'))
+                Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\', '/').StartsWith('runtimes/android/'))
+                Or '%(ResolvedFileToPublish.Extension)' == '.lib'" />
+    </ItemGroup>
+  </Target>
+
+</Project>

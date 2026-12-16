@@ -1,0 +1,40 @@
+# .NET demo policy: everything runs on one Docker --internal network, fake data only.
+# The same schema as the Python demo (demo/policy.yaml); the local TTS is a Piper server on the
+# closed network instead of in-process.
+version: 1
+detection:
+  language: en
+  allow_words: ["Riverside Family Clinic", "Tuesday"]
+engines:
+  - name: local-whisper        # Whisper.net in the agent process
+    kind: stt
+    phi_allowed: true
+    endpoint: inproc
+  - name: cloud-llm            # stub standing in for a hosted LLM: gets tokens only
+    kind: llm
+    endpoint: https://llm:8443/v1/chat
+    vendor: openai
+    settings: {zero_data_retention: true}
+    ca_file: /certs/ca.pem
+  - name: cloud-tts            # stub standing in for a hosted TTS: gets clean sentences only
+    kind: tts
+    endpoint: https://cloudtts:8443/tts
+    vendor: elevenlabs
+    settings: {enable_logging: false}
+    ca_file: /certs/ca.pem
+  - name: local-piper          # self-hosted Piper on the closed network: may speak PHI
+    kind: tts
+    phi_allowed: true
+    endpoint: https://localtts:8443/tts
+    settings: {self_hosted: true}
+    ca_file: /certs/ca.pem
+tts_on_phi: route_local
+local_tts: local-piper
+transit:
+  min_tls: "1.2"
+transcripts:
+  encrypt: true
+  key_env: PHIZERO_TRANSCRIPT_KEY
+  retention_days: 30
+export:
+  allowed_enums: [pass, fail, blocked, connected, allowed]

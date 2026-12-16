@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>PHIZero.Azure</PackageId>
+    <RootNamespace>PHIZero.Azure</RootNamespace>
+    <Description>Optional Azure parts for PHIZero: Azure Health Data Services de-identification as an extra finder (off by default), and Azure AI Speech SDK allow-list and audio-logging checks with PHI-aware TTS routing.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Health.Deidentification" Version="1.0.0" />
+    <PackageReference Include="Microsoft.CognitiveServices.Speech" Version="1.53.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
+  </ItemGroup>
+
+</Project>

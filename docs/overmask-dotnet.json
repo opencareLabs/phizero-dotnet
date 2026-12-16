@@ -1,0 +1,73 @@
+{
+  "code": "dotnet-v0.1",
+  "call_id_lines": 24,
+  "call_id_lines_with_id_masked": 0,
+  "known": {
+    "tool_result_lines": 60,
+    "non_phi_words": 310,
+    "non_phi_words_lost": 0,
+    "lost_words": {},
+    "name_words": 110,
+    "name_words_left": 0,
+    "samples": [
+      {
+        "in": "Booked Marisol Quentaro on Tuesday at ten AM.",
+        "out": "Booked [NAME_1] on Tuesday at ten AM."
+      },
+      {
+        "in": "Refill for Marisol Quentaro sent to the pharmacy on Main Street.",
+        "out": "Refill for [NAME_1] sent to the pharmacy on Main Street."
+      },
+      {
+        "in": "Reminder sent to Marisol for Friday.",
+        "out": "Reminder sent to [NAME_1] for Friday."
+      },
+      {
+        "in": "Called Marisol Quentaro back at noon.",
+        "out": "Called [NAME_1] back at noon."
+      },
+      {
+        "in": "Booked Marisol Quentaro on Tuesday",
+        "out": "Booked [NAME_1] on Tuesday"
+      },
+      {
+        "in": "Moved Marisol Quentaro to Monday morning.",
+        "out": "Moved [NAME_1] to Monday morning."
+      }
+    ]
+  },
+  "fresh": {
+    "tool_result_lines": 60,
+    "non_phi_words": 310,
+    "non_phi_words_lost": 0,
+    "lost_words": {},
+    "name_words": 110,
+    "name_words_left": 2,
+    "samples": [
+      {
+        "in": "Booked Marisol Quentaro on Tuesday at ten AM.",
+        "out": "Booked [NAME_1] on Tuesday at ten AM."
+      },
+      {
+        "in": "Refill for Marisol Quentaro sent to the pharmacy on Main Street.",
+        "out": "Refill for [NAME_1] sent to the pharmacy on Main Street."
+      },
+      {
+        "in": "Reminder sent to Marisol for Friday.",
+        "out": "Reminder sent to [NAME_1] for Friday."
+      },
+      {
+        "in": "Called Marisol Quentaro back at noon.",
+        "out": "Called [NAME_1] back at noon."
+      },
+      {
+        "in": "Booked Marisol Quentaro on Tuesday",
+        "out": "Booked [NAME_1] on Tuesday"
+      },
+      {
+        "in": "Moved Marisol Quentaro to Monday morning.",
+        "out": "Moved [NAME_1] to Monday morning."
+      }
+    ]
+  }
+}
