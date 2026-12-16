@@ -19,6 +19,10 @@ Nothing has been published to NuGet yet.
 - CI, CodeQL (C#), OpenSSF Scorecard, dependency review, SBOM and licence gate, and the tag-only release
   workflow now run here for .NET only.
 
+### Fixed
+- Demo agent: the `X-Call-Id` header must be a plain id before it names a `/vault` file (else 400), and logged
+  values cannot add log lines (CR/LF removed). Closes 5 CodeQL alerts (#2).
+
 ## [0.1.0] - unreleased work done in opencareLabs/phizero
 
 ### Added
