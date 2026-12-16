@@ -1,0 +1,14 @@
+# PHIZero policy for the clinic chat example. Fake data only.
+# The model is treated as a cloud model that may NOT get PHI, whichever provider appsettings.json
+# picks (the local model for tests, Azure OpenAI in production). It only ever sees tokens.
+version: 1
+detection:
+  language: en
+  allow_words: ["Riverside Family Clinic", "Tuesday"]
+engines:
+  - name: chat-llm
+    kind: llm
+    endpoint: https://YOUR-RESOURCE.openai.azure.com/openai/v1/   # placeholder, never called by the tests
+tools:
+  book_appointment: {allow_phi: [NAME, DOB]}   # the clinic's own booking system gets the real name and DOB
+  send_sms: {allow_phi: []}                    # a third-party SMS API gets no PHI

@@ -1,0 +1,9 @@
+.git
+models
+spec
+**/bin
+**/obj
+out
+demo-dotnet/runs
+demo-dotnet/certs
+examples/*/runs

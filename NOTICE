@@ -1,0 +1,13 @@
+PHIZero for .NET
+Copyright 2026 opencareLabs
+
+This product includes software developed by opencareLabs.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The PHIZero library embeds common_en.txt, fetched at build time from
+opencareLabs/phizero (src/phizero/data/common_en.txt). It is a list of
+lower-case words taken from the GPT-2 / Whisper byte-pair vocabulary
+(openai/gpt-2 and openai/whisper, MIT License, Copyright (c) OpenAI).
+
+The name finder model (Xenova/bert-base-NER, the ONNX export of
+dslim/bert-base-NER) is MIT-licensed. It is downloaded, not committed or packed.

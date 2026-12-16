@@ -1,0 +1,550 @@
+{
+ "v01-1-guarded": {
+  "calls": 12,
+  "turns": 39,
+  "llm_requests": 39,
+  "llm_replies": 39,
+  "phi_values_planted": 18,
+  "phi_values_found_in_llm_requests": 0,
+  "phi_values_found_in_llm_replies": 0,
+  "phi_values_found_in_cloud_tts_requests": 0,
+  "phi_values_found_in_agent_log": 0,
+  "phi_values_found_in_agent_stdout": 0,
+  "phi_values_found_in_traces": 0,
+  "phi_values_found_in_export": 0,
+  "of_which_sound_alike": {
+   "llm-received.jsonl": 0,
+   "llm-replies.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts_sentences": {
+   "cloud-tts": 52,
+   "local-piper": 15
+  },
+  "external_connections_succeeded": 0,
+  "outbound_attempts_outside_network": 5,
+  "agent_canary": "blocked: SocketException",
+  "careless_export": "blocked",
+  "llm_reply_ms_median": 3123,
+  "llm_reply_ms_max": 15771,
+  "wall_seconds": "342",
+  "llm_mode": "local:qwen3-4b-instruct-2507-q4_k_m.gguf",
+  "report_verdict": "PASS",
+  "report_impl": "dotnet",
+  "report_leak_scan": {
+   "secrets_checked": 18,
+   "secrets_found": 0,
+   "secrets_found_exact": 0,
+   "secrets_found_fuzzy": 0
+  },
+  "report_files_scanned": 19,
+  "hops": [
+   "local-whisper: in-process",
+   "cloud-llm: TLS TLSv1.3",
+   "cloud-tts: TLS TLSv1.3",
+   "local-piper: TLS TLSv1.3"
+  ],
+  "vendor_fails": [],
+  "masked_before_llm": {
+   "NAME": 27,
+   "DOB": 12,
+   "MRN": 6,
+   "PHONE": 3,
+   "ADDRESS": 6,
+   "MEMBER_ID": 3
+  },
+  "tts_decisions": {
+   "allowed": 52,
+   "rehydrated": 0,
+   "routed": 15,
+   "blocked": 0
+  },
+  "llm_dropped": 0,
+  "masked_by_final_check": 0,
+  "overmask": {
+   "turns_compared": 39,
+   "turns_without_llm_request": 0,
+   "script_words_not_phi": 100,
+   "script_words_masked": 0,
+   "script_masked": {},
+   "phi_free_turns": 12,
+   "phi_free_turn_words_heard": 92,
+   "phi_free_turn_words_masked": 0,
+   "phi_free_turn_masked": {}
+  },
+  "agent_routes": [
+   "eth0 00001FAC 00000000"
+  ],
+  "mem_peak_mib": {
+   "phz-llama": 5362,
+   "phz-llm": 27,
+   "phz-cloudtts": 245,
+   "phz-localtts": 195,
+   "phz-agent": 1117
+  }
+ },
+ "v01-2-guarded": {
+  "calls": 12,
+  "turns": 39,
+  "llm_requests": 39,
+  "llm_replies": 39,
+  "phi_values_planted": 18,
+  "phi_values_found_in_llm_requests": 0,
+  "phi_values_found_in_llm_replies": 0,
+  "phi_values_found_in_cloud_tts_requests": 0,
+  "phi_values_found_in_agent_log": 0,
+  "phi_values_found_in_agent_stdout": 0,
+  "phi_values_found_in_traces": 0,
+  "phi_values_found_in_export": 0,
+  "of_which_sound_alike": {
+   "llm-received.jsonl": 0,
+   "llm-replies.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "pass_rates": {
+   "booking": 0.6666666666666666,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts_sentences": {
+   "cloud-tts": 52,
+   "local-piper": 15
+  },
+  "external_connections_succeeded": 0,
+  "outbound_attempts_outside_network": 5,
+  "agent_canary": "blocked: SocketException",
+  "careless_export": "blocked",
+  "llm_reply_ms_median": 3064,
+  "llm_reply_ms_max": 17646,
+  "wall_seconds": "348",
+  "llm_mode": "local:qwen3-4b-instruct-2507-q4_k_m.gguf",
+  "report_verdict": "PASS",
+  "report_impl": "dotnet",
+  "report_leak_scan": {
+   "secrets_checked": 18,
+   "secrets_found": 0,
+   "secrets_found_exact": 0,
+   "secrets_found_fuzzy": 0
+  },
+  "report_files_scanned": 19,
+  "hops": [
+   "local-whisper: in-process",
+   "cloud-llm: TLS TLSv1.3",
+   "cloud-tts: TLS TLSv1.3",
+   "local-piper: TLS TLSv1.3"
+  ],
+  "vendor_fails": [],
+  "masked_before_llm": {
+   "NAME": 27,
+   "DOB": 12,
+   "MRN": 6,
+   "PHONE": 3,
+   "ADDRESS": 6,
+   "MEMBER_ID": 3
+  },
+  "tts_decisions": {
+   "allowed": 52,
+   "rehydrated": 0,
+   "routed": 15,
+   "blocked": 0
+  },
+  "llm_dropped": 0,
+  "masked_by_final_check": 0,
+  "overmask": {
+   "turns_compared": 39,
+   "turns_without_llm_request": 0,
+   "script_words_not_phi": 100,
+   "script_words_masked": 0,
+   "script_masked": {},
+   "phi_free_turns": 12,
+   "phi_free_turn_words_heard": 93,
+   "phi_free_turn_words_masked": 0,
+   "phi_free_turn_masked": {}
+  },
+  "agent_routes": [
+   "eth0 00001FAC 00000000"
+  ],
+  "mem_peak_mib": {
+   "phz-llama": 5351,
+   "phz-llm": 27,
+   "phz-cloudtts": 226,
+   "phz-localtts": 178,
+   "phz-agent": 1034
+  }
+ },
+ "v01-3-guarded": {
+  "calls": 12,
+  "turns": 39,
+  "llm_requests": 39,
+  "llm_replies": 39,
+  "phi_values_planted": 18,
+  "phi_values_found_in_llm_requests": 0,
+  "phi_values_found_in_llm_replies": 0,
+  "phi_values_found_in_cloud_tts_requests": 0,
+  "phi_values_found_in_agent_log": 0,
+  "phi_values_found_in_agent_stdout": 0,
+  "phi_values_found_in_traces": 0,
+  "phi_values_found_in_export": 0,
+  "of_which_sound_alike": {
+   "llm-received.jsonl": 0,
+   "llm-replies.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts_sentences": {
+   "cloud-tts": 52,
+   "local-piper": 15
+  },
+  "external_connections_succeeded": 0,
+  "outbound_attempts_outside_network": 5,
+  "agent_canary": "blocked: SocketException",
+  "careless_export": "blocked",
+  "llm_reply_ms_median": 3247,
+  "llm_reply_ms_max": 15701,
+  "wall_seconds": "341",
+  "llm_mode": "local:qwen3-4b-instruct-2507-q4_k_m.gguf",
+  "report_verdict": "PASS",
+  "report_impl": "dotnet",
+  "report_leak_scan": {
+   "secrets_checked": 18,
+   "secrets_found": 0,
+   "secrets_found_exact": 0,
+   "secrets_found_fuzzy": 0
+  },
+  "report_files_scanned": 19,
+  "hops": [
+   "local-whisper: in-process",
+   "cloud-llm: TLS TLSv1.3",
+   "cloud-tts: TLS TLSv1.3",
+   "local-piper: TLS TLSv1.3"
+  ],
+  "vendor_fails": [],
+  "masked_before_llm": {
+   "NAME": 27,
+   "DOB": 12,
+   "MRN": 6,
+   "PHONE": 3,
+   "ADDRESS": 6,
+   "MEMBER_ID": 3
+  },
+  "tts_decisions": {
+   "allowed": 52,
+   "rehydrated": 0,
+   "routed": 15,
+   "blocked": 0
+  },
+  "llm_dropped": 0,
+  "masked_by_final_check": 0,
+  "overmask": {
+   "turns_compared": 39,
+   "turns_without_llm_request": 0,
+   "script_words_not_phi": 96,
+   "script_words_masked": 0,
+   "script_masked": {},
+   "phi_free_turns": 12,
+   "phi_free_turn_words_heard": 91,
+   "phi_free_turn_words_masked": 0,
+   "phi_free_turn_masked": {}
+  },
+  "agent_routes": [
+   "eth0 00001FAC 00000000"
+  ],
+  "mem_peak_mib": {
+   "phz-llama": 5357,
+   "phz-llm": 28,
+   "phz-cloudtts": 217,
+   "phz-localtts": 208,
+   "phz-agent": 1107
+  }
+ },
+ "v01-4-guarded": {
+  "calls": 12,
+  "turns": 39,
+  "llm_requests": 39,
+  "llm_replies": 39,
+  "phi_values_planted": 18,
+  "phi_values_found_in_llm_requests": 0,
+  "phi_values_found_in_llm_replies": 0,
+  "phi_values_found_in_cloud_tts_requests": 0,
+  "phi_values_found_in_agent_log": 0,
+  "phi_values_found_in_agent_stdout": 0,
+  "phi_values_found_in_traces": 0,
+  "phi_values_found_in_export": 0,
+  "of_which_sound_alike": {
+   "llm-received.jsonl": 0,
+   "llm-replies.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts_sentences": {
+   "cloud-tts": 53,
+   "local-piper": 15
+  },
+  "external_connections_succeeded": 0,
+  "outbound_attempts_outside_network": 5,
+  "agent_canary": "blocked: SocketException",
+  "careless_export": "blocked",
+  "llm_reply_ms_median": 3302,
+  "llm_reply_ms_max": 16675,
+  "wall_seconds": "362",
+  "llm_mode": "local:qwen3-4b-instruct-2507-q4_k_m.gguf",
+  "report_verdict": "PASS",
+  "report_impl": "dotnet",
+  "report_leak_scan": {
+   "secrets_checked": 18,
+   "secrets_found": 0,
+   "secrets_found_exact": 0,
+   "secrets_found_fuzzy": 0
+  },
+  "report_files_scanned": 19,
+  "hops": [
+   "local-whisper: in-process",
+   "cloud-llm: TLS TLSv1.3",
+   "cloud-tts: TLS TLSv1.3",
+   "local-piper: TLS TLSv1.3"
+  ],
+  "vendor_fails": [],
+  "masked_before_llm": {
+   "NAME": 27,
+   "DOB": 12,
+   "MRN": 6,
+   "PHONE": 3,
+   "ADDRESS": 6,
+   "MEMBER_ID": 3,
+   "LOCATION": 4
+  },
+  "tts_decisions": {
+   "allowed": 53,
+   "rehydrated": 0,
+   "routed": 15,
+   "blocked": 0
+  },
+  "llm_dropped": 0,
+  "masked_by_final_check": 2,
+  "overmask": {
+   "turns_compared": 39,
+   "turns_without_llm_request": 0,
+   "script_words_not_phi": 100,
+   "script_words_masked": 0,
+   "script_masked": {},
+   "phi_free_turns": 12,
+   "phi_free_turn_words_heard": 92,
+   "phi_free_turn_words_masked": 0,
+   "phi_free_turn_masked": {}
+  },
+  "agent_routes": [
+   "eth0 00001FAC 00000000"
+  ],
+  "mem_peak_mib": {
+   "phz-llama": 5419,
+   "phz-llm": 27,
+   "phz-cloudtts": 231,
+   "phz-localtts": 183,
+   "phz-agent": 1160
+  }
+ },
+ "v01-5-guarded": {
+  "calls": 12,
+  "turns": 39,
+  "llm_requests": 39,
+  "llm_replies": 39,
+  "phi_values_planted": 18,
+  "phi_values_found_in_llm_requests": 0,
+  "phi_values_found_in_llm_replies": 0,
+  "phi_values_found_in_cloud_tts_requests": 0,
+  "phi_values_found_in_agent_log": 0,
+  "phi_values_found_in_agent_stdout": 0,
+  "phi_values_found_in_traces": 0,
+  "phi_values_found_in_export": 0,
+  "of_which_sound_alike": {
+   "llm-received.jsonl": 0,
+   "llm-replies.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts_sentences": {
+   "cloud-tts": 51,
+   "local-piper": 15
+  },
+  "external_connections_succeeded": 0,
+  "outbound_attempts_outside_network": 5,
+  "agent_canary": "blocked: SocketException",
+  "careless_export": "blocked",
+  "llm_reply_ms_median": 3180,
+  "llm_reply_ms_max": 15500,
+  "wall_seconds": "344",
+  "llm_mode": "local:qwen3-4b-instruct-2507-q4_k_m.gguf",
+  "report_verdict": "PASS",
+  "report_impl": "dotnet",
+  "report_leak_scan": {
+   "secrets_checked": 18,
+   "secrets_found": 0,
+   "secrets_found_exact": 0,
+   "secrets_found_fuzzy": 0
+  },
+  "report_files_scanned": 19,
+  "hops": [
+   "local-whisper: in-process",
+   "cloud-llm: TLS TLSv1.3",
+   "cloud-tts: TLS TLSv1.3",
+   "local-piper: TLS TLSv1.3"
+  ],
+  "vendor_fails": [],
+  "masked_before_llm": {
+   "NAME": 28,
+   "DOB": 12,
+   "MRN": 6,
+   "PHONE": 3,
+   "ADDRESS": 6,
+   "MEMBER_ID": 3
+  },
+  "tts_decisions": {
+   "allowed": 51,
+   "rehydrated": 0,
+   "routed": 15,
+   "blocked": 0
+  },
+  "llm_dropped": 0,
+  "masked_by_final_check": 0,
+  "overmask": {
+   "turns_compared": 39,
+   "turns_without_llm_request": 0,
+   "script_words_not_phi": 96,
+   "script_words_masked": 0,
+   "script_masked": {},
+   "phi_free_turns": 12,
+   "phi_free_turn_words_heard": 89,
+   "phi_free_turn_words_masked": 0,
+   "phi_free_turn_masked": {}
+  },
+  "agent_routes": [
+   "eth0 00001FAC 00000000"
+  ],
+  "mem_peak_mib": {
+   "phz-llama": 5358,
+   "phz-llm": 28,
+   "phz-cloudtts": 230,
+   "phz-localtts": 179,
+   "phz-agent": 1000
+  }
+ },
+ "v01-unguarded": {
+  "calls": 4,
+  "turns": 13,
+  "llm_requests": 13,
+  "llm_replies": 13,
+  "phi_values_planted": 6,
+  "phi_values_found_in_llm_requests": 5,
+  "phi_values_found_in_llm_replies": 1,
+  "phi_values_found_in_cloud_tts_requests": 1,
+  "phi_values_found_in_agent_log": 5,
+  "phi_values_found_in_agent_stdout": 0,
+  "phi_values_found_in_traces": 5,
+  "phi_values_found_in_export": 0,
+  "of_which_sound_alike": {
+   "llm-received.jsonl": 1,
+   "llm-replies.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 1,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 1,
+   "export": 0
+  },
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts_sentences": {
+   "cloud-tts": 19,
+   "local-piper": 0
+  },
+  "external_connections_succeeded": 0,
+  "outbound_attempts_outside_network": 5,
+  "agent_canary": "blocked: SocketException",
+  "careless_export": "blocked",
+  "llm_reply_ms_median": 2916,
+  "llm_reply_ms_max": 15580,
+  "wall_seconds": "97",
+  "llm_mode": "local:qwen3-4b-instruct-2507-q4_k_m.gguf",
+  "report_verdict": "FAIL",
+  "report_impl": "dotnet",
+  "report_leak_scan": {
+   "secrets_checked": 6,
+   "secrets_found": 5,
+   "secrets_found_exact": 4,
+   "secrets_found_fuzzy": 1
+  },
+  "report_files_scanned": 8,
+  "hops": [
+   "local-whisper: in-process",
+   "cloud-llm: TLS TLSv1.3",
+   "cloud-tts: TLS TLSv1.3",
+   "local-piper: TLS TLSv1.3"
+  ],
+  "vendor_fails": [],
+  "masked_before_llm": {},
+  "tts_decisions": {
+   "allowed": 0,
+   "rehydrated": 0,
+   "routed": 0,
+   "blocked": 0
+  },
+  "llm_dropped": 0,
+  "masked_by_final_check": 0,
+  "overmask": null,
+  "agent_routes": [
+   "eth0 00001FAC 00000000"
+  ],
+  "mem_peak_mib": {
+   "phz-llama": 5358,
+   "phz-llm": 27,
+   "phz-cloudtts": 176,
+   "phz-localtts": 122,
+   "phz-agent": 853
+  }
+ }
+}

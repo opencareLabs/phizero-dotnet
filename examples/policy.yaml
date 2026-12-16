@@ -1,0 +1,61 @@
+# PHIZero policy example. Fake engines; copy and edit for your stack.
+version: 1
+
+detection:
+  language: en
+  spacy_model: en_core_web_lg
+  allow_words: ["Riverside Family Clinic"]
+
+vault:
+  mode: memory            # or encrypted_file (AES-256-GCM, key from key_env)
+  key_env: PHIZERO_VAULT_KEY
+
+engines:
+  # STT hears raw audio, so it must be local or a vendor under a signed BAA/DPA.
+  - name: local-whisper
+    kind: stt
+    phi_allowed: true
+    endpoint: inproc
+  # The LLM gets tokens only, so it does not need PHI rights.
+  - name: cloud-llm
+    kind: llm
+    endpoint: https://llm.example.com/v1
+    vendor: openai
+    settings: {zero_data_retention: true}
+  # Cloud TTS for clean sentences; sentences with PHI go to local Piper.
+  - name: cloud-tts
+    kind: tts
+    endpoint: wss://tts.example.com/v1/stream
+    vendor: elevenlabs
+    settings: {enable_logging: false}
+  - name: local-piper
+    kind: tts
+    phi_allowed: true
+    endpoint: inproc
+  # A vendor allowed PHI must record a signed BAA (US) or DPA (EU/UK).
+  - name: azure-speech-tts
+    kind: tts
+    phi_allowed: true
+    endpoint: https://eastus.tts.speech.microsoft.com/cognitiveservices/v1
+    vendor: azure_speech
+    settings: {baa_or_dpa: true, batch_output_storage: customer}
+
+tts_on_phi: route_local   # or block (speak "the number on file" instead)
+local_tts: local-piper
+
+transit:
+  min_tls: "1.2"
+  require_mtls: false
+
+transcripts:
+  encrypt: true
+  key_env: PHIZERO_TRANSCRIPT_KEY
+  retention_days: 30
+  dir: transcripts
+
+tools:
+  book_appointment: {allow_phi: [NAME, DOB]}
+  send_sms: {allow_phi: []}
+
+export:
+  allowed_enums: [pass, fail, transferred, booked]

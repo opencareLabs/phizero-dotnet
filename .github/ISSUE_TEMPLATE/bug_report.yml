@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in PHIZero does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Fake data only.** Never paste real patient data, real names, real phone numbers or real recordings.
+        Python package bugs go to [opencareLabs/phizero](https://github.com/opencareLabs/phizero/issues).
+        If PHI gets past PHIZero, use the "PHI leak (fake data)" form or a private security report instead.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options: [PHIZero, PHIZero.Azure, PHIZero.Cli, demo or example]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "0.1.0, or a commit sha"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest code or policy that shows it (fake data)
+      render: csharp
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, .NET SDK version, NER model revision, Semantic Kernel / Microsoft.Extensions.AI version"
+  - type: checkboxes
+    id: fake
+    attributes:
+      label: Data check
+      options:
+        - label: Everything in this issue is fake data. It holds no real patient data.
+          required: true

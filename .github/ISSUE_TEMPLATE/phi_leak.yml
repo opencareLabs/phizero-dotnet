@@ -1,0 +1,60 @@
+name: PHI leak (fake data)
+description: A fake PHI value got past PHIZero, or a value was missed or over-masked.
+labels: [phi-leak]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Stop: never paste real PHI
+        Do **not** paste real patient data, real names, dates of birth, record numbers, phone numbers,
+        addresses, member IDs or recordings, **not even your own**. Rebuild the case with fake values
+        (`Evals.FakePatients(n)` in the library, or `spec/fake-patients.yaml` in opencareLabs/phizero).
+
+        If the leak lets PHI reach a hop the policy forbids **while PHIZero is on** (AI model, cloud TTS,
+        tool, log, trace, export), report it privately instead:
+        [Report a vulnerability](https://github.com/opencareLabs/phizero-dotnet/security/advisories/new).
+        A name the detector misses in plain text is a recall gap and is fine to report here.
+  - type: dropdown
+    id: hop
+    attributes:
+      label: Hop
+      options: [AI model, STT / TTS routing, tool call, transcript store, logs, traces, eval export, proof report, other]
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [missed value (leak), over-masked everyday word, wrong label, other]
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options: [PHIZero (.NET), also seen in the Python package]
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Fake input
+      description: The agent's last question and the caller's text, with fake values only.
+      placeholder: |
+        agent: And your medical record number, please?
+        caller: Four four seven, two nine one, eight three.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What PHIZero produced, and what you expected
+    validations:
+      required: true
+  - type: checkboxes
+    id: fake
+    attributes:
+      label: Data check
+      options:
+        - label: I confirm every value in this issue is fake. It holds no real patient data.
+          required: true

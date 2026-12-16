@@ -1,0 +1,7 @@
+# What the fake patient types, one line per turn (smoke test). Every value is invented.
+# {name}, {dob}, {mrn}, {phone} come from the fake patient (PHIZero's Evals.FakePatients).
+Hi, I would like to book an appointment for Tuesday.
+My name is {name}.
+My date of birth is {dob}.
+My record number is {mrn}. Please book me in for Tuesday at ten.
+Also text me a reminder at {phone}.
