@@ -3,7 +3,7 @@ using YamlDotNet.Serialization;
 
 namespace PHIZero.Tests;
 
-/// <summary>Runs every shared case in spec/cases/ (tests/test_spec.py runs the same files in Python).</summary>
+/// <summary>Runs every shared case in spec/cases/ (tests/test_spec.py in opencareLabs/phizero runs the same files in Python).</summary>
 public class SpecCaseTests
 {
     static readonly Regex Tok = new(@"\[([A-Z][A-Z_]*)(?:_\d+)?\]");

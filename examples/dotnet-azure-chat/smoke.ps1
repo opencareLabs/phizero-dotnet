@@ -3,13 +3,14 @@
 # llama.cpp (Qwen3-4B-Instruct-2507 Q4_K_M, CPU, tool calls on) and the app (linux-x64 publish in the
 # .NET 10 runtime image) share a Docker --internal network. The app runs script.txt, then checks
 # what reached the model and every connection it opened. Azure is never called.
-# Needs: the GGUF in demo\models (demo/run.ps1 downloads it) and the NER model in dotnet\models\bert-base-NER.
-param([int]$Runs = 1)
+# Needs: the GGUF in demo\models of a clone of opencareLabs/phizero (its demo/run.ps1 downloads it;`r`n#   -PythonRepo, default ..\phizero next to this repo) and the NER model in models\bert-base-NER.
+param([int]$Runs = 1, [string]$PythonRepo = '')
 $ErrorActionPreference = 'Continue'  # docker writes progress to stderr; exit codes are checked
 $here = $PSScriptRoot
 $root = Resolve-Path "$here\..\.."
-$models = "$root\demo\models"
-$ner = "$root\dotnet\models\bert-base-NER"
+if (-not $PythonRepo) { $PythonRepo = Join-Path (Split-Path $root -Parent) 'phizero' }
+$models = "$PythonRepo\demo\models"
+$ner = "$root\models\bert-base-NER"
 $gguf = 'qwen3-4b-instruct-2507-q4_k_m.gguf'
 $net = 'phz-chat'
 foreach ($f in "$models\$gguf", "$ner\vocab.txt") { if (-not (Test-Path $f)) { throw "missing $f" } }

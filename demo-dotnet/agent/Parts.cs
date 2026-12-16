@@ -13,7 +13,7 @@ using OpenTelemetry;
 
 namespace PHIZero.DemoAgent;
 
-/// <summary>Egress recorder: every outbound connect this process makes (same JSONL and summary as demo/app/netguard.py).</summary>
+/// <summary>Egress recorder: every outbound connect this process makes (same JSONL and summary as demo/app/netguard.py in opencareLabs/phizero).</summary>
 sealed class NetRecorder(string path)
 {
     readonly HashSet<string> _names = (Environment.GetEnvironmentVariable("VG_INTERNAL_NAMES") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -83,7 +83,7 @@ sealed class NetRecorder(string path)
     }
 }
 
-/// <summary>The "cloud" LLM vendor (demo/app/llm_stub.py): POST {messages} -> {text}. Not allowed PHI.</summary>
+/// <summary>The "cloud" LLM vendor (demo/app/llm_stub.py in opencareLabs/phizero): POST {messages} -> {text}. Not allowed PHI.</summary>
 sealed class VendorChatClient(HttpClient http, string url) : IChatClient
 {
     public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default)
@@ -182,7 +182,7 @@ static class Wav
         return (rate, ch, bits, fmt, data);
     }
 
-    /// <summary>WAV -> 16 kHz mono float32 (linear interpolation, as demo/app/audio16.py).</summary>
+    /// <summary>WAV -> 16 kHz mono float32 (linear interpolation, as demo/app/audio16.py in opencareLabs/phizero).</summary>
     public static float[] To16kMono(byte[] wav)
     {
         var (rate, ch, bits, _, data) = Read(wav);

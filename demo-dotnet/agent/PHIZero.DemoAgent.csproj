@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\dotnet\src\PHIZero\PHIZero.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero\PHIZero.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,14 @@
+bin/
+obj/
+*.nupkg
+out/
+.sbom/
+# Fetched by the build from opencareLabs/phizero at PHIZeroSpecRef (Directory.Build.props).
+spec/
+# The NER model and Whisper model (downloaded, not committed).
+models/
+demo-dotnet/runs/
+demo-dotnet/certs/
+demo-dotnet/build/
+examples/*/runs/
+__pycache__/

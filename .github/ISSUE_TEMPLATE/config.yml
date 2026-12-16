@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security bug or real PHI leak (private)
+    url: https://github.com/opencareLabs/phizero-dotnet/security/advisories/new
+    about: Report privately. Never send real patient data, not even here.
+  - name: Questions and help
+    url: https://github.com/opencareLabs/phizero-dotnet/blob/main/SUPPORT.md
+    about: Where to ask how to use PHIZero.

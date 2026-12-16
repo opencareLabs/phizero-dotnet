@@ -1,39 +1,147 @@
-# PHIZero for .NET (v0.1)
+<p align="center">
+  <img src="docs/assets/phizero-banner.svg" alt="PHIZero for .NET: zero PHI leaks across STT, AI, TTS and evals" width="100%">
+</p>
 
-Keep patient data (PHI/ePHI) out of every hop of a healthcare AI pipeline, with proof.
-The .NET port of [PHIZero](https://github.com/opencareLabs/phizero). It reads the same rules
-(`spec/rules.yaml`) and passes the same shared test cases (`spec/cases/`) as the Python package.
+<p align="center">
+  <a href="https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/opencareLabs/phizero-dotnet"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/opencareLabs/phizero-dotnet/badge"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <a href="Directory.Build.props"><img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4"></a>
+  <a href="#quick-start"><img alt="Not on NuGet yet: build from source" src="https://img.shields.io/badge/NuGet-not%20yet%2C%20build%20from%20source-lightgrey"></a>
+</p>
 
-**Not a compliance guarantee. Not legal advice.** Fake patient data only in this repository.
-Not on NuGet yet: build from source.
+PHIZero keeps patient data (PHI / ePHI) out of every hop of a healthcare voice
+or AI pipeline: speech-to-text, the AI model, tool calls, text-to-speech, logs,
+traces and eval exports. Then it writes a report that shows what reached each hop.
+
+This is the .NET 10 library. It plugs into `Microsoft.Extensions.AI`
+(`IChatClient`), Semantic Kernel, `ILogger`, `Microsoft.Extensions.Compliance`
+and OpenTelemetry. The Python library is
+[opencareLabs/phizero](https://github.com/opencareLabs/phizero). Both read one
+rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.md)).
+
+> [!IMPORTANT]
+> **Not a compliance certification. Not legal advice.** PHIZero lowers what
+> leaks and reports what it saw. It does not make a system HIPAA or GDPR
+> compliant. You stay responsible for your BAA/DPA, your vendors' settings and
+> your own risk review. Alpha software (v0.1). This repository holds fake data
+> only; use fake data to try it.
+
+## Contents
+
+[Packages](#packages) ·
+[Proof](#proof-from-the-demo-runs) ·
+[Quick start](#quick-start) ·
+[Use](#use) ·
+[Name finder model](#name-finder-model) ·
+[Differences from Python](#differences-from-the-python-package) ·
+[Demo and examples](#demo-and-examples) ·
+[Compliance](#compliance) ·
+[Contributing](#contributing)
+
+## Packages
 
 | Package | What is in it |
 |---|---|
-| `PHIZero` | Guard, token vault, detector (rules + local ONNX NER), `IChatClient` guard, Semantic Kernel filters, `ILogger` scrub and compliance redactor, OpenTelemetry processor, transit and vendor checks, leak scan, proof report, transcripts at rest |
+| `PHIZero` | Guard, token vault, detector (shared rules + local ONNX NER), `IChatClient` guard, Semantic Kernel filters, `ILogger` scrub and compliance redactor, OpenTelemetry processor, transit and vendor checks, leak scan, proof report, transcripts at rest |
 | `PHIZero.Azure` | Optional: Azure Health Data Services de-identification as an extra finder (off by default), Azure AI Speech SDK allow-list and audio-logging check, PHI-aware TTS routing |
 | `PHIZero.Cli` | `dotnet tool`: `phizero check`, `phizero report`, `phizero keygen` |
 
-## Name finder model
+## Proof from the demo runs
 
-The detector runs a local NER model with ONNX Runtime on the CPU. Nothing leaves the process.
+All numbers come from [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) and the
+[v0.4 report](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md).
+Every run used fake patients only, on one PC, in Docker on an `--internal`
+network with no route out. The agent is .NET 10 (Whisper.net STT, the PHIZero
+guard, TTS routing, `ILogger` and OpenTelemetry scrub) with a real open model
+(Qwen3-4B-Instruct-2507, Q4_K_M, llama.cpp on CPU). Each guarded run: 3 fake
+patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 
-* Model: [Xenova/bert-base-NER](https://huggingface.co/Xenova/bert-base-NER), `onnx/model_quantized.onnx` (int8, about 104 MiB), the ONNX export of [dslim/bert-base-NER](https://huggingface.co/dslim/bert-base-NER).
-* Licence: **MIT** (both repositories), so it may be redistributed with its licence notice.
-* Download once (CI pins revision `8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa` and checks SHA-256):
+| Check | PHIZero off | With PHIZero | Source |
+|---|---|---|---|
+| PHI values that reached the AI model, `IChatClient` guard | 5 of 6 | **0 of 18**, in 5 of 5 runs | [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) |
+| PHI values that reached the AI model, Semantic Kernel filters | 5 of 6 | **0 of 18**, in 6 of 6 runs | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
+| PHI sent to the cloud TTS | 1 | **0** | both reports |
+| PHI in agent logs / traces | 5 / 5 | **0 / 0** | both reports |
+| Outside connections that got out | 0 of 5 | **0 of 5** | [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) |
+| Everyday words masked on PHI-free turns | n/a | **0** in each of 5 runs (89 to 93 words heard per run) | [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) |
+| Name words left in tool results, name never heard before | 31 of 110 (Python v0.3) | **2 of 110** | [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) |
+| Proof report verdict | FAIL | **PASS** | [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) |
+| Local NuGet install smoke (fresh console app, local folder feed) | | **PASS**, `phizero check` 5 of 5 hops | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
+| `examples/dotnet-azure-chat` with a real local model | | **3 of 3 PASS**, 0 of 6 PHI in model requests | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
 
-```powershell
-$d = "dotnet\models\bert-base-NER"; mkdir $d -Force
-$b = "https://huggingface.co/Xenova/bert-base-NER/resolve/main"
-curl.exe -L -o "$d\model_quantized.onnx" "$b/onnx/model_quantized.onnx"
-curl.exe -L -o "$d\vocab.txt" "$b/vocab.txt"
-curl.exe -L -o "$d\config.json" "$b/config.json"
-$env:PHIZERO_NER_MODEL = (Resolve-Path $d)
+| Tests | Count | Source |
+|---|---|---|
+| xUnit | 78 passed | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
+| Shared cases from `spec/cases/`, run by both libraries | 41 at v0.1 (32 core + 9 golden call scripts) | [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) |
+
+Raw run data: [`docs/`](docs/).
+
+## Quick start
+
+PHIZero is not on NuGet yet. Build the packages from a clone, then use them from
+a local folder feed, the same way you would use them from NuGet. Needs the
+.NET 10 SDK.
+
+```bash
+git clone https://github.com/opencareLabs/phizero-dotnet
+cd phizero-dotnet
+
+# 1. The name finder model (MIT, about 104 MiB), the same pinned revision as CI
+d=models/bert-base-NER; mkdir -p $d
+b=https://huggingface.co/Xenova/bert-base-NER/resolve/8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa
+curl -L -o $d/model_quantized.onnx $b/onnx/model_quantized.onnx
+curl -L -o $d/vocab.txt $b/vocab.txt
+curl -L -o $d/config.json $b/config.json
+export PHIZERO_NER_MODEL=$PWD/$d
+
+# 2. Build, test and pack (the first build fetches the shared spec from opencareLabs/phizero)
+dotnet test PHIZero.slnx -c Release                    # 78 tests
+dotnet pack PHIZero.slnx -c Release -o out/nupkg
+
+# 3. A new app that takes PHIZero from the local feed, like a NuGet package
+dotnet new console -n ClinicApp -o ../ClinicApp
+cd ../ClinicApp
+dotnet new nugetconfig
+dotnet nuget add source ../phizero-dotnet/out/nupkg -n phizero-local --configfile nuget.config
+dotnet add package PHIZero --version 0.1.0
+cp ../phizero-dotnet/examples/policy.yaml .
 ```
+
+On Windows PowerShell, use `curl.exe -L -o` and
+`$env:PHIZERO_NER_MODEL = (Resolve-Path models\bert-base-NER).Path`.
+
+Put this in `Program.cs` and run `dotnet run`:
+
+```csharp
+using PHIZero;
+
+var guard = new PHIGuard(Policy.Load("policy.yaml"));    // NER model from PHIZERO_NER_MODEL
+var s = guard.Session("call-42");
+
+s.NoteAgentTurn("And your medical record number, please?");
+Console.WriteLine(s.Mask("Four four seven, two nine one, eight three."));   // [MRN_1].
+
+s.NoteAgentTurn("Who am I speaking with?");
+Console.WriteLine(s.Mask("My name is Marisol Quentaro."));                   // My name is [NAME_1].
+
+Console.WriteLine(s.ForTts("Thanks [NAME_1], see you Tuesday.", "cloud-tts").Engine);  // local-piper
+```
+
+The CLI, from the same feed:
+
+```bash
+dotnet tool install PHIZero.Cli --version 0.1.0 --tool-path ./tools --add-source ../phizero-dotnet/out/nupkg
+./tools/phizero check policy.yaml              # transit + vendor check, prints RESULT: PASS
+```
+
+`tools/nuget-local-smoke.ps1` runs the same steps with more checks
+(`IChatClient`, Semantic Kernel, the CLI).
 
 ## Use
 
 ```csharp
-var policy = Policy.Load("phizero.yaml");                // same schema as Python
+var policy = Policy.Load("phizero.yaml");                // same schema as the Python package
 var guard = new PHIGuard(policy);                         // NER model from PHIZERO_NER_MODEL
 guard.Watch("NAME", todaysAppointments);                  // garbled first mentions ("Il-Sabot")
 
@@ -58,12 +166,24 @@ var route = guard.Session(callId).ForTts(maskedReply, "cloud-tts");
 ```
 
 ```text
-dotnet run --project dotnet/src/PHIZero.Cli -- check phizero.yaml --probe --json check.json
-dotnet run --project dotnet/src/PHIZero.Cli -- report --policy phizero.yaml --ledger events.jsonl --scan out/ --secrets secrets.json --out report/
+dotnet run --project src/PHIZero.Cli -- check phizero.yaml --probe --json check.json
+dotnet run --project src/PHIZero.Cli -- report --policy phizero.yaml --ledger events.jsonl --scan out/ --secrets secrets.json --out report/
 ```
 
-The report JSON has the same shape as the Python report (`spec/report-shape.yaml`), with
-`phizero_impl: dotnet`.
+The report JSON has the same shape as the Python report
+([`spec/report-shape.yaml`](https://github.com/opencareLabs/phizero/blob/main/spec/report-shape.yaml)),
+with `phizero_impl: dotnet`. The policy file schema is the same as Python's; see
+[`examples/policy.yaml`](examples/policy.yaml) and the
+[configuration section](https://github.com/opencareLabs/phizero#configuration)
+of the Python README.
+
+## Name finder model
+
+The detector runs a local NER model with ONNX Runtime on the CPU. Nothing leaves the process.
+
+* Model: [Xenova/bert-base-NER](https://huggingface.co/Xenova/bert-base-NER), `onnx/model_quantized.onnx` (int8, about 104 MiB), the ONNX export of [dslim/bert-base-NER](https://huggingface.co/dslim/bert-base-NER).
+* Licence: **MIT** (both repositories), so it may be redistributed with its licence notice.
+* CI pins revision `8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa` and checks SHA-256. It is downloaded, not committed or packed.
 
 ## Differences from the Python package
 
@@ -77,9 +197,66 @@ The report JSON has the same shape as the Python report (`spec/report-shape.yaml
 * OpenTelemetry: span event names cannot be changed in .NET, so they are not scrubbed (event
   tags are). Put text in tags, not names.
 * Semantic Kernel: prompt functions are told apart from tools by SK's internal type name.
+* No Pipecat or LiveKit adapters; those are Python frameworks.
 
-## Tests
+## Demo and examples
 
-`dotnet test dotnet/PHIZero.slnx`: every case in `spec/cases/`, the phonetic keys and scores
-against the Python reference (`spec/fuzzy-golden.json`), the report shape, the adapters, and an
-over-mask count (port of `tools/overmask_count.py`).
+| Folder | What it is |
+|---|---|
+| [`demo-dotnet/`](demo-dotnet/) | The voice demo with a .NET agent. `demo-dotnet\run.ps1` (`-Chat sk` for Semantic Kernel). It reuses the Python demo image and models, so it needs a clone of opencareLabs/phizero next to this one (`-PythonRepo`, default `..\phizero`) where `demo\run.ps1` has run once. |
+| [`examples/dotnet-azure-chat/`](examples/dotnet-azure-chat/) | `Microsoft.Extensions.AI` chat app with tool calls, shaped for Azure OpenAI (placeholders only), smoke-tested against a local model. |
+| [`tools/nuget-local-smoke.ps1`](tools/nuget-local-smoke.ps1) | Packs the libraries, installs them from a local folder feed into a fresh app and runs a smoke test. Nothing is published. |
+
+## Compliance
+
+PHIZero supports some controls in health-data law. It is not certified, and it
+does not make any system compliant by itself. This is not legal advice.
+
+| Page | Covers |
+|---|---|
+| [HIPAA](docs/compliance/HIPAA.md) | Security Rule safeguards (45 CFR 164.308-316), Safe Harbor identifiers, the BAA question for STT, TTS and LLM vendors |
+| [GDPR](docs/compliance/GDPR.md) | Art. 5, 9, 25, 28, 32, 35, 44+, pseudonymisation vs anonymisation |
+| [EU AI Act and EHDS](docs/compliance/EU-AI-ACT-EHDS.md) | Where PHIZero helps, where it does not, and the dates |
+| [Shared responsibility](docs/compliance/SHARED-RESPONSIBILITY.md) | What PHIZero covers vs what the deployer must do |
+
+Supply chain: CodeQL (C#), OpenSSF Scorecard, dependency review on pull
+requests, a CycloneDX SBOM and a licence check on every pull request
+([`supply-chain.yml`](.github/workflows/supply-chain.yml)), and Actions pinned
+to commit SHAs. A tag push packs the libraries, signs build provenance and
+attaches packages and the SBOM to a draft GitHub Release
+([`release.yml`](.github/workflows/release.yml)); verify a file with
+`gh attestation verify <file> --repo opencareLabs/phizero-dotnet`. Nothing is
+published to NuGet.
+
+## Roadmap
+
+These are open items from the reports, not dates.
+
+* Publish to NuGet (owner's decision; nothing is published yet).
+* LiveKit with the .NET agent.
+* Port Presidio's UK NHS, US passport and medical-licence recognizers.
+* Languages other than English.
+* Tests against real Azure endpoints under a BAA/DPA, with fake data.
+
+## Contributing
+
+Bug reports, fixes and new rules are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first. The short version: fake data only, a
+test that shows the leak before the fix, and rule or case changes go to
+[opencareLabs/phizero](https://github.com/opencareLabs/phizero) first.
+
+* Questions and help: [SUPPORT.md](SUPPORT.md)
+* Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+* Changes per version: [CHANGELOG.md](CHANGELOG.md)
+
+## Security
+
+Found a way PHI gets past PHIZero? Do not open a public issue. Report it
+privately: [SECURITY.md](SECURITY.md). Never send real patient data, not even
+in a private report.
+
+## License
+
+Apache-2.0. Copyright 2026 opencareLabs. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The name finder model ([Xenova/bert-base-NER](https://huggingface.co/Xenova/bert-base-NER))
+is MIT-licensed and is downloaded, not committed.

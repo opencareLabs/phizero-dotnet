@@ -55,7 +55,7 @@ public sealed class Detector
     static IEnumerable<IEntityFinder> DefaultFinders(string? nerModelDir)
     {
         var dir = nerModelDir ?? BertNerFinder.DefaultDir()
-                  ?? throw new FileNotFoundException("NER model not found: set PHIZERO_NER_MODEL to the bert-base-NER folder (see dotnet/README.md), or use Detector.With(...)");
+                  ?? throw new FileNotFoundException("NER model not found: set PHIZERO_NER_MODEL to the bert-base-NER folder (see README.md), or use Detector.With(...)");
         BertNerFinder ner;
         lock (NerCache)
             if (!NerCache.TryGetValue(Path.GetFullPath(dir), out ner!)) NerCache[Path.GetFullPath(dir)] = ner = new BertNerFinder(dir);

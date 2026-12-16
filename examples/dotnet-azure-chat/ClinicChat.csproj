@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <!-- From source; with the package, use <PackageReference Include="PHIZero" Version="0.1.0" /> instead. -->
-    <ProjectReference Include="..\..\dotnet\src\PHIZero\PHIZero.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero\PHIZero.csproj" />
   </ItemGroup>
 
   <ItemGroup>

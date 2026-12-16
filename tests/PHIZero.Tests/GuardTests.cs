@@ -191,7 +191,7 @@ public class GuardTests
         var problems = p.CheckConsistency();
         Assert.Contains(problems, x => x.Contains("local_tts is not set"));
         Assert.Contains(problems, x => x.Contains("hears raw audio"));
-        Assert.Empty(Policy.Load(Path.Combine(TestPaths.Root, "demo", "policy.yaml")).CheckConsistency());
+        Assert.Empty(Policy.Load(Path.Combine(TestPaths.Root, "demo-dotnet", "policy.yaml")).CheckConsistency());
     }
 
     [Fact]

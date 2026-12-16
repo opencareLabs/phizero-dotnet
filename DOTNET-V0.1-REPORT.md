@@ -1,5 +1,9 @@
 # PHIZero .NET v0.1 report
 
+> Written in opencareLabs/phizero before the .NET code moved here. Paths under `dotnet/` are now at
+> the root of this repository. Links to Python files and PRs refer to
+> [opencareLabs/phizero](https://github.com/opencareLabs/phizero).
+
 Date: 15 Dec 2026, 01:14 to about 05:10 IST. Fake data only, $0, no GPU, no cloud.
 Python + .NET only. Nothing published to PyPI or NuGet.
 

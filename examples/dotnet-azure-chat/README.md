@@ -18,7 +18,7 @@ IChatClient chat = new ChatClientBuilder(model)
 The policy ([`phizero.yaml`](phizero.yaml)) treats the model as one that may not get PHI, whichever
 provider is set. `book_appointment` (your own booking system) gets the real name and date of birth;
 `send_sms` (a third-party API) gets no PHI, only tokens. Semantic Kernel apps add
-`kernel.UsePHIZero(guard, "chat-llm")` instead (see [`dotnet/README.md`](../../dotnet/README.md)).
+`kernel.UsePHIZero(guard, "chat-llm")` instead (see the [README](../../README.md#use)).
 
 Fake data only. Not a compliance guarantee.
 

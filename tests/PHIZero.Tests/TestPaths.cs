@@ -15,9 +15,9 @@ static class TestPaths
         return d?.FullName ?? throw new DirectoryNotFoundException("repository root with spec/rules.yaml not found");
     }
 
-    /// <summary>The NER model: PHIZERO_NER_MODEL, else dotnet/models/bert-base-NER in this checkout.</summary>
+    /// <summary>The NER model: PHIZERO_NER_MODEL, else models/bert-base-NER in this checkout.</summary>
     public static string NerDir { get; } = Environment.GetEnvironmentVariable("PHIZERO_NER_MODEL") is { Length: > 0 } e
-        ? e : Path.Combine(Root, "dotnet", "models", "bert-base-NER");
+        ? e : Path.Combine(Root, "models", "bert-base-NER");
 
     static Detector? _detector;
     public static Detector Detector => _detector ??= new Detector(null, NerDir);

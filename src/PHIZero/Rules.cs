@@ -53,7 +53,7 @@ public static class Rules
     public static IReadOnlyDictionary<string, string> Neutral { get; } =
         Map(Doc["neutral"]).ToDictionary(kv => Str(kv.Key), kv => Str(kv.Value));
 
-    /// <summary>18k lower-case everyday English words (src/phizero/data/common_en.txt).</summary>
+    /// <summary>18k lower-case everyday English words (src/phizero/data/common_en.txt in opencareLabs/phizero, fetched into spec/common_en.txt).</summary>
     public static IReadOnlySet<string> Common { get; } =
         ReadResource("PHIZero.common_en.txt").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 

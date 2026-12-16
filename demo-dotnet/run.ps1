@@ -1,32 +1,33 @@
 # PHIZero .NET demo. $0, fake data only, no route out.  powershell -File demo-dotnet\run.ps1 [-Rebuild] [-Runs guarded,unguarded] [-RunTag x-]
 # The agent is .NET: Whisper.net STT (ggml base.en), the PHIZero IChatClient guard, ILogger/OpenTelemetry scrub,
 # TTS routing. The model server (llama.cpp, Qwen3-4B-Instruct-2507 Q4_K_M, CPU), the "cloud" LLM and TTS vendor
-# stubs, the local Piper TTS and the fake caller reuse the Python demo image (demo/run.ps1 builds it).
+# stubs, the local Piper TTS and the fake caller reuse the Python demo image (demo/run.ps1 in a clone of opencareLabs/phizero builds it; -PythonRepo points to that clone, default ..\phizero).
 # 1) control: egress probes on a normal Docker network (proves the probes can see the internet)
 # 2) guarded: everything on an --internal network, PHIZero on
 # 3) unguarded: same, PHIZero off (shows the leak scan is not blind)
 # -Chat sk: the agent calls the model through Semantic Kernel (PHIZero kernel filters) instead of the IChatClient guard.
 param([switch]$Rebuild, [string[]]$Runs = @('guarded', 'unguarded'), [int]$Patients = 3, [string]$RunTag = '',
-      [ValidateSet('meai', 'sk')][string]$Chat = 'meai')
+      [ValidateSet('meai', 'sk')][string]$Chat = 'meai', [string]$PythonRepo = '')
 $ErrorActionPreference = 'Continue'
 $here = $PSScriptRoot
 $root = Split-Path $here -Parent
+if (-not $PythonRepo) { $PythonRepo = Join-Path (Split-Path $root -Parent) 'phizero' }
 $pyImg = 'phizero-demo:0.3'
 $img = 'phizero-dotnet-demo:0.1'
 $llamaImg = 'ghcr.io/ggml-org/llama.cpp:server'
 $gguf = 'qwen3-4b-instruct-2507-q4_k_m.gguf'
 $net = 'phz-int'
-$pyModels = "$root\demo\models"      # Piper voice + the GGUF model (demo/run.ps1 sets these up)
-$netModels = "$root\dotnet\models"   # bert-base-NER (ONNX) + ggml-base.en.bin (Whisper.net)
+$pyModels = "$PythonRepo\demo\models" # Piper voice + the GGUF model (phizero demo/run.ps1 sets these up)
+$netModels = "$root\models"          # bert-base-NER (ONNX) + ggml-base.en.bin (Whisper.net)
 
 foreach ($f in "$pyModels\$gguf", "$pyModels\en_US-lessac-medium.onnx", "$netModels\ggml-base.en.bin", "$netModels\bert-base-NER\vocab.txt") {
-  if (-not (Test-Path $f)) { throw "missing $f (see demo-dotnet/README.md: one-time model downloads)" }
+  if (-not (Test-Path $f)) { throw "missing $f (see README.md: Demo)" }
 }
-if (-not (docker images -q $pyImg)) { throw "$pyImg not built; run demo\run.ps1 -Rebuild once" }
+if (-not (docker images -q $pyImg)) { throw "$pyImg not built; run demo\run.ps1 -Rebuild once in $PythonRepo" }
 if ($Rebuild -or -not (docker images -q $img)) {
   Remove-Item -Recurse -Force "$here\build" -ErrorAction SilentlyContinue
   dotnet publish "$here\agent" -c Release -r linux-x64 --self-contained false -o "$here\build\agent" -v q
-  dotnet publish "$root\dotnet\src\PHIZero.Cli" -c Release -r linux-x64 --self-contained false -o "$here\build\cli" -v q
+  dotnet publish "$root\src\PHIZero.Cli" -c Release -r linux-x64 --self-contained false -o "$here\build\cli" -v q
   docker build -t $img -f "$here\Dockerfile" $root
 }
 

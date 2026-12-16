@@ -1,7 +1,7 @@
 # Pack the .NET packages, install them from a local folder feed into a fresh throwaway console app,
 # and run a smoke test. Nothing is published. Fake data only.
 #   powershell -File tools\nuget-local-smoke.ps1 [-Work <folder>]
-# Needs the .NET 10 SDK and the NER model (PHIZERO_NER_MODEL, else dotnet\models\bert-base-NER).
+# Needs the .NET 10 SDK and the NER model (PHIZERO_NER_MODEL, else models\bert-base-NER).
 # Restore still downloads the packages' own dependencies from nuget.org.
 param([string]$Work = (Join-Path $env:TEMP "phizero-nuget-smoke-$(Get-Date -Format yyyyMMddHHmmss)"))
 $ErrorActionPreference = 'Stop'
@@ -9,13 +9,13 @@ $root = Split-Path $PSScriptRoot -Parent
 $feed = Join-Path $Work 'feed'
 $app = Join-Path $Work 'app'
 $tools = Join-Path $Work 'tools'
-$ner = if ($env:PHIZERO_NER_MODEL) { $env:PHIZERO_NER_MODEL } else { Join-Path $root 'dotnet\models\bert-base-NER' }
+$ner = if ($env:PHIZERO_NER_MODEL) { $env:PHIZERO_NER_MODEL } else { Join-Path $root 'models\bert-base-NER' }
 if (-not (Test-Path (Join-Path $ner 'vocab.txt'))) { throw "NER model not found at $ner (see README: .NET)" }
 New-Item -ItemType Directory -Force $feed, $app | Out-Null
 
-$ver = ([xml](Get-Content (Join-Path $root 'dotnet\Directory.Build.props'))).Project.PropertyGroup.Version
+$ver = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.Version
 foreach ($p in 'PHIZero', 'PHIZero.Azure', 'PHIZero.Cli') {
-  dotnet pack (Join-Path $root "dotnet\src\$p\$p.csproj") -c Release -o $feed -v q --nologo
+  dotnet pack (Join-Path $root "src\$p\$p.csproj") -c Release -o $feed -v q --nologo
   if ($LASTEXITCODE) { throw "pack $p failed" }
 }
 Get-ChildItem $feed -Filter *.nupkg | ForEach-Object { "packed $($_.Name) $([math]::Round($_.Length / 1KB)) KiB" }

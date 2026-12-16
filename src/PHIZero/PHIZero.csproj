@@ -6,12 +6,52 @@
     <Description>Keep patient data (PHI/ePHI) out of every hop of a healthcare AI pipeline, with proof. Microsoft.Extensions.AI guard, Semantic Kernel filters, log and trace scrubbing, transit and vendor checks. Not a compliance guarantee.</Description>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <PHIZeroSpecDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\..\spec'))</PHIZeroSpecDir>
+  </PropertyGroup>
+
   <ItemGroup>
-    <!-- The shared rules and fake patients (spec/) and the common-word list, read by Python too. -->
-    <EmbeddedResource Include="..\..\..\spec\rules.yaml" LogicalName="PHIZero.rules.yaml" />
-    <EmbeddedResource Include="..\..\..\spec\fake-patients.yaml" LogicalName="PHIZero.fake-patients.yaml" />
-    <EmbeddedResource Include="..\..\..\src\phizero\data\common_en.txt" LogicalName="PHIZero.common_en.txt" />
+    <!-- The shared rules and fake patients and the common-word list, from opencareLabs/phizero
+         (fetched into spec/ by FetchPHIZeroSpec below; the Python package reads the same files). -->
+    <EmbeddedResource Include="$(PHIZeroSpecDir)rules.yaml" LogicalName="PHIZero.rules.yaml" />
+    <EmbeddedResource Include="$(PHIZeroSpecDir)fake-patients.yaml" LogicalName="PHIZero.fake-patients.yaml" />
+    <EmbeddedResource Include="$(PHIZeroSpecDir)common_en.txt" LogicalName="PHIZero.common_en.txt" />
   </ItemGroup>
+
+  <!-- Downloads spec/ and src/phizero/data/common_en.txt from opencareLabs/phizero at $(PHIZeroSpecRef)
+       (Directory.Build.props) when spec/.ref does not name that commit. Offline after the first build. -->
+  <Target Name="FetchPHIZeroSpec" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <_PhzStamp>$(PHIZeroSpecDir).ref</_PhzStamp>
+      <_PhzHave Condition="Exists('$(_PhzStamp)')">$([System.IO.File]::ReadAllText('$(_PhzStamp)').Trim())</_PhzHave>
+      <_PhzWork>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'phizero-spec'))</_PhzWork>
+    </PropertyGroup>
+    <Error Condition="'$(PHIZeroSpecRef)' == ''" Text="PHIZeroSpecRef is not set (Directory.Build.props)." />
+    <Message Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" Importance="high"
+             Text="PHIZero: fetching the shared spec from opencareLabs/phizero at $(PHIZeroSpecRef)" />
+    <RemoveDir Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" Directories="$(_PhzWork);$(PHIZeroSpecDir)" />
+    <DownloadFile Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" Retries="3"
+                  SourceUrl="https://codeload.github.com/opencareLabs/phizero/zip/$(PHIZeroSpecRef)"
+                  DestinationFolder="$(_PhzWork)" DestinationFileName="phizero.zip" />
+    <Unzip Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" SourceFiles="$(_PhzWork)phizero.zip"
+           DestinationFolder="$(_PhzWork)x" Include="*/spec/**;*/src/phizero/data/common_en.txt" />
+    <ItemGroup Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'">
+      <_PhzRules Include="$(_PhzWork)x\*\spec\rules.yaml" />
+    </ItemGroup>
+    <PropertyGroup Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'">
+      <_PhzSrc>@(_PhzRules->'%(RootDir)%(Directory)')</_PhzSrc>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'">
+      <_PhzFiles Include="$(_PhzSrc)**\*" />
+      <_PhzCommon Include="$(_PhzSrc)..\src\phizero\data\common_en.txt" />
+    </ItemGroup>
+    <Error Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)' And '@(_PhzRules)' == ''"
+           Text="spec/rules.yaml not found in opencareLabs/phizero at $(PHIZeroSpecRef)" />
+    <Copy Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" SourceFiles="@(_PhzFiles)"
+          DestinationFiles="@(_PhzFiles->'$(PHIZeroSpecDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" SourceFiles="@(_PhzCommon)" DestinationFolder="$(PHIZeroSpecDir)" />
+    <WriteLinesToFile Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" File="$(_PhzStamp)" Lines="$(PHIZeroSpecRef)" Overwrite="true" />
+  </Target>
 
   <ItemGroup>
     <InternalsVisibleTo Include="PHIZero.Tests" />

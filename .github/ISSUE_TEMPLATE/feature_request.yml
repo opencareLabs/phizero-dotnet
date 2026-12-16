@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest a new guard, adapter, rule or check.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Which hop leaks or is hard to guard today? Link a doc, issue or vendor page if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like PHIZero to do
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options: [PHIZero, PHIZero.Azure, PHIZero.Cli, shared spec (also needs the Python side)]
+  - type: textarea
+    id: other
+    attributes:
+      label: Other options you looked at
+  - type: checkboxes
+    id: fake
+    attributes:
+      label: Data check
+      options:
+        - label: Everything in this issue is fake data. It holds no real patient data.
+          required: true

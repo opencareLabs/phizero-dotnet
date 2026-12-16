@@ -9,12 +9,16 @@
     <Company>opencareLabs</Company>
     <Copyright>Copyright 2026 opencareLabs</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/opencareLabs/phizero</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/opencareLabs/phizero</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/opencareLabs/phizero-dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/opencareLabs/phizero-dotnet</RepositoryUrl>
     <PackageTags>phi;hipaa;gdpr;pii;redaction;healthcare;voice-agent;llm-security</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);SKEXP0001;MEAI001</NoWarn>
+    <!-- The shared spec (rules, fake patients, test cases) lives in opencareLabs/phizero. The build
+         downloads spec/ and the common-word list from this commit into spec/ (see docs/SHARED-SPEC.md).
+         To move to a newer spec, change this one value. -->
+    <PHIZeroSpecRef>b385783d975455ddeeb373d3bf5853fafc464149</PHIZeroSpecRef>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />

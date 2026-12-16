@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace PHIZero.Tests;
 
-/// <summary>Port of tools/overmask_count.py: words that are not PHI but get masked anyway.
+/// <summary>Port of tools/overmask_count.py in opencareLabs/phizero: words that are not PHI but get masked anyway.
 /// Set PHZ_WRITE_DOCS=1 to write docs/overmask-dotnet.json.</summary>
 public class OvermaskTests
 {

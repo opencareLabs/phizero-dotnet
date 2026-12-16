@@ -1,5 +1,5 @@
 # .NET demo policy: everything runs on one Docker --internal network, fake data only.
-# The same schema as the Python demo (demo/policy.yaml); the local TTS is a Piper server on the
+# The same schema as the Python demo (demo/policy.yaml in opencareLabs/phizero); the local TTS is a Piper server on the
 # closed network instead of in-process.
 version: 1
 detection:
