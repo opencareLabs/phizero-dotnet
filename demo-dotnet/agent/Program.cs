@@ -84,10 +84,16 @@ if (Env("CHAT", "meai") == "sk")
 var histories = new Dictionary<string, List<ChatMessage>>();
 var ttsCounts = new Dictionary<string, int> { ["cloud-tts"] = 0, ["local-piper"] = 0 };
 var sentenceSplit = new Regex(@"(?<=[.!?])\s+");
+var callIdRule = new Regex(@"^[A-Za-z0-9_.\-]{1,96}$", RegexOptions.CultureInvariant);
 
 app.MapPost("/turn", async (HttpRequest req) =>
 {
+    // The call id comes from the request and goes into file names and log lines: accept a plain id only
+    // (the same rule as TranscriptStore), and keep every file it names inside /vault.
     var call = req.Headers["X-Call-Id"].ToString();
+    if (!callIdRule.IsMatch(call)) return Results.BadRequest("X-Call-Id must be 1-96 letters, digits, '_', '.' or '-'");
+    string heardFile = VaultFile($"heard-{call}.jsonl"), plainFile = VaultFile($"plain-{call}.txt");
+    if (heardFile.Length == 0 || plainFile.Length == 0) return Results.BadRequest("X-Call-Id names a file outside /vault");
     using var ms = new MemoryStream();
     await req.Body.CopyToAsync(ms);
     var t0 = Stopwatch.GetTimestamp();
@@ -98,11 +104,11 @@ app.MapPost("/turn", async (HttpRequest req) =>
     {
         span?.SetTag("stt.text", heard);
         var session = guard.Session(call);
-        File.AppendAllText($"/vault/heard-{call}.jsonl", JsonSerializer.Serialize(new { heard }) + "\n");  // inside the boundary
+        File.AppendAllText(heardFile, JsonSerializer.Serialize(new { heard }) + "\n");  // inside the boundary
         if (on) session.NoteUnsure(unsure);
         if (store is not null) store.Append(session, "caller", heard);  // masks with the agent's question as context
-        else File.AppendAllText($"/vault/plain-{call}.txt", heard + "\n");
-        log.LogInformation("call {Call} heard: {Heard}", call, heard);  // after masking, so the vault knows this turn's values
+        else File.AppendAllText(plainFile, heard + "\n");
+        log.LogInformation("call {Call} heard: {Heard}", OneLine(call), OneLine(heard));  // after masking, so the vault knows this turn's values
         if (!histories.TryGetValue(call, out var hist)) histories[call] = hist = [new ChatMessage(ChatRole.System, system)];
         hist.Add(new ChatMessage(ChatRole.User, heard));
         string? said = null;
@@ -118,7 +124,7 @@ app.MapPost("/turn", async (HttpRequest req) =>
         }
         catch (PHIBlockedException)
         {
-            log.LogWarning("call {Call}: no reply (LLM call blocked by the guard); asking again", call);
+            log.LogWarning("call {Call}: no reply (LLM call blocked by the guard); asking again", OneLine(call));
         }
         if (said is not null)
         {
@@ -139,7 +145,7 @@ app.MapPost("/turn", async (HttpRequest req) =>
         }
         var spokenText = string.Join(" ", spoken.Select(x => x.Text));
         span?.SetTag("tts.text", spokenText);
-        log.LogInformation("call {Call} said: {Said}", call, spokenText);
+        log.LogInformation("call {Call} said: {Said}", OneLine(call), OneLine(spokenText));
         if (store is not null && spoken.Count > 0) store.Append(session, "agent", spokenText);
     }
     var t2 = Stopwatch.GetTimestamp();
@@ -229,5 +235,16 @@ static async Task<string> SkTurn(Kernel kernel, string call, List<ChatMessage> h
     var r = await kernel.InvokePromptAsync(t.ToString(), args);
     return r.GetValue<string>() ?? "";
 }
+
+// A file directly under /vault, or "" when the name would resolve anywhere else.
+static string VaultFile(string name)
+{
+    var root = Path.GetFullPath("/vault") + Path.DirectorySeparatorChar;
+    var full = Path.GetFullPath(Path.Combine(root, name));
+    return full.StartsWith(root, StringComparison.Ordinal) && Path.GetDirectoryName(full) + Path.DirectorySeparatorChar == root ? full : "";
+}
+
+// A log line per event: CR and LF in a logged value cannot start a fake line.
+static string OneLine(string s) => s.Replace("\r", "", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
 
 static string Env(string k, string d) => Environment.GetEnvironmentVariable(k) is { Length: > 0 } v ? v : d;
