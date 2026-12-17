@@ -37,8 +37,9 @@ Nothing has been published to NuGet yet.
 - `PHIZeroSpecRef` moves to the v0.5 spec in opencareLabs/phizero.
 
 ### Changed
-- README: proof card for the live Azure test (light and dark), drawn from `docs/proof/evidence` by
-  `tools/proof_card.py`, and a table of ways to try it.
+- README: proof images (light and dark) drawn by `tools/proof_card.py` from the evidence files: the live Azure
+  test, the trick cases before and after v0.5 (`docs/proof/evidence-v05/tricks.json`) and the shared vault; a
+  table of ways to try it.
 - Moved from `dotnet/` in [opencareLabs/phizero](https://github.com/opencareLabs/phizero) to this repository,
   with its git history (15 commits). The solution is at the root: `PHIZero.slnx`.
 - The shared spec is no longer next to the code. The build fetches `spec/` and the common-word list from

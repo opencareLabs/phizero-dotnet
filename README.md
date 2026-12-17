@@ -44,23 +44,32 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/proof-card-dark.svg">
-  <img src="docs/assets/proof-card-light.svg" alt="Proof card: 0 of 18 fake patient values reached the AI model, cloud TTS, logs or traces in each guarded run with Azure Speech and Azure de-identification; 6 of 6 reached the model with PHIZero off. Spec cases 44 of 44 local, 43 of 44 with Azure de-id. Azure cost $0; Azure Speech STT 4.1 min, TTS 4,168 characters, de-id 0.25 MB." width="100%">
+  <img src="docs/assets/proof-card-light.svg" alt="Proof card: 0 of 18 fake patient values reached the AI model, cloud TTS, logs or traces in each guarded run with Azure Speech and Azure de-identification; 6 of 6 reached the model with PHIZero off. Spec cases 44 of 44 local, 43 of 44 with Azure de-id. Azure cost $0; Azure Speech STT 4.1 min." width="640">
 </picture>
 
 17 Dec 2026, fake patients only, with a local model (Qwen3-4B, llama.cpp on CPU).
 Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
-
-| Run | Speech (STT and TTS) | Finder | Values that reached the AI model, cloud TTS, logs or traces |
-|---|---|---|---|
-| `azure-deid-only` | Azure Speech, F0 | rules + Azure de-id | **0 of 18** |
-| `azure-deid` | Azure Speech, F0 | local + Azure de-id | **0 of 18** |
-| `azure-local-1p` | Azure Speech, F0 | local (rules + NER), 1 patient | **0 of 6** |
-| `azure-off` | Azure Speech, F0 | PHIZero off | 6 of 6 reached the model |
-
 For testing, Fish Audio was also used for STT and TTS. Full report, the 18 values one by one, amounts sent,
 Azure cost and what was not tested: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
-Raw evidence: [docs/proof/evidence/](docs/proof/evidence/). The card is drawn from that evidence by
-[`tools/proof_card.py`](tools/proof_card.py); no number in it is typed by hand.
+Raw evidence: [docs/proof/evidence/](docs/proof/evidence/).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tricks-dark.svg">
+  <img src="docs/assets/tricks-light.svg" alt="Trick tests in .NET: 5 of 12 failing before v0.5, 0 of 12 now." width="640">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shared-vault-dark.svg">
+  <img src="docs/assets/shared-vault-light.svg" alt="Shared vault: 2 app copies use one locked store; 40 of 40 tokens matched in the test." width="640">
+</picture>
+
+The images are drawn from those files, [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json),
+[`tests/PHIZero.Tests/V05Tests.cs`](tests/PHIZero.Tests/V05Tests.cs) and
+[`src/PHIZero.Redis/RedisVaultStore.cs`](src/PHIZero.Redis/RedisVaultStore.cs) by
+[`tools/proof_card.py`](tools/proof_card.py); no number in them is typed by hand.
+
+**Google Cloud:** the Python package was tested with real Google Cloud Speech-to-Text and Text-to-Speech:
+[phizero proof](https://github.com/opencareLabs/phizero/blob/main/docs/proof/google-cloud.md).
 
 ### Try it yourself
 
