@@ -1,4 +1,7 @@
+using OpenTelemetry;
+using OpenTelemetry.Trace;
 using PHIZero.Detection;
+using PHIZero.Telemetry;
 
 namespace PHIZero.Tests;
 
@@ -50,5 +53,68 @@ public class V06DetailTests
     {
         var spans = TestPaths.Detector.Find(text).Where(s => s.Label == label).Select(s => text[s.Start..s.End]).ToList();
         Assert.Equal([value], spans);
+    }
+}
+
+/// <summary>v0.6: span event names off the allow-list are renamed (default) or dropped.</summary>
+public class V06TraceEventTests
+{
+    static System.Diagnostics.Activity Run(PHIGuard guard, string source, UnknownEventNames mode, params string[] names)
+    {
+        var exported = new List<System.Diagnostics.Activity>();
+        var src = new System.Diagnostics.ActivitySource(source);
+        using (var tp = OpenTelemetry.Sdk.CreateTracerProviderBuilder().AddSource(source)
+                   .SetSampler(new OpenTelemetry.Trace.AlwaysOnSampler())
+                   .AddProcessor(new PHIZero.Telemetry.PHIScrubProcessor(guard, ["tts.routed"], mode))
+                   .AddInMemoryExporter(exported).Build())
+        {
+            using var a = src.StartActivity("turn")!;
+            foreach (var n in names)
+                a.AddEvent(new System.Diagnostics.ActivityEvent(n,
+                    tags: new System.Diagnostics.ActivityTagsCollection { ["text"] = "Caller: Marisol Quentaro" }));
+        }
+        return Assert.Single(exported);
+    }
+
+    [Fact]
+    public void DropLeavesOutEventsOffTheAllowListAndKeepsOrder()
+    {
+        var guard = TestPaths.Guard();
+        guard.Session("t").Remember("NAME", "Marisol Quentaro");
+        var span = Run(guard, "phz-v06-drop", UnknownEventNames.Drop,
+                       "caller Marisol Quentaro said hi", "tts.routed", "Quentaro", "exception", "tts.routed");
+        Assert.Equal(["tts.routed", "exception", "tts.routed"], span.Events.Select(e => e.Name));
+        var tags = string.Join(" ", span.Events.SelectMany(e => e.Tags).Select(t => t.Value));
+        Assert.Empty(LeakScan.ScanText(tags, [new("Marisol Quentaro", "NAME")]));
+        Assert.Contains("Caller:", tags);
+        Assert.Equal(2, guard.Ledger.Count("trace", "blocked"));
+    }
+
+    [Fact]
+    public void RenameIsStillTheDefault()
+    {
+        var guard = TestPaths.Guard();
+        var span = Run(guard, "phz-v06-rename", UnknownEventNames.Rename, "caller Marisol said hi", "tts.routed");
+        Assert.Equal(["phizero.event", "tts.routed"], span.Events.Select(e => e.Name));
+        Assert.Equal(UnknownEventNames.Rename, default);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("exception ")]
+    [InlineData("EXCEPTION")]
+    [InlineData("tts.routed\n")]
+    [InlineData("phizero.event2")]
+    public void AllowListIsExact(string name)
+    {
+        var span = Run(TestPaths.Guard(), "phz-v06-exact-" + name.GetHashCode(), UnknownEventNames.Drop, name);
+        Assert.Empty(span.Events);
+    }
+
+    [Fact]
+    public void AllEventsKeptWhenAllAreAllowed()
+    {
+        var span = Run(TestPaths.Guard(), "phz-v06-all", UnknownEventNames.Drop, "tts.routed", "exception");
+        Assert.Equal(["tts.routed", "exception"], span.Events.Select(e => e.Name));
     }
 }
