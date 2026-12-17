@@ -133,6 +133,7 @@ finder left. Method, every case and the raw results: [docs/proof/phizero-vs-azur
 | `PHIZero` | Guard, token vault, detector (shared rules + local ONNX NER), `IChatClient` guard, Semantic Kernel filters, `ILogger` scrub and compliance redactor, OpenTelemetry processor, transit and vendor checks, leak scan, proof report, transcripts at rest |
 | `PHIZero.Azure` | Optional: Azure Health Data Services de-identification as an extra finder (off by default), Azure AI Speech SDK allow-list and audio-logging check, PHI-aware TTS routing, Microsoft Entra ID sign-in ([docs/AZURE-ENTRA-ID.md](docs/AZURE-ENTRA-ID.md)) |
 | `PHIZero.Redis` | Optional: a shared, encrypted vault store (`RedisVaultStore`) on any Redis-compatible server, for apps that run as several copies |
+| `PHIZero.Kokoro` | Optional: the default local voice (`local-kokoro`), Kokoro-82M on CPU, for sentences that carry PHI ([docs/local-tts.md](docs/local-tts.md)) |
 | `PHIZero.Cli` | `dotnet tool`: `phizero check`, `phizero report`, `phizero keygen` |
 
 ## Proof from the demo runs
@@ -186,7 +187,7 @@ curl -L -o $d/config.json $b/config.json
 export PHIZERO_NER_MODEL=$PWD/$d
 
 # 2. Build, test and pack (the first build fetches the shared spec from opencareLabs/phizero)
-dotnet test PHIZero.slnx -c Release                    # 78 tests
+dotnet test PHIZero.slnx -c Release
 dotnet pack PHIZero.slnx -c Release -o out/nupkg
 
 # 3. A new app that takes PHIZero from the local feed, like a NuGet package
@@ -215,8 +216,26 @@ Console.WriteLine(s.Mask("Four four seven, two nine one, eight three."));   // [
 s.NoteAgentTurn("Who am I speaking with?");
 Console.WriteLine(s.Mask("My name is Marisol Quentaro."));                   // My name is [NAME_1].
 
-Console.WriteLine(s.ForTts("Thanks [NAME_1], see you Tuesday.", "cloud-tts").Engine);  // local-piper
+Console.WriteLine(s.ForTts("Thanks [NAME_1], see you Tuesday.", "cloud-tts").Engine);  // local-kokoro
 ```
+
+### Local voice (Kokoro by default)
+
+Sentences that carry PHI are spoken on your machine. The default local engine is
+`local-kokoro`: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) on CPU
+through ONNX Runtime, in the `PHIZero.Kokoro` package. Text to phonemes uses
+[MisakiSharp](https://github.com/Lyrcaxis/MisakiSharp) (Apache-2.0), with no espeak-ng and no
+other GPL code. Piper (`local-piper`) still works: name it in `engines` and `local_tts`.
+
+```csharp
+using PHIZero.Kokoro;
+
+using var voice = KokoroVoice.Load("models/kokoro");     // kokoro-v1.0.onnx, tokenizer.json, af_heart.bin
+var route = s.ForTts("Thanks [NAME_1], see you Tuesday.", "cloud-tts");
+if (route.Engine == "local-kokoro") File.WriteAllBytes("reply.wav", voice.SynthesizeWav(route.Text));
+```
+
+Model files, checksums, the Piper fallback and speed on a PC CPU: [docs/local-tts.md](docs/local-tts.md).
 
 The CLI, from the same feed:
 

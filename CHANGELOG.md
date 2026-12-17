@@ -7,6 +7,13 @@ Nothing has been published to NuGet yet.
 
 ## [Unreleased]
 
+### Added
+- `PHIZero.Kokoro`: `local-kokoro`, the default local voice for sentences with PHI. `KokoroVoice` runs Kokoro-82M
+  (Apache-2.0) as ONNX on CPU with MisakiSharp (Apache-2.0) for text to phonemes. No espeak-ng or other GPL code.
+  `Policy.DefaultLocalTts`; an unset `local_tts` uses `local-kokoro` when the policy lists it. The example policy
+  and README use it. `local-piper` still works when named. Setup, checksums and PC CPU speed:
+  [docs/local-tts.md](docs/local-tts.md).
+
 ### Docs
 - README proof images redrawn as white cards, stop by stop (`tools/proof_cards.py`: HTML/CSS with Inter and Lucide
   icons, rendered to PNG at 2x). Detail moved to Markdown tables under each image. No text under 13 px on a phone.
