@@ -389,6 +389,8 @@ public class TelephonyTests
             var drain = Task.Run(async () => { var b = new byte[1 << 16]; try { while (true) { var r = await provider.ReceiveAsync(b, CancellationToken.None); if (r.MessageType == WebSocketMessageType.Close) break; } } catch (WebSocketException) { } });
             async Task Send(string m) => await provider.SendAsync(Encoding.UTF8.GetBytes(m), WebSocketMessageType.Text, true, CancellationToken.None);
             await Send(TwilioStart(null));
+            await Send("not json at all");                     // malformed messages are skipped, the call goes on
+            await Send("""{"event":"dtmf","dtmf":[1]}""");
             foreach (var d in "01815908#")
                 await Send("{\"event\":\"dtmf\",\"streamSid\":\"MZ0001\",\"dtmf\":{\"track\":\"inbound_track\",\"digit\":\"" + d + "\"}}");
             await Send("""{"event":"stop","streamSid":"MZ0001"}""");
