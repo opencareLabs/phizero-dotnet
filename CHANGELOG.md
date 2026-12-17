@@ -7,6 +7,35 @@ Nothing has been published to NuGet yet.
 
 ## [Unreleased]
 
+### Project
+- GOVERNANCE.md (maintainers, decisions, merges, design issues first). Commits need a DCO sign-off,
+  checked by the `DCO` workflow on every pull request. CONTRIBUTING.md has the contribution rules.
+
+### Added (v0.5)
+- Spelled-out values: a known value said letter by letter ("Q-U-E-N", "M. A. R."), in the NATO alphabet,
+  reversed, or split over sentences ("555. Then 301.") is masked and routed like the value (`Spelled`,
+  `Vault.FindKnown`). The leak scan reads the same forms.
+- `PHISession.TtsStream(engine)` and `TtsStream.SentenceCut`: streamed LLM text is held while a sentence may
+  be one piece of a spelled or split value; `PHIZeroChatClient` streaming uses the same cut.
+- `IVaultStore` with `InMemoryVaultStore` (default) and the new **PHIZero.Redis** package
+  (`RedisVaultStore`): one vault for every copy of an app, values sealed with AES-256-GCM under your key,
+  value forms and session ids stored only as keyed hashes, per-session time to live, purge on `EndSession`.
+- Microsoft Entra ID sign-in in PHIZero.Azure: `AzureAuth.Speech(endpoint, TokenCredential)`,
+  `AzureAuth.Deid(...)`, `new AzureDeidFinder(endpoint, credential)`; keys stay an option
+  (`AzureAuth.SpeechWithKey`). See [docs/AZURE-ENTRA-ID.md](docs/AZURE-ENTRA-ID.md).
+- Shared rules: Presidio's UK NHS (with the check digit), US passport and DEA medical licence (with the check)
+  recognizers, via `validate` in `spec/rules.yaml`.
+- `BertNerFinder` reads uncased models (`tokenizer_config.json` `do_lower_case`) and clinical de-identification
+  labels (PATIENT, HCW, HOSPITAL, ID, PHONE, DATE, VENDOR), so a model such as
+  StanfordAIMI/stanford-deidentifier-base can be tried with `PHIZERO_NER_MODEL`. The default stays
+  Xenova/bert-base-NER: on the shared spec and the log and trace tests, the Stanford model missed names in
+  log and trace text and masked the clinic name and call ids (see the pull request).
+
+### Changed (v0.5)
+- `PHIScrubProcessor`: a span event name that is not on the allow-list (`exception`, `phizero.event`, plus the
+  names you pass) becomes `phizero.event`. Before, event names were not scrubbed at all.
+- `PHIZeroSpecRef` moves to the v0.5 spec in opencareLabs/phizero.
+
 ### Changed
 - README: proof card for the live Azure test (light and dark), drawn from `docs/proof/evidence` by
   `tools/proof_card.py`, and a table of ways to try it.

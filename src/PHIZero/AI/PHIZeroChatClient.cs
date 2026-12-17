@@ -26,7 +26,6 @@ public sealed class PHIZeroChatClient(IChatClient inner, PHIGuard guard, string 
     : DelegatingChatClient(inner)
 {
     public const string MaskedTextKey = "phizero.masked_text";
-    static readonly Regex SentenceEnd = new(@"[.!?](?:\s|$)", RegexOptions.CultureInvariant);
 
     public PHIZeroChatClient(IChatClient inner, PHIGuard guard, string llmEngine, string sessionId)
         : this(inner, guard, llmEngine, _ => sessionId) { }
@@ -62,9 +61,10 @@ public sealed class PHIZeroChatClient(IChatClient inner, PHIGuard guard, string 
             if (texts.Count == 0) { yield return u; continue; }
             foreach (var t in texts) { buf.Append(t.Text); u.Contents.Remove(t); }
             lastText = u;
-            // hold streamed text until tokens are whole and a sentence ends ("[PHO" "NE_1].")
-            int cut = Ready(buf.ToString());
-            if (cut > 0)
+            // hold streamed text until tokens are whole and a sentence ends ("[PHO" "NE_1]."), and
+            // while a sentence may be one piece of a spelled value ("M. A. R.") (TtsStream.SentenceCut)
+            int cut;
+            while ((cut = TtsStream.SentenceCut(buf.ToString())) > 0)
             {
                 var piece = buf.ToString(0, cut);
                 buf.Remove(0, cut);
@@ -81,17 +81,6 @@ public sealed class PHIZeroChatClient(IChatClient inner, PHIGuard guard, string 
                 { MessageId = lastText?.MessageId, ResponseId = lastText?.ResponseId };
         }
         if (turn.Length > 0) s.NoteAgentTurn(turn.ToString());
-    }
-
-    static int Ready(string b)
-    {
-        int cut = 0;
-        foreach (Match m in SentenceEnd.Matches(b))
-        {
-            var head = b[..(m.Index + m.Length)];
-            if (head.Count(c => c == '[') == head.Count(c => c == ']')) cut = m.Index + m.Length;
-        }
-        return cut;
     }
 
     /// <summary>Mask every message, then run the final check over the whole context.</summary>

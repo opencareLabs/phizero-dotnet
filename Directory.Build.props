@@ -18,7 +18,7 @@
     <!-- The shared spec (rules, fake patients, test cases) lives in opencareLabs/phizero. The build
          downloads spec/ and the common-word list from this commit into spec/ (see docs/SHARED-SPEC.md).
          To move to a newer spec, change this one value. -->
-    <PHIZeroSpecRef>b385783d975455ddeeb373d3bf5853fafc464149</PHIZeroSpecRef>
+    <PHIZeroSpecRef>b2f6333b5c45a7e5f993345de69788ba3d7545fe</PHIZeroSpecRef>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />

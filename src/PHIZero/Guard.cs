@@ -36,11 +36,16 @@ public sealed class PHIGuard
     public Detector Detector { get; }
     public Ledger Ledger { get; }
 
-    public PHIGuard(Policy policy, Detector? detector = null, Ledger? ledger = null)
+    /// <summary>Where session vaults live: in this process by default, or a shared store
+    /// (PHIZero.Redis) when several copies of the app serve the same calls.</summary>
+    public IVaultStore VaultStore { get; }
+
+    public PHIGuard(Policy policy, Detector? detector = null, Ledger? ledger = null, IVaultStore? vaultStore = null)
     {
         Policy = policy;
         Detector = detector ?? new Detector(policy.Detection);
         Ledger = ledger ?? new Ledger();
+        VaultStore = vaultStore ?? new InMemoryVaultStore();
     }
 
     /// <summary>Values that may be said on any call today, e.g. the appointment list. A heard word
@@ -59,8 +64,12 @@ public sealed class PHIGuard
         }
     }
 
-    /// <summary>Drop the session and its vault (memory mode keeps tokens only for the call).</summary>
-    public void EndSession(string sessionId) { lock (_lock) _sessions.Remove(sessionId); }
+    /// <summary>Drop the session and purge its vault from the store (memory mode keeps tokens only for the call).</summary>
+    public void EndSession(string sessionId)
+    {
+        lock (_lock) _sessions.Remove(sessionId);
+        VaultStore.Purge(sessionId);
+    }
 
     public List<string> AllVaultValues()
     {
@@ -107,11 +116,11 @@ public sealed class PHISession
 
     public PHIGuard Guard { get; }
     public string Id { get; }
-    public Vault Vault { get; } = new();
+    public Vault Vault { get; }
     public string? LastAgentTurn { get; private set; }
     public Policy Policy => Guard.Policy;
 
-    internal PHISession(PHIGuard guard, string id) { Guard = guard; Id = id; }
+    internal PHISession(PHIGuard guard, string id) { Guard = guard; Id = id; Vault = new Vault(guard.VaultStore, id); }
 
     /// <summary>Like PHIGuard.Watch, for this session only (e.g. the record found by caller ID).</summary>
     public void Watch(string label, IEnumerable<string> values)
@@ -264,6 +273,10 @@ public sealed class PHISession
         return new TtsRoute(neutral, engine, "blocked", all);
     }
 
+    /// <summary>For a streamed LLM reply: Push() each chunk, End() at the end; each returns the TTS
+    /// routes for the whole sentences it could release (see <see cref="PHIZero.TtsStream.SentenceCut"/>).</summary>
+    public TtsStream TtsStream(string engine) => new PHIZero.TtsStream(this, engine);
+
     // ---- tools ----
 
     /// <summary>Real values back only for labels this tool may get; raw PHI of other labels is blocked.
@@ -311,6 +324,62 @@ public sealed class PHISession
         IList l => l.Cast<object?>().Select(x => ToolResult(tool, x)).ToList(),
         _ => result,
     };
+}
+
+/// <summary>Streamed LLM text -> TTS routes, one per releasable piece (<see cref="PHISession.TtsStream"/>).</summary>
+public sealed class TtsStream
+{
+    static readonly Regex SentenceEnd = new(@"[.!?](?:\s|$)|\n", RegexOptions.CultureInvariant);
+
+    readonly PHISession _session;
+    readonly string _engine;
+    readonly System.Text.StringBuilder _buf = new();
+
+    internal TtsStream(PHISession session, string engine) { _session = session; _engine = engine; }
+
+    // A sentence that ends in a lone letter, a NATO word or a digit may be one piece of a value spelled
+    // or read out over several sentences ("M. A. R.", "555. Then 301."): hold it for the next one.
+    static readonly Regex Hold = new(@"(?:(?<![A-Za-z])[A-Za-z]|\b(?:" + string.Join("|", Rules.Nato.Keys.Select(Regex.Escape))
+        + @"|zero|oh|one|two|three|four|five|six|seven|eight|nine)|\d)[.!?]?\s*\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>Characters; past this a held sentence is released anyway.</summary>
+    public const int MaxHold = 400;
+
+    /// <summary>Where a streamed buffer can be cut for one TTS route, or 0: after a sentence end with no
+    /// token cut in half ("[PHO" "NE_1]"), and not after a sentence that may hold one piece of a spelled
+    /// or split value, unless the buffer is longer than <see cref="MaxHold"/>. Same rule as
+    /// phizero.guard.sentence_cut.</summary>
+    public static int SentenceCut(string buf)
+    {
+        foreach (Match m in SentenceEnd.Matches(buf))
+        {
+            var head = buf[..(m.Index + m.Length)];
+            if (head.Count(c => c == '[') != head.Count(c => c == ']')) continue;
+            if (!Hold.IsMatch(head) || head.Length > MaxHold) return head.Length;
+        }
+        return 0;
+    }
+
+    public List<TtsRoute> Push(string chunk)
+    {
+        _buf.Append(chunk);
+        var outp = new List<TtsRoute>();
+        int cut;
+        while ((cut = SentenceCut(_buf.ToString())) > 0)
+        {
+            var piece = _buf.ToString(0, cut);
+            _buf.Remove(0, cut);
+            if (!string.IsNullOrWhiteSpace(piece)) outp.Add(_session.ForTts(piece, _engine));
+        }
+        return outp;
+    }
+
+    public List<TtsRoute> End()
+    {
+        var piece = _buf.ToString();
+        _buf.Clear();
+        return string.IsNullOrWhiteSpace(piece) ? [] : [_session.ForTts(piece, _engine)];
+    }
 }
 
 internal static class Text

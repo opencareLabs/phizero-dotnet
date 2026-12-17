@@ -79,6 +79,12 @@ public class SpecCaseTests
                 Assert.Equal((S(want["engine"]), S(want["action"])), (route.Engine, route.Action));
                 Check(step, route.Text);
             }
+            else if (step.TryGetValue("tts_stream", out var ts))
+            {
+                var st = s.TtsStream(S(step["engine"]));
+                var routes = ((List<object>)ts).SelectMany(c => st.Push(S(c))).Concat(st.End()).ToList();
+                Check(step, string.Concat(routes.Where(r => r.Engine == S(step["sent_to"])).Select(r => r.Text)));
+            }
             else throw new InvalidOperationException($"unknown step in {id}");
         }
     }

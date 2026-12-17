@@ -3,6 +3,7 @@
     <Project Path="src/PHIZero.Azure/PHIZero.Azure.csproj" />
     <Project Path="src/PHIZero.Cli/PHIZero.Cli.csproj" />
     <Project Path="src/PHIZero/PHIZero.csproj" />
+    <Project Path="src/PHIZero.Redis/PHIZero.Redis.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PHIZero.Tests/PHIZero.Tests.csproj" />

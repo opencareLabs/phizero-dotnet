@@ -76,7 +76,8 @@ Raw evidence: [docs/proof/evidence/](docs/proof/evidence/). The card is drawn fr
 | Package | What is in it |
 |---|---|
 | `PHIZero` | Guard, token vault, detector (shared rules + local ONNX NER), `IChatClient` guard, Semantic Kernel filters, `ILogger` scrub and compliance redactor, OpenTelemetry processor, transit and vendor checks, leak scan, proof report, transcripts at rest |
-| `PHIZero.Azure` | Optional: Azure Health Data Services de-identification as an extra finder (off by default), Azure AI Speech SDK allow-list and audio-logging check, PHI-aware TTS routing |
+| `PHIZero.Azure` | Optional: Azure Health Data Services de-identification as an extra finder (off by default), Azure AI Speech SDK allow-list and audio-logging check, PHI-aware TTS routing, Microsoft Entra ID sign-in ([docs/AZURE-ENTRA-ID.md](docs/AZURE-ENTRA-ID.md)) |
+| `PHIZero.Redis` | Optional: a shared, encrypted vault store (`RedisVaultStore`) on any Redis-compatible server, for apps that run as several copies |
 | `PHIZero.Cli` | `dotnet tool`: `phizero check`, `phizero report`, `phizero keygen` |
 
 ## Proof from the demo runs
@@ -281,6 +282,7 @@ test that shows the leak before the fix, and rule or case changes go to
 
 * Questions and help: [SUPPORT.md](SUPPORT.md)
 * Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+* Who decides and how changes merge: [GOVERNANCE.md](GOVERNANCE.md)
 * Changes per version: [CHANGELOG.md](CHANGELOG.md)
 
 ## Security
