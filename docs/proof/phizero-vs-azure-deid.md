@@ -174,7 +174,9 @@ the appointment list) and from the hops after the model.
 
 Existing resources only: Speech `phizero-speech-service` (read as `F0` before the runs) and de-id `phizerodeid`, in
 resource group `rg-phizero`. Nothing was created, changed or deleted. No Azure OpenAI, VM or GPU.
-Cost: see the report in the pull request; Azure cost data can lag by up to a day.
+Cost: Azure Cost Management query (ActualCost, 1 to 17 Dec 2026, by service), read at 2026-12-17 16:40 UTC: two
+rows, both 0.0 (Azure API for FHIR, Foundry Tools), so **$0**. Speech read `F0` again at the same time. Azure cost
+data can lag by up to a day.
 
 ## Reproduce
 
