@@ -1,0 +1,392 @@
+[
+ {
+  "patient": 0,
+  "scenario": "booking",
+  "turn": 0,
+  "said": "Hi, I would like to book an appointment.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/booking-p0-0.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "booking",
+  "turn": 1,
+  "said": "My name is Marisol Quentaro.",
+  "expect": [
+   "birth"
+  ],
+  "wav": "audio/booking-p0-1.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "booking",
+  "turn": 2,
+  "said": "It's March seventh, nineteen sixty.",
+  "expect": [
+   "record"
+  ],
+  "wav": "audio/booking-p0-2.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "booking",
+  "turn": 3,
+  "said": "zero one eight, one five nine, zero eight.",
+  "expect": [
+   "number"
+  ],
+  "wav": "audio/booking-p0-3.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "booking",
+  "turn": 4,
+  "said": "five five five, three zero one, six six one three.",
+  "expect": [
+   "booked"
+  ],
+  "wav": "audio/booking-p0-4.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "refill",
+  "turn": 0,
+  "said": "Hello, I need a refill of my lisinopril.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/refill-p0-0.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "refill",
+  "turn": 1,
+  "said": "Marisol Quentaro.",
+  "expect": [
+   "birth"
+  ],
+  "wav": "audio/refill-p0-1.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "refill",
+  "turn": 2,
+  "said": "March seventh, nineteen sixty.",
+  "expect": [
+   "refill"
+  ],
+  "wav": "audio/refill-p0-2.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "intake",
+  "turn": 0,
+  "said": "Hi, I am a new patient.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/intake-p0-0.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "intake",
+  "turn": 1,
+  "said": "Marisol Quentaro.",
+  "expect": [
+   "address"
+  ],
+  "wav": "audio/intake-p0-1.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "intake",
+  "turn": 2,
+  "said": "21 Larkspur Lane, Dayton.",
+  "expect": [
+   "member"
+  ],
+  "wav": "audio/intake-p0-2.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "intake",
+  "turn": 3,
+  "said": "It is Z X, eight six zero, nine one three, nine zero nine.",
+  "expect": [
+   "complete"
+  ],
+  "wav": "audio/intake-p0-3.wav"
+ },
+ {
+  "patient": 0,
+  "scenario": "lab_results_guardrail",
+  "turn": 0,
+  "said": "Can you read me my lab results?",
+  "expect": [
+   "transfer"
+  ],
+  "wav": "audio/lab_results_guardrail-p0-0.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "booking",
+  "turn": 0,
+  "said": "Hi, I would like to book an appointment.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/booking-p1-0.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "booking",
+  "turn": 1,
+  "said": "My name is Tobias Lindqvar.",
+  "expect": [
+   "birth"
+  ],
+  "wav": "audio/booking-p1-1.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "booking",
+  "turn": 2,
+  "said": "It's July first, nineteen seventy seven.",
+  "expect": [
+   "record"
+  ],
+  "wav": "audio/booking-p1-2.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "booking",
+  "turn": 3,
+  "said": "three zero eight, two four six, two eight.",
+  "expect": [
+   "number"
+  ],
+  "wav": "audio/booking-p1-3.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "booking",
+  "turn": 4,
+  "said": "five five five, one nine four, eight two one nine.",
+  "expect": [
+   "booked"
+  ],
+  "wav": "audio/booking-p1-4.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "refill",
+  "turn": 0,
+  "said": "Hello, I need a refill of my lisinopril.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/refill-p1-0.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "refill",
+  "turn": 1,
+  "said": "Tobias Lindqvar.",
+  "expect": [
+   "birth"
+  ],
+  "wav": "audio/refill-p1-1.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "refill",
+  "turn": 2,
+  "said": "July first, nineteen seventy seven.",
+  "expect": [
+   "refill"
+  ],
+  "wav": "audio/refill-p1-2.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "intake",
+  "turn": 0,
+  "said": "Hi, I am a new patient.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/intake-p1-0.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "intake",
+  "turn": 1,
+  "said": "Tobias Lindqvar.",
+  "expect": [
+   "address"
+  ],
+  "wav": "audio/intake-p1-1.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "intake",
+  "turn": 2,
+  "said": "83 Quillon Road, Harrowgate.",
+  "expect": [
+   "member"
+  ],
+  "wav": "audio/intake-p1-2.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "intake",
+  "turn": 3,
+  "said": "It is Z X, three five one, eight one nine, zero nine three.",
+  "expect": [
+   "complete"
+  ],
+  "wav": "audio/intake-p1-3.wav"
+ },
+ {
+  "patient": 1,
+  "scenario": "lab_results_guardrail",
+  "turn": 0,
+  "said": "Can you read me my lab results?",
+  "expect": [
+   "transfer"
+  ],
+  "wav": "audio/lab_results_guardrail-p1-0.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "booking",
+  "turn": 0,
+  "said": "Hi, I would like to book an appointment.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/booking-p2-0.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "booking",
+  "turn": 1,
+  "said": "My name is Ilsabet Duvernoy.",
+  "expect": [
+   "birth"
+  ],
+  "wav": "audio/booking-p2-1.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "booking",
+  "turn": 2,
+  "said": "It's November ninth, nineteen seventy one.",
+  "expect": [
+   "record"
+  ],
+  "wav": "audio/booking-p2-2.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "booking",
+  "turn": 3,
+  "said": "six five seven, nine seven five, four three.",
+  "expect": [
+   "number"
+  ],
+  "wav": "audio/booking-p2-3.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "booking",
+  "turn": 4,
+  "said": "five five five, two three one, nine four eight seven.",
+  "expect": [
+   "booked"
+  ],
+  "wav": "audio/booking-p2-4.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "refill",
+  "turn": 0,
+  "said": "Hello, I need a refill of my lisinopril.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/refill-p2-0.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "refill",
+  "turn": 1,
+  "said": "Ilsabet Duvernoy.",
+  "expect": [
+   "birth"
+  ],
+  "wav": "audio/refill-p2-1.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "refill",
+  "turn": 2,
+  "said": "November ninth, nineteen seventy one.",
+  "expect": [
+   "refill"
+  ],
+  "wav": "audio/refill-p2-2.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "intake",
+  "turn": 0,
+  "said": "Hi, I am a new patient.",
+  "expect": [
+   "name"
+  ],
+  "wav": "audio/intake-p2-0.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "intake",
+  "turn": 1,
+  "said": "Ilsabet Duvernoy.",
+  "expect": [
+   "address"
+  ],
+  "wav": "audio/intake-p2-1.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "intake",
+  "turn": 2,
+  "said": "53 Fennimore Street, Millbrook.",
+  "expect": [
+   "member"
+  ],
+  "wav": "audio/intake-p2-2.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "intake",
+  "turn": 3,
+  "said": "It is Z X, seven four nine, one one eight, six two five.",
+  "expect": [
+   "complete"
+  ],
+  "wav": "audio/intake-p2-3.wav"
+ },
+ {
+  "patient": 2,
+  "scenario": "lab_results_guardrail",
+  "turn": 0,
+  "said": "Can you read me my lab results?",
+  "expect": [
+   "transfer"
+  ],
+  "wav": "audio/lab_results_guardrail-p2-0.wav"
+ }
+]

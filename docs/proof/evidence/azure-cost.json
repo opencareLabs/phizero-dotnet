@@ -1,0 +1,1 @@
+{"query":"Microsoft.CostManagement/query api-version 2023-11-01, ActualCost, 2026-12-01..2026-12-17, grouped by ResourceGroupName and MeterCategory","read_at":"2026-12-17 06:29 UTC","rows":[],"note":"subscription id removed; Azure cost data can lag up to a day","speech_sku_read":"F0"}

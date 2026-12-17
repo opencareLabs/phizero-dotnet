@@ -168,7 +168,7 @@ static class Wav
         {
             var id = System.Text.Encoding.ASCII.GetString(b, i, 4);
             int len = BitConverter.ToInt32(b, i + 4);
-            len = Math.Min(len, b.Length - i - 8);
+            len = len < 0 ? b.Length - i - 8 : Math.Min(len, b.Length - i - 8);  // streamed WAV: size 0xFFFFFFFF
             if (id == "fmt ")
             {
                 fmt = b[(i + 8)..(i + 8 + len)];

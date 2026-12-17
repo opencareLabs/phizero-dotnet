@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.17.1" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
+    <PackageReference Include="OpenTelemetry" Version="1.22.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PHIZero\PHIZero.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero.Azure\PHIZero.Azure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the demo agent's line logger and span exporter -->
+    <Compile Include="..\..\demo-dotnet\agent\Parts.cs" Link="Parts.cs" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <None Update="policy.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

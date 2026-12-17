@@ -19,7 +19,17 @@ Nothing has been published to NuGet yet.
 - CI, CodeQL (C#), OpenSSF Scorecard, dependency review, SBOM and licence gate, and the tag-only release
   workflow now run here for .NET only.
 
+### Added
+- `tools/azure-live`: a live test against real cloud services with fake patients. Azure Speech or Fish Audio for
+  STT and TTS (through the policy allow-list and the TTS router), the Azure de-identification service as an
+  extra finder or in place of the local NER, a local model, and a leak scan of the model requests, cloud TTS
+  text, logs and traces. See [tools/azure-live/README.md](tools/azure-live/README.md).
+- The shared spec cases can run with the Azure de-identification service as a finder: set
+  `PHIZERO_AZURE_DEID_ENDPOINT` (and `PHIZERO_AZURE_DEID_MODE=replace` to drop the local NER). Unset, nothing
+  is sent.
+
 ### Fixed
+- Demo WAV reader: a streamed WAV (size field `0xFFFFFFFF`, as Fish Audio sends) no longer throws.
 - Demo agent: the `X-Call-Id` header must be a plain id before it names a `/vault` file (else 400), and logged
   values cannot add log lines (CR/LF removed). Closes 5 CodeQL alerts (#2).
 
