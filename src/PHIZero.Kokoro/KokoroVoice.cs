@@ -46,6 +46,9 @@ public sealed class KokoroVoice : IDisposable
         if (missing.Count > 0)
             throw new FileNotFoundException($"Kokoro files missing in {modelDir}: [{string.Join(", ", missing)}] (see docs/local-tts.md)");
         var opts = new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL };
+        // threads sleep between runs instead of spinning: a voice agent shares the CPU with STT and often the
+        // model, and spinning threads slowed Kokoro's first audio on a busy PC CPU (as in the Python package)
+        opts.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");
         if (threads > 0) opts.IntraOpNumThreads = threads;
         var session = new InferenceSession(Path.Combine(modelDir, ModelFile), opts);
         using var tok = JsonDocument.Parse(File.ReadAllText(Path.Combine(modelDir, VocabFile)));

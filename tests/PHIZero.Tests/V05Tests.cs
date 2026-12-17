@@ -162,6 +162,10 @@ public class V05Tests
     public void RedisStoreSharedSealedExpiringPurged()
     {
         if (string.IsNullOrEmpty(RedisAddr)) return;  // no server here; CI runs it
+        // the store's API is sync: with the other test classes busy on the thread pool, the client's reader
+        // waited for a thread and timed out (seen once the v0.6 phone and fuzz tests ran alongside)
+        ThreadPool.GetMinThreads(out var workers, out var io);
+        ThreadPool.SetMinThreads(Math.Max(workers, 64), io);
         using var c1 = ConnectionMultiplexer.Connect(RedisAddr + ",allowAdmin=true");
         using var c2 = ConnectionMultiplexer.Connect(RedisAddr);
         var key = Crypto.DecodeKey(Crypto.GenerateKey());

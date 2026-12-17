@@ -7,6 +7,24 @@ Nothing has been published to NuGet yet.
 
 ## [Unreleased]
 
+### Added (v0.6)
+- `PHIZero.Telephony`: phone calls over Twilio Media Streams (`TwilioMediaStream`) and Azure Communication Services
+  media streaming (`AcsMediaStream`, with or without ACS transcription). `PhoneCall` keeps the caller's number in
+  the vault and out of logs and traces, masks each turn before the model, and speaks PHI sentences with the local
+  voice. Tested with local stand-ins only. Docs: `docs/telephony.md`.
+- Ages over 89, employers and vehicle plates (shared spec from opencareLabs/phizero v0.6: labels `AGE`, `EMPLOYER`,
+  `PLATE`, `spec/cases/details.yaml`). `RulesFinder` reads a pattern's `group` and the `not_everyday` and
+  `plate_like` checks. `RecognizerRule.Patterns` items gain a `Group` field.
+- `PHIScrubProcessor(guard, eventNames, UnknownEventNames.Drop)` leaves span events with names off the allow-list
+  out of the span; `Rename` (to `phizero.event`) stays the default.
+- Fuzzing: FsCheck property tests (`FuzzPropertyTests`) and a `Fuzz` workflow that reruns them with new inputs.
+
+### Changed (v0.6)
+- `KokoroVoice.Load` warms the model up (`warm: true`), and `Stream` starts with a short first piece and renders the
+  next ones on a background task, with ONNX Runtime threads that do not spin. First audio on the PC CPU: median
+  1.04 s (v0.5 way in the same run: 3.2 s). `Synthesize` keeps whole sentences.
+- `PHIZeroSpecRef` moves to the opencareLabs/phizero v0.6 commit.
+
 ### Added
 - `PHIZero.Kokoro`: `local-kokoro`, the default local voice for sentences with PHI. `KokoroVoice` runs Kokoro-82M
   (Apache-2.0) as ONNX on CPU with MisakiSharp (Apache-2.0) for text to phonemes. No espeak-ng or other GPL code.

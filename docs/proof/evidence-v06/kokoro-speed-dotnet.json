@@ -1,0 +1,297 @@
+{
+  "label": "PC CPU",
+  "engine": "local-kokoro (.NET, PHIZero.Kokoro)",
+  "logical_cpus": 8,
+  "load_and_warm_s": 6.22,
+  "sentences": [
+    "Thanks Marisol Quentaro, you are booked for Tuesday at ten.",
+    "I have your medical record number as 01815908.",
+    "We will call you back on 555 301 6613.",
+    "Your member ID is ZX860913909, and your address is 21 Larkspur Lane, Dayton.",
+    "Tobias Lindqvar, born July first, nineteen seventy seven, your refill is ready."
+  ],
+  "before": {
+    "ttfa_median_s": 3.155,
+    "ttfa_max_s": 4.578,
+    "stall_total_s": 0,
+    "rows": [
+      {
+        "round": 1,
+        "n": 1,
+        "ttfa_s": 1.439,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 4.4,
+        "total_s": 2.834
+      },
+      {
+        "round": 1,
+        "n": 2,
+        "ttfa_s": 3.246,
+        "stall_s": 0,
+        "pieces": 1,
+        "audio_s": 5.18,
+        "total_s": 3.246
+      },
+      {
+        "round": 1,
+        "n": 3,
+        "ttfa_s": 3.526,
+        "stall_s": 0,
+        "pieces": 1,
+        "audio_s": 4.97,
+        "total_s": 3.526
+      },
+      {
+        "round": 1,
+        "n": 4,
+        "ttfa_s": 3.329,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 8.62,
+        "total_s": 5.557
+      },
+      {
+        "round": 1,
+        "n": 5,
+        "ttfa_s": 1.98,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 6.2,
+        "total_s": 4.402
+      },
+      {
+        "round": 2,
+        "n": 1,
+        "ttfa_s": 1.461,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 4.4,
+        "total_s": 2.943
+      },
+      {
+        "round": 2,
+        "n": 2,
+        "ttfa_s": 3.155,
+        "stall_s": 0,
+        "pieces": 1,
+        "audio_s": 5.18,
+        "total_s": 3.155
+      },
+      {
+        "round": 2,
+        "n": 3,
+        "ttfa_s": 3.181,
+        "stall_s": 0,
+        "pieces": 1,
+        "audio_s": 4.97,
+        "total_s": 3.181
+      },
+      {
+        "round": 2,
+        "n": 4,
+        "ttfa_s": 3.325,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 8.62,
+        "total_s": 5.56
+      },
+      {
+        "round": 2,
+        "n": 5,
+        "ttfa_s": 1.888,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 6.2,
+        "total_s": 4.107
+      },
+      {
+        "round": 3,
+        "n": 1,
+        "ttfa_s": 1.465,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 4.4,
+        "total_s": 2.909
+      },
+      {
+        "round": 3,
+        "n": 2,
+        "ttfa_s": 3.179,
+        "stall_s": 0,
+        "pieces": 1,
+        "audio_s": 5.18,
+        "total_s": 3.179
+      },
+      {
+        "round": 3,
+        "n": 3,
+        "ttfa_s": 3.046,
+        "stall_s": 0,
+        "pieces": 1,
+        "audio_s": 4.97,
+        "total_s": 3.046
+      },
+      {
+        "round": 3,
+        "n": 4,
+        "ttfa_s": 4.578,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 8.62,
+        "total_s": 7.608
+      },
+      {
+        "round": 3,
+        "n": 5,
+        "ttfa_s": 1.879,
+        "stall_s": 0,
+        "pieces": 2,
+        "audio_s": 6.2,
+        "total_s": 3.952
+      }
+    ]
+  },
+  "after": {
+    "ttfa_median_s": 1.041,
+    "ttfa_max_s": 1.376,
+    "stall_total_s": 8.03,
+    "rows": [
+      {
+        "round": 1,
+        "n": 1,
+        "ttfa_s": 1.159,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 5.42,
+        "total_s": 3.564
+      },
+      {
+        "round": 1,
+        "n": 2,
+        "ttfa_s": 0.915,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 6.35,
+        "total_s": 4.083
+      },
+      {
+        "round": 1,
+        "n": 3,
+        "ttfa_s": 0.963,
+        "stall_s": 1.109,
+        "pieces": 2,
+        "audio_s": 5.72,
+        "total_s": 3.498
+      },
+      {
+        "round": 1,
+        "n": 4,
+        "ttfa_s": 1.041,
+        "stall_s": 1.116,
+        "pieces": 3,
+        "audio_s": 9.35,
+        "total_s": 6.033
+      },
+      {
+        "round": 1,
+        "n": 5,
+        "ttfa_s": 1.213,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 7.08,
+        "total_s": 4.26
+      },
+      {
+        "round": 2,
+        "n": 1,
+        "ttfa_s": 1.376,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 5.42,
+        "total_s": 3.945
+      },
+      {
+        "round": 2,
+        "n": 2,
+        "ttfa_s": 1.022,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 6.35,
+        "total_s": 4.21
+      },
+      {
+        "round": 2,
+        "n": 3,
+        "ttfa_s": 0.93,
+        "stall_s": 1.308,
+        "pieces": 2,
+        "audio_s": 5.72,
+        "total_s": 3.663
+      },
+      {
+        "round": 2,
+        "n": 4,
+        "ttfa_s": 0.897,
+        "stall_s": 1.138,
+        "pieces": 3,
+        "audio_s": 9.35,
+        "total_s": 6.003
+      },
+      {
+        "round": 2,
+        "n": 5,
+        "ttfa_s": 1.214,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 7.08,
+        "total_s": 4.482
+      },
+      {
+        "round": 3,
+        "n": 1,
+        "ttfa_s": 1.114,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 5.42,
+        "total_s": 3.608
+      },
+      {
+        "round": 3,
+        "n": 2,
+        "ttfa_s": 0.918,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 6.35,
+        "total_s": 4.351
+      },
+      {
+        "round": 3,
+        "n": 3,
+        "ttfa_s": 0.854,
+        "stall_s": 1.76,
+        "pieces": 2,
+        "audio_s": 5.72,
+        "total_s": 4.039
+      },
+      {
+        "round": 3,
+        "n": 4,
+        "ttfa_s": 1.055,
+        "stall_s": 1.599,
+        "pieces": 3,
+        "audio_s": 9.35,
+        "total_s": 6.734
+      },
+      {
+        "round": 3,
+        "n": 5,
+        "ttfa_s": 1.196,
+        "stall_s": 0,
+        "pieces": 3,
+        "audio_s": 7.08,
+        "total_s": 4.688
+      }
+    ]
+  }
+}
