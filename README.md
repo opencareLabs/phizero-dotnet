@@ -77,6 +77,11 @@ patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 
 Raw run data: [`docs/`](docs/).
 
+With real cloud services (17 Dec 2026, fake patients): Azure Speech (F0) and Fish Audio for STT and TTS, and the
+Azure de-identification service as a finder, with a local model. **0 of 18** values reached the model, the cloud
+TTS, the logs or the traces in each guarded run; with PHIZero off, 6 of 6 reached the model. Details, the 18
+values one by one, amounts sent and cost: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
+
 ## Quick start
 
 PHIZero is not on NuGet yet. Build the packages from a clone, then use them from

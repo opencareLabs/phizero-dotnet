@@ -1,0 +1,45 @@
+# Live cloud test policy (tools/azure-live). Fake patients only.
+# The STT engines hear raw caller audio and the de-id service reads raw text, so they are phi_allowed.
+# baa_or_dpa: true is set for this fake-data test only; for real data set it only after signing a BAA/DPA.
+# The TTS engines get clean sentences only. The model is local (llama.cpp on 127.0.0.1) but is guarded
+# as if it were a hosted LLM: tokens only.
+version: 1
+detection:
+  language: en
+  allow_words: ["Riverside Family Clinic", "Tuesday"]
+engines:
+  - name: azure-stt
+    kind: stt
+    phi_allowed: true
+    endpoint: wss://eastus.stt.speech.microsoft.com/speech/recognition
+    vendor: azure_speech
+    settings: {enable_audio_logging: false, baa_or_dpa: true}
+  - name: azure-tts
+    kind: tts
+    endpoint: wss://eastus.tts.speech.microsoft.com/cognitiveservices/websocket/v1
+    vendor: azure_speech
+    settings: {enable_audio_logging: false}
+  - name: fish-stt
+    kind: stt
+    phi_allowed: true
+    endpoint: https://api.fish.audio/v1/asr
+    vendor: fish_audio
+    settings: {baa_or_dpa: true}
+  - name: fish-tts
+    kind: tts
+    endpoint: https://api.fish.audio/v1/tts
+    vendor: fish_audio
+  - name: azure-deid            # extra finder: reads raw transcript text
+    kind: other
+    phi_allowed: true
+    endpoint: https://YOUR-SERVICE.api.eus001.deid.azure.com
+    settings: {baa_or_dpa: true}
+  - name: cloud-llm             # local llama.cpp, guarded as if it were a hosted LLM
+    kind: llm
+    endpoint: http://127.0.0.1:8080/v1
+  - name: local-tts             # stand-in for a self-hosted TTS: may speak PHI, records text only here
+    kind: tts
+    phi_allowed: true
+    endpoint: inproc
+tts_on_phi: route_local
+local_tts: local-tts
