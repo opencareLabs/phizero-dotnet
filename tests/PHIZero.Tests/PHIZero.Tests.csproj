@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\src\PHIZero\PHIZero.csproj" />
     <ProjectReference Include="..\..\src\PHIZero.Azure\PHIZero.Azure.csproj" />
     <ProjectReference Include="..\..\src\PHIZero.Redis\PHIZero.Redis.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero.Kokoro\PHIZero.Kokoro.csproj" />
   </ItemGroup>
 
 </Project>

@@ -22,16 +22,21 @@ engines:
     endpoint: https://llm.example.com/v1
     vendor: openai
     settings: {zero_data_retention: true}
-  # Cloud TTS for clean sentences; sentences with PHI go to local Piper.
+  # Cloud TTS for clean sentences; sentences with PHI go to local Kokoro (PHIZero.Kokoro).
   - name: cloud-tts
     kind: tts
     endpoint: wss://tts.example.com/v1/stream
     vendor: elevenlabs
     settings: {enable_logging: false}
-  - name: local-piper
+  - name: local-kokoro
     kind: tts
     phi_allowed: true
     endpoint: inproc
+  # Piper still works: add it and set local_tts: local-piper.
+  # - name: local-piper
+  #   kind: tts
+  #   phi_allowed: true
+  #   endpoint: inproc
   # A vendor allowed PHI must record a signed BAA (US) or DPA (EU/UK).
   - name: azure-speech-tts
     kind: tts
@@ -41,7 +46,7 @@ engines:
     settings: {baa_or_dpa: true, batch_output_storage: customer}
 
 tts_on_phi: route_local   # or block (speak "the number on file" instead)
-local_tts: local-piper
+local_tts: local-kokoro
 
 transit:
   min_tls: "1.2"

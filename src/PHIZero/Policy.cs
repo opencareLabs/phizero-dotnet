@@ -16,7 +16,11 @@ public sealed class Policy
     public List<Engine> Engines { get; set; } = [];
     /// <summary>route_local or block: what to do when PHI is headed for a TTS engine not allowed PHI.</summary>
     public string TtsOnPhi { get; set; } = "route_local";
+    /// <summary>The local TTS for sentences with PHI. Unset + route_local: <see cref="DefaultLocalTts"/> when the policy lists it.</summary>
     public string? LocalTts { get; set; }
+
+    /// <summary>The local engine the examples and docs use (PHIZero.Kokoro). "local-piper" still works when named.</summary>
+    public const string DefaultLocalTts = "local-kokoro";
     public TransitSettings Transit { get; set; } = new();
     public TranscriptSettings Transcripts { get; set; } = new();
     public Dictionary<string, ToolSettings> Tools { get; set; } = new();
@@ -51,6 +55,8 @@ public sealed class Policy
             if (string.IsNullOrWhiteSpace(e.Name)) throw new FormatException("every engine needs a name");
             if (!Kinds.Contains(e.Kind)) throw new FormatException($"engine '{e.Name}': unknown kind '{e.Kind}'");
         }
+        if (TtsOnPhi == "route_local" && string.IsNullOrEmpty(LocalTts) && Engines.Any(e => e.Name == DefaultLocalTts))
+            LocalTts = DefaultLocalTts;
     }
 
     /// <summary>Rules that span sections. Returns problems as plain sentences.</summary>
@@ -59,7 +65,7 @@ public sealed class Policy
         var problems = new List<string>();
         if (TtsOnPhi == "route_local")
         {
-            if (string.IsNullOrEmpty(LocalTts)) problems.Add("tts_on_phi is route_local but local_tts is not set");
+            if (string.IsNullOrEmpty(LocalTts)) problems.Add($"tts_on_phi is route_local but local_tts is not set (the default local engine is '{DefaultLocalTts}')");
             else
             {
                 var e = Engines.FirstOrDefault(x => x.Name == LocalTts);

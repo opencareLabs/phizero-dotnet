@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>PHIZero.Kokoro</PackageId>
+    <RootNamespace>PHIZero.Kokoro</RootNamespace>
+    <Description>The default local voice for PHIZero (local-kokoro): Kokoro-82M (Apache-2.0) as ONNX on CPU, with MisakiSharp (Apache-2.0) for text to phonemes. No espeak-ng or other GPL code. Speaks the sentences that carry PHI on this machine.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MisakiSharp: native C# port of misaki; its English fallback for unknown words is espeak-free. -->
+    <PackageReference Include="MisakiSharp" Version="2.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
+  </ItemGroup>
+
+</Project>
