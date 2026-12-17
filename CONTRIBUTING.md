@@ -1,7 +1,8 @@
 # Contributing to PHIZero for .NET
 
 Thanks for helping. A few rules keep this project safe to work on in public.
-Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md). Who decides
+and how changes merge is in [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Fake data only
 
@@ -9,7 +10,17 @@ Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
   a log or a recording. That includes your own name and phone number.
 * Use `Evals.FakePatients(n)`, the patients in `spec/fake-patients.yaml`, or
   invent clearly fake values (phone numbers in the 555 range).
+* Real patient data found in an issue, pull request, comment or discussion is
+  deleted by a maintainer as soon as it is seen, and the thread may be locked.
 * Security bugs and PHI leaks go through [SECURITY.md](SECURITY.md), not public issues.
+
+## Issue first
+
+* Bug and leak fixes: open an issue, or say in the pull request what fails.
+* Features: open an issue first and wait for a maintainer to agree before you
+  build. A new finder, a new hop or a policy change needs a design issue (see
+  [GOVERNANCE.md](GOVERNANCE.md#how-decisions-are-made)). A pull request for a
+  feature with no agreed issue may be closed.
 
 ## Set up
 
@@ -44,9 +55,14 @@ Regexes in `spec/rules.yaml` must use the subset that Python `re` and .NET
 
 ## Changes
 
-* One change per pull request. Say which issue it fixes (`Fixes #N`).
-* A fix for a leak starts with a test that shows the leak (it fails before the
-  fix) and passes after it.
+* One change per pull request. Keep it small and focused: no drive-by
+  refactors or formatting of code you did not change. Say which issue it fixes
+  (`Fixes #N`).
+* Name your branch `<type>/<short-name>`, for example `fix/phone-in-tts`,
+  `feat/spelled-dates`, `docs/governance`. Types: `fix`, `feat`, `docs`,
+  `test`, `chore`.
+* Tests first for leak fixes: the first commit adds a test that shows the leak
+  (it fails before the fix), and the fix makes it pass.
 * Keep false masks low: if a change masks more, add a clean-text test that
   shows everyday words are kept.
 * No new network calls in tests. Tests run on CPU, offline after the first build.
@@ -57,14 +73,34 @@ Regexes in `spec/rules.yaml` must use the subset that Python `re` and .NET
 
 ## AI-assisted contributions
 
-You may use AI tools. Say so in the pull request (the template has a box for
-it), and check every line yourself: you are responsible for the change, its
-tests and its facts. Do not paste real patient data into an AI tool.
+You may use AI tools. A pull request that AI tools helped write must say so
+(the template has a box for it: name the tool and what you checked yourself).
+Check every line yourself: you are responsible for the change, its tests and
+its facts. Do not paste real patient data into an AI tool.
 
-## Sign-off (optional)
+## Sign-off (DCO)
 
-You may add a [Developer Certificate of Origin](https://developercertificate.org/)
-sign-off to your commits with `git commit -s`. It is welcome, not required.
+Every commit needs a [Developer Certificate of Origin](https://developercertificate.org/)
+sign-off. It says you wrote the change, or have the right to submit it, under
+this project's licence. There is no CLA.
+
+```bash
+git commit -s -m "Fix: mask a phone number read digit by digit"
+# adds: Signed-off-by: Your Name <you@example.com>
+```
+
+The sign-off email must match the commit author email. The `DCO` check fails a
+pull request with a commit that has no matching sign-off. To fix the commits
+on your branch: `git rebase --signoff origin/main`, then push your branch again.
+
+## Reviews
+
+* A maintainer aims to give a first response to a pull request or issue
+  within 7 days. Leak reports follow the times in [SECURITY.md](SECURITY.md).
+* Please answer review comments within 14 days. A pull request with no reply
+  for 30 days may be closed; you can reopen it later.
+* A pull request merges when all required checks are green and every review
+  conversation is resolved (see [GOVERNANCE.md](GOVERNANCE.md#how-changes-are-merged)).
 
 ## The demo
 

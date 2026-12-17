@@ -7,6 +7,10 @@ Nothing has been published to NuGet yet.
 
 ## [Unreleased]
 
+### Project
+- GOVERNANCE.md (maintainers, decisions, merges, design issues first). Commits need a DCO sign-off,
+  checked by the `DCO` workflow on every pull request. CONTRIBUTING.md has the contribution rules.
+
 ### Added (v0.5)
 - Spelled-out values: a known value said letter by letter ("Q-U-E-N", "M. A. R."), in the NATO alphabet,
   reversed, or split over sentences ("555. Then 301.") is masked and routed like the value (`Spelled`,
