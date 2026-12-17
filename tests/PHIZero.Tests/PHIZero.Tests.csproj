@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.17.1" />
     <PackageReference Include="coverlet.collector" Version="10.1.1" />
+    <PackageReference Include="FsCheck.Xunit" Version="3.6.0" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="Microsoft.SemanticKernel.Core" Version="1.83.0" />

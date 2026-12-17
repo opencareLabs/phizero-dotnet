@@ -1,0 +1,56 @@
+name: Fuzz
+
+# Property-based fuzzing (FsCheck) of the guard, the phone parsers, the vault, sealing and the audio code.
+# The properties also run once in CI's dotnet test; this job runs them again with new random inputs:
+# 3 rounds on pull requests, 30 rounds every week.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fscheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      PHIZERO_NER_MODEL: ${{ github.workspace }}/models/bert-base-NER
+      NER_REV: 8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa  # Xenova/bert-base-NER (MIT), pinned
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models/bert-base-NER
+          key: ner-${{ env.NER_REV }}
+      - name: NER model (int8 ONNX, about 104 MiB, checked by SHA-256)
+        run: |
+          d=models/bert-base-NER
+          mkdir -p $d
+          b=https://huggingface.co/Xenova/bert-base-NER/resolve/$NER_REV
+          [ -f $d/model_quantized.onnx ] || curl -sSfL -o $d/model_quantized.onnx $b/onnx/model_quantized.onnx
+          [ -f $d/vocab.txt ] || curl -sSfL -o $d/vocab.txt $b/vocab.txt
+          [ -f $d/config.json ] || curl -sSfL -o $d/config.json $b/config.json
+          echo "caaee70a5518ec7f9e46e5308fcc9263a8c227703a9ce46cf61c69a552349648  $d/model_quantized.onnx" | sha256sum -c
+          echo "eeaa9875b23b04b4c54ef759d03db9d1ba1554838f8fb26c5d96fa551df93d02  $d/vocab.txt" | sha256sum -c
+      - name: Build
+        run: dotnet build tests/PHIZero.Tests -c Release
+      - name: Fuzz (FsCheck properties, new random inputs each round)
+        env:
+          ROUNDS: ${{ github.event_name == 'schedule' && '30' || '3' }}
+        run: |
+          for i in $(seq "$ROUNDS"); do
+            echo "round $i of $ROUNDS"
+            dotnet test tests/PHIZero.Tests -c Release --no-build --filter "FullyQualifiedName~FuzzPropertyTests" --logger "console;verbosity=normal"
+          done
