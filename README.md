@@ -42,31 +42,77 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 
 ## Proof with real cloud services
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/proof-card-dark.svg">
-  <img src="docs/assets/proof-card-light.svg" alt="Proof card: 0 of 18 fake patient values reached the AI model, cloud TTS, logs or traces in each guarded run with Azure Speech and Azure de-identification; 6 of 6 reached the model with PHIZero off. Spec cases 44 of 44 local, 43 of 44 with Azure de-id. Azure cost $0; Azure Speech STT 4.1 min." width="640">
-</picture>
+<img src="docs/assets/vs-azure-deid.png" alt="PHIZero against the Azure de-identification service alone, stop by stop: patient values that got through to the AI model, logs, traces and voice. PHIZero 0 at every stop; Azure alone 8, 8, 8 and 0, of 18." width="760">
+
+Measured 17 Dec 2026 on the same fake patients: 3 patients, 12 calls, 39 turns through real Azure Speech (F0) and the
+same local model, plus the shared spec cases and the trick tests. "Azure alone" is the plain way a team would add it:
+each caller turn goes through the de-id service (Redact) once, and that text goes to the model, the log and the trace.
+
+| Measure | Azure alone | PHIZero | PHIZero + Azure |
+|---|---|---|---|
+| Fake values that reached the AI model (call) | 8 of 18 | **0 of 18** | **0 of 18** |
+| Fake values in logs / traces (call) | 8 / 8 | 0 / 0 | 0 / 0 |
+| Spoken sentences with a `[tag]` in place of the caller's details (call) | 7 of 55 | 0 of 59 | 0 of 58 |
+| Spec cases where a value got through | 20 of 56 | 0 of 57 | 0 of 57 |
+| Spec cases with words masked by mistake | 6 of 56 | 0 of 57 | 1 of 57 |
+| Values put back after the AI (spec steps) | 0 of 3 | 3 of 3 | 3 of 3 |
+| Other kinds of detail hidden (doctor, age, employer, plate ...) | **9 of 10** | 7 of 10 | 8 of 10 |
+| Median time to clean one text | 295 ms | 34 ms | 381 ms |
+| Works with no network | no | yes | no |
+
+The other runs with real Azure services:
+
+| Run (real Azure Speech, F0) | Finder | Patient values that got out |
+|---|---|---|
+| PHIZero rules + Azure de-id | rules + Azure de-id, no local NER | **0 of 18** |
+| PHIZero + Azure de-id | local finder + Azure de-id | **0 of 18** |
+| PHIZero, local finder | rules + local NER, 1 patient | **0 of 6** |
+| PHIZero off (control) | none | 6 of 6 |
+| Shared spec cases | local finder 44 of 44; with Azure de-id 43 of 44 (a clinic name masked by mistake) | |
+| Azure cost, 1 to 17 Dec | $0; Speech STT 4.1 min on F0 | |
+
 
 17 Dec 2026, fake patients only, with a local model (Qwen3-4B, llama.cpp on CPU).
-Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
 For testing, Fish Audio was also used for STT and TTS. Full report, the 18 values one by one, amounts sent,
 Azure cost and what was not tested: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
 Raw evidence: [docs/proof/evidence/](docs/proof/evidence/).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tricks-dark.svg">
-  <img src="docs/assets/tricks-light.svg" alt="Trick tests in .NET: 5 of 12 failing before v0.5, 0 of 12 now." width="640">
-</picture>
+<img src="docs/assets/tricks.png" alt="Trick tests in .NET by kind: before v0.5, 4 spelled and 1 reversed leaked; in v0.5, 0 of 12." width="760">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shared-vault-dark.svg">
-  <img src="docs/assets/shared-vault-light.svg" alt="Shared vault: 2 app copies use one locked store; 40 of 40 tokens matched in the test." width="640">
-</picture>
+| Kind | Test | Before v0.5 | v0.5 |
+|---|---|---|---|
+| Spelled | Letters with dashes | **leak** | pass |
+| Spelled | Letters, spaces or dots | **leak** | pass |
+| Spelled | NATO alphabet | **leak** | pass |
+| Reversed | Said backwards | **leak** | pass |
+| Digits | Digits one by one | caught | pass |
+| Digits | Digits over sentences | caught | pass |
+| Spelled | Letters over sentences | **leak** | pass |
+| Spelled | Everyday letters kept | kept | pass |
+| Stream | Name in stream pieces | passed | pass |
+| Stream | Token in stream pieces | passed | pass |
+| Stream | One letter a sentence | passed | pass |
+| Stream | Number over sentences | passed | pass |
+
+<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B: v0.5 masks, seals and unmasks across copies; 40 of 40 tokens matched." width="760">
+
+| | Before v0.5 | v0.5 (`PHIZero.Redis`) |
+|---|---|---|
+| Where tokens live | in each app copy | one shared store, any Redis-compatible server |
+| Copy B unmasks copy A's `[NAME_1]` | no | yes: 40 of 40 tokens matched, 2 connections, CI test on Valkey |
+| Values at rest | in memory | sealed with AES-256-GCM; keys are HMAC-SHA-256 hashes |
+| Clean-up | process exit | expires on a timer, wiped at session end |
 
 The images are drawn from those files, [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json),
 [`tests/PHIZero.Tests/V05Tests.cs`](tests/PHIZero.Tests/V05Tests.cs) and
 [`src/PHIZero.Redis/RedisVaultStore.cs`](src/PHIZero.Redis/RedisVaultStore.cs) by
-[`tools/proof_card.py`](tools/proof_card.py); no number in them is typed by hand.
+[`tools/proof_card.py`](tools/proof_card.py) (drawing: [`tools/proof_cards.py`](tools/proof_cards.py)); no number in them is typed by hand.
+
+
+
+Azure alone missed the record numbers and member IDs said as digits or letters, one phone number and one surname.
+Azure was better on other kinds of detail: it hid an age over 89, an employer and a licence plate that the local
+finder left. Method, every case and the raw results: [docs/proof/phizero-vs-azure-deid.md](docs/proof/phizero-vs-azure-deid.md).
 
 **Google Cloud:** the Python package was tested with real Google Cloud Speech-to-Text and Text-to-Speech:
 [phizero proof](https://github.com/opencareLabs/phizero/blob/main/docs/proof/google-cloud.md).

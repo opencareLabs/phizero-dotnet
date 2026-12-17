@@ -56,6 +56,8 @@ if (o.TryGetValue("make-audio", out var maker))
     return 0;
 }
 
+if (o.ContainsKey("compare-text")) return CompareText.Run(o, o.GetValueOrDefault("root") ?? FindRoot());
+
 if (o.TryGetValue("rescan", out var runDir))  // per-value table for a finished run: which sink each fake value reached
 {
     var sum = JsonNode.Parse(File.ReadAllText(Path.Combine(runDir, "summary.json")))!.AsObject();
@@ -86,20 +88,37 @@ string sttEngine = speech + "-stt", ttsEngine = speech + "-tts";
 string ner = o.GetValueOrDefault("ner", Path.Combine(FindRoot(), "models", "bert-base-NER"));
 long deidCalls = 0, deidBytes = 0;
 AzureDeidFinder? azureFinder = null;
-if (finderMode != "local")
+// azure-plain: no PHIZero. The Azure de-id service used alone, the plain way: each caller turn is redacted once
+// (Redact), and that text goes to the model, the log and the trace. The reply goes to the cloud TTS as it is.
+bool plain = finderMode == "azure-plain";
+if (plain && on) throw new ArgumentException("--finder azure-plain runs with --guard off (no PHIZero)");
+var deidMs = new List<double>();
+DeidentificationClient? deid = finderMode != "local" ? new DeidentificationClient(new Uri(o["deid-endpoint"]), new AzureCliCredential()) : null;
+string Redact(string text)
 {
-    var deid = new DeidentificationClient(new Uri(o["deid-endpoint"]), new AzureCliCredential());
+    deidCalls++;
+    deidBytes += Encoding.UTF8.GetByteCount(text);
+    var sw = Stopwatch.StartNew();
+    var r = deid!.DeidentifyText(new DeidentificationContent(text) { OperationType = DeidentificationOperationType.Redact }).Value.OutputText ?? "";
+    deidMs.Add(sw.Elapsed.TotalMilliseconds);
+    return r;
+}
+if (finderMode is not ("local" or "azure-plain"))
+{
     azureFinder = new AzureDeidFinder(text =>
     {
         deidCalls++;
         deidBytes += Encoding.UTF8.GetByteCount(text);
-        return deid.DeidentifyText(new DeidentificationContent(text) { OperationType = DeidentificationOperationType.Tag })
+        var sw = Stopwatch.StartNew();
+        var r = deid!.DeidentifyText(new DeidentificationContent(text) { OperationType = DeidentificationOperationType.Tag })
             .Value.TaggerResult?.Entities ?? [];
+        deidMs.Add(sw.Elapsed.TotalMilliseconds);
+        return r;
     });
 }
 var detector = finderMode switch
 {
-    "local" => new Detector(policy.Detection, ner),
+    "local" or "azure-plain" => new Detector(policy.Detection, ner),  // azure-plain: guard off, detector unused
     "local+azure" => new Detector(policy.Detection, ner, [azureFinder!]),
     "azure" => Detector.With(policy.Detection, new RulesFinder(), new BuiltinFinder(), azureFinder!),  // no local NER
     _ => throw new ArgumentException("--finder local|local+azure|azure"),
@@ -156,7 +175,7 @@ var tts = new PHIZeroSpeechSynthesizer(guard, ttsEngine, (t, _) => CloudTts(t), 
 
 foreach (var grp in turns.Where(t => (int)t!["patient"]! < patients).GroupBy(t => $"{(string)t!["scenario"]!}-p{(int)t["patient"]!}"))
 {
-    if (!on && (int)grp.First()!["patient"]! > 0) continue;
+    if (!on && !plain && (int)grp.First()!["patient"]! > 0) continue;
     string call = grp.Key;
     var hist = new List<ChatMessage> { new(ChatRole.System, system) };
     int ok = 0, n = 0;
@@ -166,6 +185,7 @@ foreach (var grp in turns.Where(t => (int)t!["patient"]! < patients).GroupBy(t =
         var wav = File.ReadAllBytes(Path.Combine(audioDir, Path.GetFileName((string)t!["wav"]!)));
         using var span = source.StartActivity("turn");
         var heard = await Stt(wav);
+        if (plain) heard = Redact(heard);  // the same redacted text goes to the model, the log and the trace
         span?.SetTag("stt.text", heard);
         log.LogInformation("call {Call} heard: {Heard}", call, heard);
         hist.Add(new ChatMessage(ChatRole.User, heard));
@@ -205,13 +225,13 @@ JsonObject Scan(params string[] files)
 {
     var text = string.Join("\n", files.Select(Out).Select(SinkText));
     var hits = LeakScan.ScanTextDetail(text, secrets);
-    return new JsonObject { ["values_found"] = hits.Count, ["of"] = secrets.Count, ["labels"] = new JsonArray(hits.Values.Distinct().Select(v => (JsonNode)v).ToArray()) };
+    return new JsonObject { ["values_found"] = hits.Count, ["values_found_soundalike"] = hits.Values.Count(v => v == "fuzzy"), ["of"] = secrets.Count, ["labels"] = new JsonArray(hits.Values.Distinct().Select(v => (JsonNode)v).ToArray()) };
 }
 llmMs.Sort();
 var summary = new JsonObject
 {
     ["speech"] = speech, ["finder"] = finderMode, ["guard"] = on ? "on" : "off", ["watch_list"] = on && o["watch"] == "on",
-    ["patients"] = on ? patients : 1, ["calls"] = calls.Count, ["turns"] = calls.Sum(c => (int)c["turns"]!),
+    ["patients"] = on || plain ? patients : 1, ["calls"] = calls.Count, ["turns"] = calls.Sum(c => (int)c["turns"]!),
     ["calls_all_turns_ok"] = calls.Count(c => (int)c["turns"]! == (int)c["turns_ok"]!), ["llm_calls_blocked"] = blocked,
     ["llm_requests"] = File.Exists(Out("llm-requests.jsonl")) ? File.ReadAllLines(Out("llm-requests.jsonl")).Length : 0,
     ["llm_median_ms"] = llmMs.Count > 0 ? Math.Round(llmMs[llmMs.Count / 2]) : 0,
@@ -225,6 +245,7 @@ var summary = new JsonObject
         ["stt_calls"] = sttCalls, ["stt_audio_seconds"] = Math.Round(audioSec, 1),
         ["cloud_tts_calls"] = ttsCalls, ["cloud_tts_chars"] = ttsChars, ["local_tts_sentences"] = localTts,
         ["deid_calls"] = deidCalls, ["deid_utf8_bytes"] = deidBytes,
+        ["deid_median_ms"] = deidMs.Count > 0 ? Math.Round(deidMs.Order().ElementAt(deidMs.Count / 2)) : 0,
     },
     ["per_call"] = new JsonArray(calls.Select(c => (JsonNode)c).ToArray()),
 };

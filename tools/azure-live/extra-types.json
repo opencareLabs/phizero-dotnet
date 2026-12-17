@@ -1,0 +1,15 @@
+{
+  "about": "Entity types outside the shared spec, to see where the Azure de-identification service finds more than PHIZero's local finder. Every value is invented.",
+  "cases": [
+    {"type": "Doctor name", "text": "Dr. Halvorsen Ekwueme will see you at noon.", "values": ["Halvorsen", "Ekwueme"]},
+    {"type": "Other hospital", "text": "I was moved from Saint Brevard Memorial Hospital last month.", "values": ["Saint Brevard Memorial"]},
+    {"type": "City", "text": "I live in Tullamore now, not the old place.", "values": ["Tullamore"]},
+    {"type": "Age over 89", "text": "My mother is ninety-three years old.", "values": ["ninety-three"]},
+    {"type": "Email", "text": "Send it to marisol.q@example.org please.", "values": ["marisol.q@example.org"]},
+    {"type": "Full date", "text": "My last visit was on 14 February 2026.", "values": ["14 February 2026"]},
+    {"type": "Employer", "text": "I work at Quillon Freight as a forklift driver.", "values": ["Quillon Freight"]},
+    {"type": "Web address", "text": "My portal page is https://portal.example.org/u/ilsabet-d.", "values": ["portal.example.org/u/ilsabet-d"]},
+    {"type": "IP address", "text": "The device sent from 203.0.113.47 this morning.", "values": ["203.0.113.47"]},
+    {"type": "Licence plate", "text": "My car plate is KJ51 ZRW, I parked outside.", "values": ["KJ51 ZRW"]}
+  ]
+}
