@@ -15,4 +15,8 @@
     <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PHIZero.Tests" />
+  </ItemGroup>
+
 </Project>

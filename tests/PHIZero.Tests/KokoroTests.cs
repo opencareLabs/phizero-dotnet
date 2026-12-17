@@ -117,6 +117,50 @@ public class KokoroTests
     }
 
     [Fact]
+    public void PlanPiecesShortFirstPieceThenGrowing()
+    {
+        Assert.Empty(KokoroVoice.PlanPieces(""));
+        Assert.Empty(KokoroVoice.PlanPieces("  "));
+        Assert.Equal(["Thanks."], KokoroVoice.PlanPieces("Thanks."));
+        Assert.Equal(["Thanks Marisol."], KokoroVoice.PlanPieces("Thanks Marisol."));
+        const string text = "Thanks Marisol Quentaro, you are booked for Tuesday at ten. See you then.";
+        var p = KokoroVoice.PlanPieces(text);
+        Assert.Equal("Thanks Marisol", p[0]);
+        Assert.Equal("See you then.", p[^1]);
+        Assert.Equal(text, string.Join(" ", p));
+        Assert.Equal("MRN 01815908", KokoroVoice.PlanPieces("MRN 01815908 is on file for you.")[0]);  // 8 spoken digits
+        var longer = KokoroVoice.PlanPieces("I have your medical record number as 01815908 and your member ID on file today.");
+        Assert.Equal("I have your", longer[0]);
+        Assert.Equal(4, longer.Count);
+        Assert.True(longer[1].Length < longer[2].Length);
+    }
+
+    [Fact]
+    public void RenderAheadGivesTheFirstItemEarlyAndStopsWhenLeft()
+    {
+        var made = 0;
+        IEnumerable<int> Source() { for (var i = 0; i < 6; i++) { Thread.Sleep(50); Interlocked.Increment(ref made); yield return i; } }
+        var t = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var first in KokoroVoice.RenderAhead(Source()))
+        {
+            Assert.Equal(0, first);
+            break;  // the caller stops after the first piece
+        }
+        Assert.True(t.ElapsedMilliseconds < 250);  // not 6 x 50 ms
+        Thread.Sleep(200);
+        Assert.True(Volatile.Read(ref made) < 6);  // the task stopped
+        Assert.Equal([0, 1, 2, 3, 4, 5], KokoroVoice.RenderAhead(Source()).ToList());
+    }
+
+    [Fact]
+    public void RenderAheadPassesErrorsToTheCaller()
+    {
+        IEnumerable<int> Broken() { yield return 1; throw new InvalidOperationException("model failed"); }
+        var ex = Assert.Throws<InvalidOperationException>(() => KokoroVoice.RenderAhead(Broken()).ToList());
+        Assert.Equal("model failed", ex.Message);
+    }
+
+    [Fact]
     public void KokoroSpeaksNamesNumbersAndEdgeCases()
     {
         if (string.IsNullOrEmpty(KokoroDir)) return;  // no model here; set PHIZERO_KOKORO_DIR to run it
@@ -130,6 +174,9 @@ public class KokoroTests
         Assert.True(shortAudio.Length > 0.3 * KokoroVoice.SampleRate);
         var longAudio = v.Synthesize(string.Join(" ", Enumerable.Repeat("Please bring your insurance card and a list of your medicines.", 12)));
         Assert.True(longAudio.Length > 20 * KokoroVoice.SampleRate);  // past one 510-token window, still whole
+        var streamed = v.Stream("Thanks Marisol Quentaro, you are booked for Tuesday at ten.").ToList();
+        Assert.InRange(streamed[0].Length, 0.3 * KokoroVoice.SampleRate, 2.5 * KokoroVoice.SampleRate);  // "Thanks Marisol"
+        Assert.True(streamed.Skip(1).Sum(a => a.Length) > 2 * KokoroVoice.SampleRate);
         var wav = v.SynthesizeWav("Call 555 301 6613.");
         Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(wav, 0, 4));
         Assert.Equal(24000, BitConverter.ToInt32(wav, 24));

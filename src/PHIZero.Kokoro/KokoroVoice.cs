@@ -30,8 +30,17 @@ public sealed class KokoroVoice : IDisposable
     KokoroVoice(InferenceSession session, Dictionary<char, long> vocab, float[] style, EnglishG2P g2p)
         => (_session, _vocab, _style, _g2p) = (session, vocab, style, g2p);
 
-    /// <summary>Loads kokoro-v1.0.onnx, tokenizer.json and {voice}.bin from <paramref name="modelDir"/>.</summary>
-    public static KokoroVoice Load(string modelDir, string voice = "af_heart", int threads = 0)
+    /// <summary>Loads kokoro-v1.0.onnx, tokenizer.json and {voice}.bin from <paramref name="modelDir"/>.
+    /// Load once at start-up and keep the voice: loading takes seconds. With <paramref name="warm"/> (the default)
+    /// it also speaks two short lines once, so the first caller does not wait for that.</summary>
+    public static KokoroVoice Load(string modelDir, string voice = "af_heart", int threads = 0, bool warm = true)
+    {
+        var v = LoadCold(modelDir, voice, threads);
+        if (warm) v.WarmUp();
+        return v;
+    }
+
+    static KokoroVoice LoadCold(string modelDir, string voice, int threads)
     {
         var missing = new[] { ModelFile, VocabFile, voice + ".bin" }.Where(f => !File.Exists(Path.Combine(modelDir, f))).ToList();
         if (missing.Count > 0)
@@ -115,15 +124,93 @@ public sealed class KokoroVoice : IDisposable
         return outs.First().AsTensor<float>().ToArray();
     }
 
-    /// <summary>Audio one sentence or clause at a time (float, 24 kHz mono), so playback can start early.</summary>
-    public IEnumerable<float[]> Stream(string text)
+    /// <summary>The first pieces of a reply, in characters (digits spelled out): each takes the fewest words that
+    /// reach its size. Kokoro's time grows with the audio it makes (about 0.5 to 0.8 s per second of speech on a
+    /// PC CPU), so a short first piece makes the first audio quick, and each next piece is rendered while the one
+    /// before it plays. The same sizes as the Python package.</summary>
+    public static readonly int[] FirstPieces = [8, 20, 40];
+
+    static int TakeWords(string[] words, int from, int chars)
     {
-        foreach (var sentence in SplitSentences(text))
-            foreach (var piece in SplitPhonemes(Phonemize(sentence)))
-                if (Speak(piece) is { Length: > 0 } audio) yield return audio;
+        int n = from, size = 0;
+        while (n < words.Length && size < chars) { size += SpellDigits(words[n]).Length + (n > from ? 1 : 0); n++; }
+        return n - from;
     }
 
-    public float[] Synthesize(string text) => Stream(text).SelectMany(a => a).ToArray();
+    /// <summary>The order a reply is rendered in: the first sentence cut into growing pieces (the first is a word
+    /// or two), then whole sentences and clauses as <see cref="SplitSentences"/> gives them.</summary>
+    public static List<string> PlanPieces(string text)
+    {
+        var pieces = SplitSentences(text ?? "");
+        if (pieces.Count == 0) return pieces;
+        var words = pieces[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var head = new List<string>();
+        int at = 0;
+        foreach (var size in FirstPieces)
+        {
+            var n = TakeWords(words, at, size);
+            if (at + n >= words.Length) break;  // nothing would be left
+            head.Add(string.Join(" ", words[at..(at + n)]));
+            at += n;
+        }
+        head.Add(string.Join(" ", words[at..]));
+        return [.. head, .. pieces.Skip(1)];
+    }
+
+    /// <summary>Runs the model and the phonemizer once, so the first real reply does not pay for it.
+    /// <see cref="Load"/> calls it. Returns the time it took.</summary>
+    public TimeSpan WarmUp()
+    {
+        var t = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var text in new[] { "Thanks.", "Thanks Quentaro, see you at ten." })  // "Quentaro": not in the lexicon
+            foreach (var ps in SplitPhonemes(Phonemize(text))) Speak(ps);
+        return t.Elapsed;
+    }
+
+    IEnumerable<float[]> Render(IEnumerable<string> pieces)
+    {
+        foreach (var piece in pieces)
+            foreach (var ps in SplitPhonemes(Phonemize(piece)))
+                if (Speak(ps) is { Length: > 0 } audio) yield return audio;
+    }
+
+    /// <summary>Audio piece by piece (float, 24 kHz mono). The first piece is a word or two, so it is ready soon;
+    /// a background task renders the next pieces while the caller plays the ones it has. Stopping the loop early
+    /// stops the task after the piece it is on.</summary>
+    public IEnumerable<float[]> Stream(string text) => RenderAhead(Render(PlanPieces(text)));
+
+    /// <summary>Runs <paramref name="source"/> on a background task, one item ahead or more, and hands the items
+    /// over in order. An error in the source is thrown to the caller.</summary>
+    internal static IEnumerable<T> RenderAhead<T>(IEnumerable<T> source)
+    {
+        using var queue = new System.Collections.Concurrent.BlockingCollection<T>();
+        using var stop = new CancellationTokenSource();
+        var task = Task.Run(() =>
+        {
+            try
+            {
+                foreach (var item in source)
+                {
+                    if (stop.IsCancellationRequested) break;
+                    queue.Add(item);
+                }
+            }
+            finally { queue.CompleteAdding(); }
+        });
+        try
+        {
+            foreach (var item in queue.GetConsumingEnumerable()) yield return item;
+            task.GetAwaiter().GetResult();  // throws the source's error, if any
+        }
+        finally
+        {
+            stop.Cancel();
+            try { task.Wait(); } catch (AggregateException) { }  // stopped early: the error is no longer wanted
+        }
+    }
+
+    /// <summary>The whole text at once, in whole sentences (no short first piece: nothing plays early).</summary>
+    public float[] Synthesize(string text) => Render(SplitSentences(text)).SelectMany(a => a).ToArray();
 
     /// <summary>A whole 16-bit mono PCM WAV file.</summary>
     public byte[] SynthesizeWav(string text) => ToWav(Synthesize(text));
