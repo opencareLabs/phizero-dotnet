@@ -138,17 +138,27 @@ public class KokoroTests
     [Fact]
     public void RenderAheadGivesTheFirstItemEarlyAndStopsWhenLeft()
     {
+        // no timing asserts (CI runners are slow and busy): the source holds after its first item until a gate
+        // opens or 1 s passes, so the first item must reach the caller before the rest are made
         var made = 0;
-        IEnumerable<int> Source() { for (var i = 0; i < 6; i++) { Thread.Sleep(50); Interlocked.Increment(ref made); yield return i; } }
-        var t = System.Diagnostics.Stopwatch.StartNew();
+        using var gate = new ManualResetEventSlim(false);
+        IEnumerable<int> Source()
+        {
+            for (var i = 0; i < 6; i++)
+            {
+                if (i == 1) gate.Wait(TimeSpan.FromSeconds(1));
+                Interlocked.Increment(ref made);
+                yield return i;
+            }
+        }
         foreach (var first in KokoroVoice.RenderAhead(Source()))
         {
             Assert.Equal(0, first);
+            Assert.Equal(1, Volatile.Read(ref made));  // the first piece came before the next was made
             break;  // the caller stops after the first piece
         }
-        Assert.True(t.ElapsedMilliseconds < 250);  // not 6 x 50 ms
-        Thread.Sleep(200);
-        Assert.True(Volatile.Read(ref made) < 6);  // the task stopped
+        Assert.True(Volatile.Read(ref made) <= 2);  // the task stopped after the piece it was on
+        gate.Set();
         Assert.Equal([0, 1, 2, 3, 4, 5], KokoroVoice.RenderAhead(Source()).ToList());
     }
 
