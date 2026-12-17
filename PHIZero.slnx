@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/PHIZero.Azure/PHIZero.Azure.csproj" />
     <Project Path="src/PHIZero.Cli/PHIZero.Cli.csproj" />
+    <Project Path="src/PHIZero.Telephony/PHIZero.Telephony.csproj" />
     <Project Path="src/PHIZero/PHIZero.csproj" />
     <Project Path="src/PHIZero.Kokoro/PHIZero.Kokoro.csproj" />
     <Project Path="src/PHIZero.Redis/PHIZero.Redis.csproj" />
