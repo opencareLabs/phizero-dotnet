@@ -60,9 +60,10 @@ public sealed class TwilioMediaStream : IPhoneProtocol
 
     public int OutputSampleRate => SampleRate;
 
-    public PhoneEvent? Parse(string json)
+    public PhoneEvent? Parse(string json) => PhoneJson.Guard(() => ParseCore(PhoneJson.Object(json, "Twilio")));
+
+    PhoneEvent? ParseCore(JsonObject o)
     {
-        var o = JsonNode.Parse(json) as JsonObject ?? throw new FormatException("Twilio message is not a JSON object");
         switch (Str(o["event"]))
         {
             case "start":
@@ -82,9 +83,9 @@ public sealed class TwilioMediaStream : IPhoneProtocol
                 var payload = Str(m?["payload"]) ?? "";
                 return new PhoneAudioIn(PhoneAudio.DecodeMuLaw(Convert.FromBase64String(payload)), SampleRate, false);
             case "dtmf":
-                return Str(o["dtmf"]?["digit"]) is { Length: > 0 } d ? new PhoneDtmf(d) : null;
+                return Str((o["dtmf"] as JsonObject)?["digit"]) is { Length: > 0 } d ? new PhoneDtmf(d) : null;
             case "mark":
-                return new PhoneMark(Str(o["mark"]?["name"]) ?? "");
+                return new PhoneMark(Str((o["mark"] as JsonObject)?["name"]) ?? "");
             case "stop":
                 return new PhoneStop();
             default:
@@ -130,9 +131,10 @@ public sealed class AcsMediaStream(int sampleRate = 16000) : IPhoneProtocol
 
     public int OutputSampleRate => _rate;
 
-    public PhoneEvent? Parse(string json)
+    public PhoneEvent? Parse(string json) => PhoneJson.Guard(() => ParseCore(PhoneJson.Object(json, "ACS")));
+
+    PhoneEvent? ParseCore(JsonObject o)
     {
-        var o = JsonNode.Parse(json) as JsonObject ?? throw new FormatException("ACS message is not a JSON object");
         var kind = Str(o["kind"]);
         switch (kind)
         {
@@ -140,7 +142,8 @@ public sealed class AcsMediaStream(int sampleRate = 16000) : IPhoneProtocol
                 var md = o["audioMetadata"] as JsonObject;
                 if (Str(md?["encoding"]) is { } enc && !enc.Equals("PCM", StringComparison.OrdinalIgnoreCase))
                     throw new FormatException($"ACS audio encoding {enc} is not PCM");
-                if (md?["sampleRate"] is JsonValue r && r.TryGetValue<int>(out var rate)) _rate = rate;
+                if (md?["sampleRate"] is JsonValue r && r.TryGetValue<int>(out var rate))
+                    _rate = rate is >= 8000 and <= 48000 && rate % 50 == 0 ? rate : throw new FormatException($"ACS sample rate {rate} is not supported");
                 return new PhoneStart(null, Str(md?["subscriptionId"]), null, _rate);
             case "AudioData":
                 var ad = o["audioData"] as JsonObject;
@@ -149,7 +152,7 @@ public sealed class AcsMediaStream(int sampleRate = 16000) : IPhoneProtocol
                 return new PhoneAudioIn(PhoneAudio.FromPcm16(Convert.FromBase64String(data)), _rate, silent,
                     CallerNumber(Str(ad?["participantRawID"])));
             case "DtmfData":
-                return Str(o["dtmfData"]?["data"]) is { Length: > 0 } d ? new PhoneDtmf(d) : null;
+                return Str((o["dtmfData"] as JsonObject)?["data"]) is { Length: > 0 } d ? new PhoneDtmf(d) : null;
             case "TranscriptionData":
                 var td = o["transcriptionData"] as JsonObject;
                 return new PhoneTranscript(Str(td?["text"]) ?? "",
@@ -183,4 +186,27 @@ public sealed class AcsMediaStream(int sampleRate = 16000) : IPhoneProtocol
         new JsonObject { ["kind"] = "StopAudio", ["audioData"] = null, ["stopAudio"] = new JsonObject() }.ToJsonString();
 
     static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : n?.ToString();
+}
+
+/// <summary>Messages from the provider are untrusted: a malformed one becomes a FormatException, nothing else.</summary>
+static class PhoneJson
+{
+    public static JsonObject Object(string json, string who)
+    {
+        try
+        {
+            return JsonNode.Parse(json) as JsonObject ?? throw new FormatException($"{who} message is not a JSON object");
+        }
+        catch (JsonException e) { throw new FormatException($"{who} message is not valid JSON", e); }
+    }
+
+    public static PhoneEvent? Guard(Func<PhoneEvent?> parse)
+    {
+        try { return parse(); }
+        catch (FormatException) { throw; }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or JsonException or OverflowException)
+        {
+            throw new FormatException("malformed phone message", e);
+        }
+    }
 }

@@ -136,7 +136,13 @@ public sealed class PhoneCall
                     if (msg.Length > 4 * 1024 * 1024) throw new InvalidDataException("phone message over 4 MiB");
                 } while (!r.EndOfMessage);
                 if (r.MessageType != WebSocketMessageType.Text) continue;
-                var ev = _protocol.Parse(Encoding.UTF8.GetString(msg.GetBuffer(), 0, (int)msg.Length));
+                PhoneEvent? ev;
+                try { ev = _protocol.Parse(Encoding.UTF8.GetString(msg.GetBuffer(), 0, (int)msg.Length)); }
+                catch (FormatException)
+                {
+                    _log.LogWarning("phone message skipped: not in the provider's format");  // no content: it may hold PHI
+                    continue;
+                }
                 if (ev is PhoneStop) break;
                 if (ev is not null) await HandleAsync(ev, socket, ct).ConfigureAwait(false);
             }
