@@ -8,8 +8,8 @@ Nothing has been published to NuGet yet.
 ## [Unreleased]
 
 ### Docs
-- README proof images redrawn (`tools/proof_draw.py`): GitHub's own light and dark surfaces, bars and plain run
-  names instead of squares and run ids, no text under 13 px on a phone.
+- README proof images redrawn as white cards, stop by stop (`tools/proof_cards.py`: HTML/CSS with Inter and Lucide
+  icons, rendered to PNG at 2x). Detail moved to Markdown tables under each image. No text under 13 px on a phone.
 - PHIZero measured against the Azure de-identification service alone on the same fake calls and spec cases:
   `docs/proof/phizero-vs-azure-deid.md`, a new README image and table. `tools/azure-live` gains the `azure-plain`
   run (Azure de-id Redact, no PHIZero) and `--compare-text` (every spec case through each engine, same scoring).
