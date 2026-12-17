@@ -29,8 +29,9 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 
 ## Contents
 
+[Proof with real cloud services](#proof-with-real-cloud-services) ·
 [Packages](#packages) ·
-[Proof](#proof-from-the-demo-runs) ·
+[Proof from the demo runs](#proof-from-the-demo-runs) ·
 [Quick start](#quick-start) ·
 [Use](#use) ·
 [Name finder model](#name-finder-model) ·
@@ -38,6 +39,46 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 [Demo and examples](#demo-and-examples) ·
 [Compliance](#compliance) ·
 [Contributing](#contributing)
+
+## Proof with real cloud services
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/proof-card-dark.svg">
+  <img src="docs/assets/proof-card-light.svg" alt="Proof card: 0 of 18 fake patient values reached the AI model, cloud TTS, logs or traces in each guarded run with Azure Speech and Azure de-identification; 6 of 6 reached the model with PHIZero off. Spec cases 44 of 44 local, 43 of 44 with Azure de-id. Azure cost $0; Azure Speech STT 4.1 min." width="640">
+</picture>
+
+17 Dec 2026, fake patients only, with a local model (Qwen3-4B, llama.cpp on CPU).
+Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
+For testing, Fish Audio was also used for STT and TTS. Full report, the 18 values one by one, amounts sent,
+Azure cost and what was not tested: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
+Raw evidence: [docs/proof/evidence/](docs/proof/evidence/).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tricks-dark.svg">
+  <img src="docs/assets/tricks-light.svg" alt="Trick tests in .NET: 5 of 12 failing before v0.5, 0 of 12 now." width="640">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shared-vault-dark.svg">
+  <img src="docs/assets/shared-vault-light.svg" alt="Shared vault: 2 app copies use one locked store; 40 of 40 tokens matched in the test." width="640">
+</picture>
+
+The images are drawn from those files, [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json),
+[`tests/PHIZero.Tests/V05Tests.cs`](tests/PHIZero.Tests/V05Tests.cs) and
+[`src/PHIZero.Redis/RedisVaultStore.cs`](src/PHIZero.Redis/RedisVaultStore.cs) by
+[`tools/proof_card.py`](tools/proof_card.py); no number in them is typed by hand.
+
+**Google Cloud:** the Python package was tested with real Google Cloud Speech-to-Text and Text-to-Speech:
+[phizero proof](https://github.com/opencareLabs/phizero/blob/main/docs/proof/google-cloud.md).
+
+### Try it yourself
+
+| Way | What you need | Cost |
+|---|---|---|
+| Local demo, no cloud | Docker and a clone of opencareLabs/phizero next to this one; `demo-dotnet\run.ps1` (see [Demo and examples](#demo-and-examples)) | $0 |
+| Your own app | The [Quick start](#quick-start): build, pack and use from a local feed | $0 |
+| Real Azure services | `az login`, then [`tools/azure-live/run.ps1`](tools/azure-live/run.ps1) with `-Runs azure-deid-only,azure-deid,azure-off`; steps in [Reproduce](docs/proof/azure-and-fish-audio.md#reproduce) | Azure Speech F0 is free; de-id has a free monthly allowance |
+| Another STT or TTS vendor | Add it as an engine in your policy ([`examples/policy.yaml`](examples/policy.yaml)), with `phi_allowed: true` only for STT under a signed BAA/DPA | the vendor's price |
 
 ## Packages
 
@@ -78,10 +119,7 @@ patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 
 Raw run data: [`docs/`](docs/).
 
-With real cloud services (17 Dec 2026, fake patients): Azure Speech (F0) and Fish Audio for STT and TTS, and the
-Azure de-identification service as a finder, with a local model. **0 of 18** values reached the model, the cloud
-TTS, the logs or the traces in each guarded run; with PHIZero off, 6 of 6 reached the model. Details, the 18
-values one by one, amounts sent and cost: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
+With real cloud services (17 Dec 2026, fake patients): see [Proof with real cloud services](#proof-with-real-cloud-services).
 
 ## Quick start
 
