@@ -7,7 +7,8 @@ namespace PHIZero;
 
 /// <summary>A pattern finder from spec/rules.yaml.</summary>
 public sealed record RecognizerRule(string Entity, string Label, IReadOnlyList<string> Context,
-                                    IReadOnlyList<(string Name, Regex Regex, double Score)> Patterns);
+                                    IReadOnlyList<(string Name, Regex Regex, double Score)> Patterns,
+                                    string? Validate = null);
 
 /// <summary>The shared rules file (spec/rules.yaml), the same file the Python package reads.</summary>
 public static class Rules
@@ -25,7 +26,8 @@ public static class Rules
     {
         var m = Map(r);
         return new RecognizerRule(Str(m["entity"]), Str(m["label"]), List(m["context"]).Select(Str).ToList(),
-            List(m["patterns"]).Select(p => (Str(Map(p)["name"]), Rx(Map(p)["regex"]), Num(Map(p)["score"]))).ToList());
+            List(m["patterns"]).Select(p => (Str(Map(p)["name"]), Rx(Map(p)["regex"]), Num(Map(p)["score"]))).ToList(),
+            m.TryGetValue("validate", out var v) ? Str(v) : null);
     }).ToList();
 
     public static IReadOnlyDictionary<string, int> Priority { get; } =
@@ -49,6 +51,15 @@ public static class Rules
     public static IReadOnlySet<string> StreetWords { get; } = List(F["street_words"]).Select(Str).ToHashSet();
     public static IReadOnlySet<string> StopWords { get; } = List(F["stop_words"]).Select(Str).ToHashSet();
     public static IReadOnlyList<string> DrugSuffixes { get; } = List(F["drug_suffixes"]).Select(Str).ToList();
+
+    static Dictionary<object, object> Sp => Map(Doc["spelled"]);
+    /// <summary>NATO alphabet word -> its letter (spec/rules.yaml `spelled`).</summary>
+    public static IReadOnlyDictionary<string, string> Nato { get; } =
+        Map(Sp["nato"]).ToDictionary(kv => Str(kv.Key).ToLowerInvariant(), kv => Str(kv.Value));
+    public static string SpelledGap { get; } = Str(Sp["gap"]);
+    public static int SpelledJoinWithin { get; } = (int)Num(Sp["join_within"]);
+    public static int SpelledJoinMax { get; } = (int)Num(Sp["join_max"]);
+    public static int SpelledMinWord { get; } = (int)Num(Sp["min_word"]);
 
     public static IReadOnlyDictionary<string, string> Neutral { get; } =
         Map(Doc["neutral"]).ToDictionary(kv => Str(kv.Key), kv => Str(kv.Value));

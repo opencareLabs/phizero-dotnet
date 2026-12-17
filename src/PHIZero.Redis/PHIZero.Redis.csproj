@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>PHIZero.Redis</PackageId>
+    <RootNamespace>PHIZero.Redis</RootNamespace>
+    <Description>A shared PHIZero vault store for apps that run as several copies: any Redis-compatible server (Redis, Valkey, Garnet, Azure Cache for Redis). Values are sealed with AES-256-GCM under your key, value forms are keyed hashes, sessions expire and are purged when they end.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="StackExchange.Redis" Version="2.13.26" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
+  </ItemGroup>
+
+</Project>

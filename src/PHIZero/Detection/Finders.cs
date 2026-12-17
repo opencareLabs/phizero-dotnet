@@ -27,11 +27,47 @@ public sealed class RulesFinder : IEntityFinder
                 foreach (Match m in rx.Matches(text))
                 {
                     if (m.Length == 0) continue;
+                    if (r.Validate is { } check)
+                    {
+                        // as Presidio: a find that passes its check scores 1.0; one that fails is dropped
+                        if (!Validate(check, m.Value.Replace("-", "").Replace(" ", ""))) continue;
+                        yield return new RawFind(m.Index, m.Index + m.Length, r.Entity, 1.0);
+                        continue;
+                    }
                     double s = score;
                     if (r.Context.Count > 0 && Supported(lower, m.Index, r.Context, context))
                         s = Math.Min(1.0, Math.Max(s + 0.35, 0.4));
                     yield return new RawFind(m.Index, m.Index + m.Length, r.Entity, s);
                 }
+    }
+
+    /// <summary>A check named by a rule's <c>validate</c> (spec/rules.yaml).</summary>
+    public static bool Validate(string check, string value) => check switch
+    {
+        "nhs_mod11" => NhsMod11(value),
+        "dea_luhn" => DeaLuhn(value),
+        _ => throw new InvalidOperationException($"unknown validate '{check}' in rules.yaml"),
+    };
+
+    /// <summary>The NHS number check: weights 10..1 over the 10 digits, total divisible by 11 (as Presidio).</summary>
+    public static bool NhsMod11(string digits)
+    {
+        if (digits.Length != 10 || !digits.All(char.IsAsciiDigit)) return false;
+        int total = 0;
+        for (int i = 0; i < 10; i++) total += (digits[i] - '0') * (10 - i);
+        return total % 11 == 0;
+    }
+
+    /// <summary>Presidio's DEA certificate check over the digits after the two letters.</summary>
+    public static bool DeaLuhn(string value)
+    {
+        var d = value.Length > 2 ? value[2..].Where(char.IsAsciiDigit).Select(c => c - '0').ToList() : [];
+        if (d.Count < 2) return false;
+        int check = d[^1];
+        d.RemoveAt(d.Count - 1);
+        int even = 0, odd = 0;
+        for (int k = d.Count - 1, n = 0; k >= 0; k--, n++) { if (n % 2 == 0) even += d[k]; else odd += d[k]; }
+        return (2 * even + odd - check) % 10 == 0;
     }
 
     static bool Supported(string lower, int start, IReadOnlyList<string> want, IReadOnlyList<string>? context)

@@ -24,7 +24,10 @@ public static class LeakScan
     {
         var low = text.ToLowerInvariant();
         var runs = DigitRuns(low);
-        var words = Word4.Matches(low).Select(m => m.Value).ToHashSet();
+        // spelled ("Q-U-E-N"), NATO, reversed and split forms count as exact (Spelled.cs)
+        var joinedDigits = Spelled.Combos(Spelled.DigitRuns(low)).Select(c => c.Joined).Where(d => d.Length >= 4).ToList();
+        var joinedLetters = Spelled.Combos(Spelled.LetterRuns(text)).Select(c => c.Joined).ToList();
+        var words = Word4.Matches(low).Select(m => m.Value).Concat(Spelled.ReversedWords(text).Select(r => r.Text)).ToHashSet();
         var found = new SortedDictionary<int, string>();
         var loose = new Dictionary<string, int>();
         for (int i = 0; i < secrets.Count; i++)
@@ -32,11 +35,13 @@ public static class LeakScan
             var d = Vault.SpokenToDigits(secrets[i].Value);
             if (d.Length >= 4)
             {
-                if (runs.Any(r => r.Contains(d) || (r.Length >= 6 && d.Contains(r)))) found[i] = "exact";
+                if (runs.Any(r => r.Contains(d) || (r.Length >= 6 && d.Contains(r)))
+                    || joinedDigits.Any(j => Spelled.HoldsValue(j, d))) found[i] = "exact";
                 continue;
             }
             var targets = Fuzzy.SecretWords(secrets[i].Value).Where(w => !CommonSkip.Contains(w)).ToList();
-            if (targets.Any(words.Contains)) { found[i] = "exact"; continue; }
+            if (targets.Any(words.Contains) || joinedLetters.Any(j => targets.Any(t => Spelled.HoldsValue(j, t))))
+            { found[i] = "exact"; continue; }
             foreach (var t in targets) loose.TryAdd(t, i);
         }
         foreach (var (_, _, i) in Fuzzy.Find(text, loose)) found.TryAdd(i, "fuzzy");

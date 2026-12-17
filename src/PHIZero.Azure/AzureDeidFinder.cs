@@ -22,6 +22,11 @@ public sealed class AzureDeidFinder : IEntityFinder
         : this(text => client.DeidentifyText(new DeidentificationContent(text) { OperationType = DeidentificationOperationType.Tag })
             .Value.TaggerResult?.Entities ?? []) { }
 
+    /// <summary>Sign in with Microsoft Entra ID: <c>new AzureDeidFinder(endpoint, new DefaultAzureCredential())</c>
+    /// (or a ManagedIdentityCredential in Azure). See <see cref="AzureAuth.Deid"/>.</summary>
+    public AzureDeidFinder(Uri endpoint, global::Azure.Core.TokenCredential credential, DeidentificationClientOptions? options = null)
+        : this(AzureAuth.Deid(endpoint, credential, options)) { }
+
     /// <summary>For tests and custom transports: a function that returns the service's PHI entities.</summary>
     public AzureDeidFinder(Func<string, IReadOnlyList<PhiEntity>> tag) => _tag = tag;
 

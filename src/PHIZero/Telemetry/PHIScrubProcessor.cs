@@ -12,13 +12,24 @@ namespace PHIZero.Telemetry;
 ///    .AddProcessor(new PHIScrubProcessor(guard))
 ///    .AddOtlpExporter().Build();
 /// </code>
-/// shortcut: .NET has no API to rename a span event, so an event NAME is not scrubbed (its tags are);
-/// put text in event tags, not names. Baggage is not scrubbed; do not put PHI in baggage.
+/// Span event NAMES: a name on the allow-list (<see cref="DefaultEventNames"/> plus the names you pass)
+/// is kept; any other name becomes <c>phizero.event</c>, because a name is free text that may hold PHI
+/// and is not worth the risk of a missed find. Event tags are scrubbed as usual.
+/// Baggage is not scrubbed; do not put PHI in baggage.
 /// </summary>
-public sealed class PHIScrubProcessor(PHIGuard guard) : BaseProcessor<Activity>
+public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? eventNames = null) : BaseProcessor<Activity>
 {
+    /// <summary>Event names kept as they are: OpenTelemetry's exception event and PHIZero's own.</summary>
+    public static readonly IReadOnlySet<string> DefaultEventNames = new HashSet<string>(StringComparer.Ordinal) { "exception", "phizero.event" };
+
+    /// <summary>What a name not on the allow-list becomes.</summary>
+    public const string RedactedEventName = "phizero.event";
+
+    readonly HashSet<string> _keep = [.. DefaultEventNames, .. eventNames ?? []];
+
     public override void OnEnd(Activity a)
     {
+        RenameEvents(a);
         a.DisplayName = guard.Scrub(a.DisplayName);
         foreach (var (k, v) in a.TagObjects.ToList())
             if (v is string s) a.SetTag(k, guard.Scrub(s));
@@ -35,6 +46,31 @@ public sealed class PHIScrubProcessor(PHIGuard guard) : BaseProcessor<Activity>
     // method; there is no public API to change them. Read once by reflection; if a runtime update
     // removes it, OnEnd throws (fails closed) and the unit test shows it.
     static System.Reflection.MethodInfo? _set;
+
+    // shortcut: an Activity keeps its events in an internal linked list (Activity._events, a
+    // DiagLinkedList<ActivityEvent> whose nodes hold the event in a Value field); there is no public
+    // API to rename or drop one. Each node's event is replaced by one with the same time and tags and
+    // the new name. If a runtime update removes these fields, OnEnd throws (fails closed), as for tags.
+    const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+
+    void RenameEvents(Activity a)
+    {
+        if (a.Events.All(e => _keep.Contains(e.Name))) return;
+        var list = typeof(Activity).GetField("_events", Any)?.GetValue(a)
+                   ?? throw new InvalidOperationException("PHIZero cannot rename span events on this runtime; the span is not exported");
+        var node = list.GetType().GetField("_first", Any)?.GetValue(list);
+        while (node is not null)
+        {
+            var value = node.GetType().GetField("Value", Any)
+                        ?? throw new InvalidOperationException("PHIZero cannot rename span events on this runtime; the span is not exported");
+            var e = (ActivityEvent)value.GetValue(node)!;
+            if (!_keep.Contains(e.Name))
+                value.SetValue(node, new ActivityEvent(RedactedEventName, e.Timestamp, new ActivityTagsCollection(e.Tags)));
+            node = node.GetType().GetField("Next", Any)?.GetValue(node);
+        }
+        if (a.Events.Any(e => !_keep.Contains(e.Name)))
+            throw new InvalidOperationException("PHIZero could not rename a span event; the span is not exported");
+    }
 
     static bool SetEventTag(IEnumerable<KeyValuePair<string, object?>> tags, string key, string value)
     {
