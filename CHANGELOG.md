@@ -8,6 +8,8 @@ Nothing has been published to NuGet yet.
 ## [Unreleased]
 
 ### Changed
+- README: proof card for the live Azure test (light and dark), drawn from `docs/proof/evidence` by
+  `tools/proof_card.py`, and a table of ways to try it.
 - Moved from `dotnet/` in [opencareLabs/phizero](https://github.com/opencareLabs/phizero) to this repository,
   with its git history (15 commits). The solution is at the root: `PHIZero.slnx`.
 - The shared spec is no longer next to the code. The build fetches `spec/` and the common-word list from
