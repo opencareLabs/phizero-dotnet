@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -26,6 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PHIZero\PHIZero.csproj" />
     <ProjectReference Include="..\..\src\PHIZero.Azure\PHIZero.Azure.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero.Redis\PHIZero.Redis.csproj" />
   </ItemGroup>
 
 </Project>

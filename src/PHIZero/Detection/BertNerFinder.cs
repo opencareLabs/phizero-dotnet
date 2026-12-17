@@ -39,7 +39,29 @@ public sealed class BertNerFinder : IEntityFinder, IDisposable
         _labels = new string[id2.EnumerateObject().Count()];
         foreach (var p in id2.EnumerateObject()) _labels[int.Parse(p.Name)] = p.Value.GetString()!;
         _cls = _vocab["[CLS]"]; _sep = _vocab["[SEP]"]; _unk = _vocab["[UNK]"];
+        var tc = Path.Combine(modelDir, "tokenizer_config.json");
+        if (File.Exists(tc))
+        {
+            using var t = JsonDocument.Parse(File.ReadAllText(tc));
+            _lower = t.RootElement.TryGetProperty("do_lower_case", out var l) && l.ValueKind == JsonValueKind.True;
+        }
     }
+
+    readonly bool _lower;  // an uncased model (tokenizer_config.json do_lower_case), e.g. a PubMedBERT de-identifier
+
+    /// <summary>A model label (with or without a B-/I- prefix) -> the Presidio-style entity PHIZero maps.
+    /// CoNLL-2003 (PER, LOC, ORG, MISC) and clinical de-identification labels (PATIENT, HCW, HOSPITAL,
+    /// DATE, ID, PHONE, VENDOR, as in StanfordAIMI/stanford-deidentifier-base).</summary>
+    public static string EntityOf(string type) => type switch
+    {
+        "PER" or "PERSON" or "PATIENT" or "HCW" or "DOCTOR" => "PERSON",
+        "LOC" or "LOCATION" or "HOSPITAL" => "LOCATION",
+        "ORG" or "VENDOR" => "ORGANIZATION",
+        "DATE" => "DATE_TIME",
+        "PHONE" => "PHONE_NUMBER",
+        "ID" => "UK_NHS",  // -> ID_NUMBER
+        _ => "MISC",
+    };
 
     /// <summary>The model folder from PHIZERO_NER_MODEL, or ./models/bert-base-NER, or null.</summary>
     public static string? DefaultDir()
@@ -114,8 +136,10 @@ public sealed class BertNerFinder : IEntityFinder, IDisposable
             string lab = _labels[best];
             var (ws, we) = words[from + w];
             if (lab == "O") { Close(); continue; }
-            string type = lab[2..] switch { "PER" => "PERSON", "LOC" => "LOCATION", "ORG" => "ORGANIZATION", _ => "MISC" };
-            if (lab.StartsWith("I-") && curType == type) { curEnd = we; probSum += prob; count++; continue; }
+            bool iob = lab.Length > 2 && lab[1] == '-' && lab[0] is 'B' or 'I';
+            string type = EntityOf(iob ? lab[2..] : lab);
+            // I- continues; a model without B-/I- tags continues while the type stays the same
+            if ((!iob || lab.StartsWith("I-")) && curType == type) { curEnd = we; probSum += prob; count++; continue; }
             Close();
             curType = type; curStart = ws; curEnd = we; probSum = prob; count = 1;
         }
@@ -146,6 +170,9 @@ public sealed class BertNerFinder : IEntityFinder, IDisposable
     List<int> WordPiece(string word)
     {
         if (word.Length > 100) return [_unk];
+        if (_lower)
+            word = new string(word.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD)
+                .Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
         var outp = new List<int>();
         int start = 0;
         while (start < word.Length)
