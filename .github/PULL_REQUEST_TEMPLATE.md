@@ -13,4 +13,5 @@ Fixes #
 - [ ] Fake data only: no real patient data, names, numbers or recordings anywhere in this PR
 - [ ] Every shared `spec/` case passes (a change to the rules or cases goes to [opencareLabs/phizero](https://github.com/opencareLabs/phizero) first; this PR then bumps `PHIZeroSpecRef`)
 - [ ] CHANGELOG.md has a line under "Unreleased"
+- [ ] Every commit is signed off (`git commit -s`, see CONTRIBUTING.md)
 - [ ] AI tools helped with this PR (say which, and what you checked yourself):
