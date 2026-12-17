@@ -1,33 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="937" viewBox="0 0 640 937" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="907" viewBox="0 0 600 907" role="img" aria-labelledby="t">
 <title id="t">Shared vault: 2 app copies use one locked store; 40 of 40 tokens matched in the test.</title>
-<rect x="1" y="1" width="638" height="935" rx="22" fill="#FBF8F2" stroke="#E2DACB" stroke-width="2"/>
-<text x="32" y="58" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#566B67" text-anchor="start">SHARED VAULT · PHIZERO.REDIS · V0.5</text>
-<text x="32" y="159" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#122220" text-anchor="start" letter-spacing="-1">2 app copies, 1 locked store</text>
-<text x="32" y="201" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#566B67" text-anchor="start">Before v0.5 each copy kept its own tokens, so</text>
-<text x="32" y="231" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#566B67" text-anchor="start">copy B could not unmask copy A's [NAME_1].</text>
-<rect x="32" y="282" width="276" height="116" rx="14" fill="#F2EDE2" stroke="#E2DACB" stroke-width="2"/>
-<text x="52" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#122220" text-anchor="start">App copy A</text>
-<rect x="52" y="342" width="132" height="38" rx="8" fill="#0E8F5C"/>
-<text x="118" y="369" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="700" fill="#FBF8F2" text-anchor="middle">[NAME_1]</text>
-<line x1="170" y1="398" x2="170" y2="450" stroke="#566B67" stroke-width="3"/>
-<rect x="332" y="282" width="276" height="116" rx="14" fill="#F2EDE2" stroke="#E2DACB" stroke-width="2"/>
-<text x="352" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#122220" text-anchor="start">App copy B</text>
-<rect x="352" y="342" width="132" height="38" rx="8" fill="#0E8F5C"/>
-<text x="418" y="369" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="700" fill="#FBF8F2" text-anchor="middle">[NAME_1]</text>
-<line x1="470" y1="398" x2="470" y2="450" stroke="#566B67" stroke-width="3"/>
-<rect x="32" y="450" width="576" height="230" rx="14" fill="none" stroke="#0E8F5C" stroke-width="3"/>
-<text x="52" y="494" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#122220" text-anchor="start">One shared store (any Redis-compatible server)</text>
-<rect x="54.0" y="515.8" width="18" height="18" rx="9.0" fill="#0E8F5C"/>
-<text x="84" y="533" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#566B67" text-anchor="start">Values sealed with AES-256-GCM</text>
-<rect x="54.0" y="555.8" width="18" height="18" rx="9.0" fill="#0E8F5C"/>
-<text x="84" y="573" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#566B67" text-anchor="start">Keys are HMAC-SHA-256, never the raw value</text>
-<rect x="54.0" y="595.8" width="18" height="18" rx="9.0" fill="#0E8F5C"/>
-<text x="84" y="613" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#566B67" text-anchor="start">One Lua script makes each token</text>
-<rect x="54.0" y="635.8" width="18" height="18" rx="9.0" fill="#0E8F5C"/>
-<text x="84" y="653" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#566B67" text-anchor="start">Expires with a TTL; purged at session end</text>
-<text x="32" y="750" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#0E8F5C" text-anchor="start" letter-spacing="-1.5">40 / 40</text>
-<text x="32" y="790" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#122220" text-anchor="start">same tokens on both copies: 40 values made from</text>
-<text x="32" y="820" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#122220" text-anchor="start">2 connections at the same time, in the CI test</text>
-<text x="32" y="850" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#122220" text-anchor="start">against a Valkey server.</text>
-<text x="32" y="885" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="400" fill="#566B67" text-anchor="start">tests/PHIZero.Tests/V05Tests.cs</text>
+<rect width="600" height="907" rx="16" fill="#F6F8FA"/>
+<text x="36" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="650" fill="#1F2328" text-anchor="start">2 app copies, 1 shared</text>
+<text x="36" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="650" fill="#1F2328" text-anchor="start">vault</text>
+<text x="36" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">Before v0.5 each copy kept its own tokens,</text>
+<text x="36" y="183" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">so copy B could not put back a name that</text>
+<text x="36" y="214" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">copy A masked.</text>
+<rect x="36.0" y="263.4" width="254.0" height="92.0" rx="12" fill="#EBEEF1"/>
+<text x="58" y="303" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#1F2328" text-anchor="start">App copy A</text>
+<text x="58" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">masks and restores</text>
+<rect x="161.0" y="355.4" width="4.0" height="36.0" rx="0" fill="#59636E"/>
+<rect x="310.0" y="263.4" width="254.0" height="92.0" rx="12" fill="#EBEEF1"/>
+<text x="332" y="303" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#1F2328" text-anchor="start">App copy B</text>
+<text x="332" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">masks and restores</text>
+<rect x="435.0" y="355.4" width="4.0" height="36.0" rx="0" fill="#59636E"/>
+<rect x="36.0" y="391.4" width="528.0" height="248.0" rx="12" fill="#EBEEF1"/>
+<text x="58" y="433" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#1F2328" text-anchor="start">One shared store</text>
+<text x="58" y="465" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">any Redis-compatible server</text>
+<text x="58" y="509" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#1F2328" text-anchor="start">Values sealed with AES-256-GCM</text>
+<text x="58" y="545" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#1F2328" text-anchor="start">Keys are HMAC-SHA-256 hashes</text>
+<text x="58" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#1F2328" text-anchor="start">One Lua script makes each token</text>
+<text x="58" y="617" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#1F2328" text-anchor="start">Expires, and is wiped at session end</text>
+<text x="36" y="707" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="44" font-weight="650" fill="#1A7F37" text-anchor="start" style="font-variant-numeric:tabular-nums">40 of 40</text>
+<text x="36" y="743" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">tokens the same on both copies, 40 values</text>
+<text x="36" y="775" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">made at once by 2 connections, in the CI</text>
+<text x="36" y="806" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">test on a Valkey server</text>
+<text x="36" y="857" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#59636E" text-anchor="start">Source: tests/PHIZero.Tests/V05Tests.cs</text>
 </svg>

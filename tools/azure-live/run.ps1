@@ -15,6 +15,7 @@ if (-not $az) { $az = 'C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd'; 
 $matrix = @{   # name = speech, finder, guard, watch list
   'azure-local' = 'azure', 'local', 'on', 'on'; 'azure-deid' = 'azure', 'local+azure', 'on', 'on'
   'azure-deid-only' = 'azure', 'azure', 'on', 'off'; 'azure-off' = 'azure', 'local', 'off', 'off'
+  'azure-plain' = 'azure', 'azure-plain', 'off', 'off'   # no PHIZero: Azure de-id Redact on each caller turn
   'fish-local' = 'fish', 'local', 'on', 'on'; 'fish-off' = 'fish', 'local', 'off', 'off'
 }
 $Runs = $Runs -split ',' | Where-Object { $_ }   # -File passes "a,b" as one string

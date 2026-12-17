@@ -48,7 +48,7 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 </picture>
 
 17 Dec 2026, fake patients only, with a local model (Qwen3-4B, llama.cpp on CPU).
-Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
+Each bar shows the share of fake values (name, record number, phone, street, member ID) that got out; an empty bar means none did.
 For testing, Fish Audio was also used for STT and TTS. Full report, the 18 values one by one, amounts sent,
 Azure cost and what was not tested: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
 Raw evidence: [docs/proof/evidence/](docs/proof/evidence/).
@@ -67,6 +67,33 @@ The images are drawn from those files, [docs/proof/evidence-v05/tricks.json](doc
 [`tests/PHIZero.Tests/V05Tests.cs`](tests/PHIZero.Tests/V05Tests.cs) and
 [`src/PHIZero.Redis/RedisVaultStore.cs`](src/PHIZero.Redis/RedisVaultStore.cs) by
 [`tools/proof_card.py`](tools/proof_card.py); no number in them is typed by hand.
+
+### PHIZero and the Azure de-identification service alone
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vs-azure-deid-dark.svg">
+  <img src="docs/assets/vs-azure-deid-light.svg" alt="PHIZero versus the Azure de-identification service alone on the same fake-patient calls and spec cases: fake values that reached the AI model 8 of 18 with Azure alone, 0 of 18 with PHIZero and with PHIZero plus Azure. Azure alone hid more other kinds of detail: 9 of 10 against 7 of 10." width="640">
+</picture>
+
+Measured 17 Dec 2026 on the same fake patients: 3 patients, 12 calls, 39 turns through real Azure Speech (F0) and the
+same local model, plus the shared spec cases and the trick tests. "Azure alone" is the plain way a team would add it:
+each caller turn goes through the de-id service (Redact) once, and that text goes to the model, the log and the trace.
+
+| Measure | Azure alone | PHIZero | PHIZero + Azure |
+|---|---|---|---|
+| Fake values that reached the AI model (call) | 8 of 18 | **0 of 18** | **0 of 18** |
+| Fake values in logs / traces (call) | 8 / 8 | 0 / 0 | 0 / 0 |
+| Spoken sentences with a `[tag]` in place of the caller's details (call) | 7 of 55 | 0 of 59 | 0 of 58 |
+| Spec cases where a value got through | 20 of 56 | 0 of 57 | 0 of 57 |
+| Spec cases with words masked by mistake | 6 of 56 | 0 of 57 | 1 of 57 |
+| Values put back after the AI (spec steps) | 0 of 3 | 3 of 3 | 3 of 3 |
+| Other kinds of detail hidden (doctor, age, employer, plate ...) | **9 of 10** | 7 of 10 | 8 of 10 |
+| Median time to clean one text | 295 ms | 34 ms | 381 ms |
+| Works with no network | no | yes | no |
+
+Azure alone missed the record numbers and member IDs said as digits or letters, one phone number and one surname.
+Azure was better on other kinds of detail: it hid an age over 89, an employer and a licence plate that the local
+finder left. Method, every case and the raw results: [docs/proof/phizero-vs-azure-deid.md](docs/proof/phizero-vs-azure-deid.md).
 
 **Google Cloud:** the Python package was tested with real Google Cloud Speech-to-Text and Text-to-Speech:
 [phizero proof](https://github.com/opencareLabs/phizero/blob/main/docs/proof/google-cloud.md).

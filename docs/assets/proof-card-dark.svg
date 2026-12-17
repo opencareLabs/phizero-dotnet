@@ -1,123 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1825" viewBox="0 0 640 1825" role="img" aria-labelledby="t">
-<title id="t">PHIZero for .NET proof with real Azure services: 0 of 18 fake patient values got out in each guarded run; 6 of 6 with PHIZero off.</title>
-<rect x="1" y="1" width="638" height="1823" rx="22" fill="#0F1E1C" stroke="#2D4542" stroke-width="2"/>
-<text x="32" y="58" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#9DB3AF" text-anchor="start">PROOF · AZURE SPEECH AND AZURE</text>
-<text x="32" y="89" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#9DB3AF" text-anchor="start">DE-IDENTIFICATION · 17 DEC 2026 · FAKE</text>
-<text x="32" y="120" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#9DB3AF" text-anchor="start">PATIENTS ONLY</text>
-<text x="28" y="243" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="-3" fill="#F1EADC"><tspan fill="#2BD08F">0</tspan> of 18</text>
-<text x="32" y="291" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">fake patient values reached the AI model,</text>
-<text x="32" y="325" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">the cloud TTS, the logs or the traces. 2</text>
-<text x="32" y="360" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">guarded runs, 3 patients, 12 calls and 39</text>
-<text x="32" y="394" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">turns each.</text>
-<text x="32" y="500" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" fill="#FF6B5E" text-anchor="start" letter-spacing="-1.5">6 of 6</text>
-<text x="32" y="542" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">reached the AI model with PHIZero off (13</text>
-<text x="32" y="573" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">turns, 1 patient).</text>
-<line x1="32" y1="613" x2="608" y2="613" stroke="#2D4542" stroke-width="1.5"/>
-<text x="32" y="665" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">azure-deid-only</text>
-<text x="608" y="665" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
-<text x="32" y="697" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">rules + Azure de-id</text>
-<rect x="32.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="63.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="94.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="125.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="156.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="187.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="228.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="259.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="290.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="321.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="352.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="383.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="424.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="455.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="486.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="517.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="548.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="579.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
-<text x="32" y="798" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">azure-deid</text>
-<text x="608" y="798" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
-<text x="32" y="830" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">local finder + Azure de-id</text>
-<rect x="32.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="63.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="94.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="125.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="156.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="187.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="228.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="259.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="290.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="321.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="352.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="383.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="424.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="455.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="486.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="517.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="548.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="579.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
-<text x="32" y="930" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">azure-local-1p</text>
-<text x="608" y="930" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 6</text>
-<text x="32" y="962" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">local finder (rules + NER), 1 patient</text>
-<rect x="32.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="63.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="94.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="125.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="156.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="187.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
-<rect x="229.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="260.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="291.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="322.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="353.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="384.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="425.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="456.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="487.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="518.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="549.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="580.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<line x1="32" y1="1036" x2="608" y2="1036" stroke="#2D4542" stroke-width="1.5"/>
-<text x="32" y="1076" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">azure-off</text>
-<text x="608" y="1076" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#FF6B5E" text-anchor="end">6 / 6</text>
-<text x="32" y="1108" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#FF6B5E" text-anchor="start">PHIZero off, 1 patient</text>
-<rect x="32.0" y="1130.6" width="24" height="24" rx="5" fill="#FF6B5E"/>
-<rect x="63.0" y="1130.6" width="24" height="24" rx="5" fill="#FF6B5E"/>
-<rect x="94.0" y="1130.6" width="24" height="24" rx="5" fill="#FF6B5E"/>
-<rect x="125.0" y="1130.6" width="24" height="24" rx="5" fill="#FF6B5E"/>
-<rect x="156.0" y="1130.6" width="24" height="24" rx="5" fill="#FF6B5E"/>
-<rect x="187.0" y="1130.6" width="24" height="24" rx="5" fill="#FF6B5E"/>
-<rect x="229.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="260.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="291.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="322.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="353.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="384.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="425.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="456.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="487.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="518.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="549.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="580.0" y="1131.6" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<rect x="32.0" y="1188.6" width="22" height="22" rx="5" fill="#2BD08F"/>
-<text x="68" y="1209" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">caught</text>
-<rect x="32.0" y="1224.9" width="22" height="22" rx="5" fill="#FF6B5E"/>
-<text x="68" y="1245" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">reached the AI model</text>
-<rect x="33.0" y="1262.3" width="20" height="20" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
-<text x="68" y="1281" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">not in this run</text>
-<line x1="32" y1="1322" x2="608" y2="1322" stroke="#2D4542" stroke-width="1.5"/>
-<text x="32" y="1382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">44 / 44</text>
-<text x="32" y="1418" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">shared spec cases,</text>
-<text x="32" y="1448" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">local finder</text>
-<text x="320" y="1382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">43 / 44</text>
-<text x="320" y="1418" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">with Azure de-id; 1</text>
-<text x="320" y="1448" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">over-mask, not a leak</text>
-<text x="32" y="1536" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">$0</text>
-<text x="32" y="1572" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">Azure cost, 1–17 Dec</text>
-<text x="320" y="1536" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">4.1 min</text>
-<text x="320" y="1572" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">Azure Speech STT</text>
-<text x="320" y="1603" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">audio, F0 (free tier)</text>
-<text x="32" y="1677" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#F1EADC" text-anchor="start">Azure Speech TTS: 4,168 characters. Azure</text>
-<text x="32" y="1707" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#F1EADC" text-anchor="start">de-id: 0.25 MB of text. Fish Audio was also</text>
-<text x="32" y="1738" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#F1EADC" text-anchor="start">used for STT and TTS in testing.</text>
-<text x="32" y="1772" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">docs/proof/evidence</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1472" viewBox="0 0 600 1472" role="img" aria-labelledby="t">
+<title id="t">PHIZero for .NET with real Azure services: 0 of 18 fake patient values got out in each guarded run; 6 of 6 with PHIZero off.</title>
+<rect width="600" height="1472" rx="16" fill="#161B22"/>
+<text x="33" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="88" font-weight="650" fill="#6BC48A" text-anchor="start" style="font-variant-numeric:tabular-nums">0 of 18</text>
+<text x="36" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="650" fill="#E6EDF3" text-anchor="start">fake patient values got out</text>
+<text x="36" y="207" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="650" fill="#E6EDF3" text-anchor="start">with PHIZero on</text>
+<text x="36" y="254" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Real Azure Speech and Azure</text>
+<text x="36" y="285" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">de-identification, 17 Dec 2026. Each</text>
+<text x="36" y="316" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">guarded run: 3 fake patients, 12 calls, 39</text>
+<text x="36" y="347" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">turns. Checked: the AI model, the cloud</text>
+<text x="36" y="379" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">voice, the logs and the traces.</text>
+<text x="36" y="438" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#E6EDF3" text-anchor="start">PHIZero rules + Azure de-id</text>
+<text x="564" y="438" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="650" fill="#6BC48A" text-anchor="end" style="font-variant-numeric:tabular-nums">0 of 18</text>
+<text x="36" y="470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Rules, with Azure de-id in place of the</text>
+<text x="36" y="501" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">local NER, 3 patients</text>
+<rect x="36.0" y="522.6" width="528.0" height="12.0" rx="6.0" fill="#2B323B"/>
+<text x="36" y="577" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#E6EDF3" text-anchor="start">PHIZero + Azure de-id</text>
+<text x="564" y="577" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="650" fill="#6BC48A" text-anchor="end" style="font-variant-numeric:tabular-nums">0 of 18</text>
+<text x="36" y="609" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Local finder and Azure de-id together, 3</text>
+<text x="36" y="640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">patients</text>
+<rect x="36.0" y="661.1" width="528.0" height="12.0" rx="6.0" fill="#2B323B"/>
+<text x="36" y="715" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#E6EDF3" text-anchor="start">PHIZero, local finder</text>
+<text x="564" y="715" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="650" fill="#6BC48A" text-anchor="end" style="font-variant-numeric:tabular-nums">0 of 6</text>
+<text x="36" y="747" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Local finder (rules + NER) on this</text>
+<text x="36" y="778" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">computer, 1 patient</text>
+<rect x="36.0" y="799.7" width="528.0" height="12.0" rx="6.0" fill="#2B323B"/>
+<text x="36" y="854" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#E6EDF3" text-anchor="start">PHIZero off</text>
+<text x="564" y="854" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="25" font-weight="650" fill="#EE8A7A" text-anchor="end" style="font-variant-numeric:tabular-nums">6 of 6</text>
+<text x="36" y="886" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Control run, 1 patient, 13 turns</text>
+<rect x="36.0" y="907.0" width="528.0" height="12.0" rx="6.0" fill="#2B323B"/>
+<rect x="36.0" y="907.0" width="528.0" height="12.0" rx="6.0" fill="#EE8A7A"/>
+<text x="36" y="1011" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="44" font-weight="650" fill="#E6EDF3" text-anchor="start" style="font-variant-numeric:tabular-nums">44 of 44</text>
+<text x="36" y="1047" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">shared spec cases</text>
+<text x="36" y="1078" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">pass, local finder</text>
+<text x="300" y="1011" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="44" font-weight="650" fill="#E6EDF3" text-anchor="start" style="font-variant-numeric:tabular-nums">43 of 44</text>
+<text x="300" y="1047" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">with Azure de-id: 1</text>
+<text x="300" y="1078" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">clinic name masked</text>
+<text x="300" y="1110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">by mistake</text>
+<text x="36" y="1199" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="44" font-weight="650" fill="#E6EDF3" text-anchor="start" style="font-variant-numeric:tabular-nums">$0</text>
+<text x="36" y="1235" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Azure cost, 1 to 17</text>
+<text x="36" y="1266" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Dec</text>
+<text x="300" y="1199" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="44" font-weight="650" fill="#E6EDF3" text-anchor="start" style="font-variant-numeric:tabular-nums">4.1 min</text>
+<text x="300" y="1235" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">speech heard by</text>
+<text x="300" y="1266" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Azure, F0 free tier</text>
+<text x="36" y="1325" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Azure text to speech: 4,168 characters.</text>
+<text x="36" y="1357" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Azure de-id: 0.25 MB of text. Fish Audio</text>
+<text x="36" y="1388" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">was also used for STT and TTS in testing.</text>
+<text x="36" y="1423" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA5B1" text-anchor="start">Source: docs/proof/evidence</text>
 </svg>
