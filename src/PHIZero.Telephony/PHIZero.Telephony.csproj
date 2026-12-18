@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>PHIZero.Telephony</PackageId>
+    <RootNamespace>PHIZero.Telephony</RootNamespace>
+    <Description>Phone adapters for PHIZero: Azure Communication Services media streaming and Twilio Media Streams over WebSocket. The caller's words are masked before the LLM, replies with PHI are spoken by the local voice, and call metadata (the caller's number) is kept out of logs and traces. No extra packages: System.Net.WebSockets and System.Text.Json only.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PHIZero.Tests" />
+  </ItemGroup>
+
+</Project>

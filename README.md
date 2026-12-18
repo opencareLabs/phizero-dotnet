@@ -134,6 +134,7 @@ finder left. Method, every case and the raw results: [docs/proof/phizero-vs-azur
 | `PHIZero.Azure` | Optional: Azure Health Data Services de-identification as an extra finder (off by default), Azure AI Speech SDK allow-list and audio-logging check, PHI-aware TTS routing, Microsoft Entra ID sign-in ([docs/AZURE-ENTRA-ID.md](docs/AZURE-ENTRA-ID.md)) |
 | `PHIZero.Redis` | Optional: a shared, encrypted vault store (`RedisVaultStore`) on any Redis-compatible server, for apps that run as several copies |
 | `PHIZero.Kokoro` | Optional: the default local voice (`local-kokoro`), Kokoro-82M on CPU, for sentences that carry PHI ([docs/local-tts.md](docs/local-tts.md)) |
+| `PHIZero.Telephony` | Optional: phone calls over Twilio Media Streams and Azure Communication Services media streaming. The caller's number stays out of logs and traces, each turn is masked before the model, PHI sentences go to the local voice ([docs/telephony.md](docs/telephony.md)) |
 | `PHIZero.Cli` | `dotnet tool`: `phizero check`, `phizero report`, `phizero keygen` |
 
 ## Proof from the demo runs
@@ -303,8 +304,9 @@ The detector runs a local NER model with ONNX Runtime on the CPU. Nothing leaves
   not a word, an everyday word in lower case, or drug-like.
 * A NER place that is only a street name with no house number ("Main Street") is not masked
   (spaCy labels it a facility, which Python does not mask either).
-* OpenTelemetry: span event names cannot be changed in .NET, so they are not scrubbed (event
-  tags are). Put text in tags, not names.
+* OpenTelemetry: span event names are not scrubbed; a name off the allow-list is renamed to
+  `phizero.event` or, with `UnknownEventNames.Drop`, left out (Python does the same). Event tags
+  are scrubbed. Put text in tags, not names.
 * Semantic Kernel: prompt functions are told apart from tools by SK's internal type name.
 * No Pipecat or LiveKit adapters; those are Python frameworks.
 
@@ -330,7 +332,8 @@ does not make any system compliant by itself. This is not legal advice.
 
 Supply chain: CodeQL (C#), OpenSSF Scorecard, dependency review on pull
 requests, a CycloneDX SBOM and a licence check on every pull request
-([`supply-chain.yml`](.github/workflows/supply-chain.yml)), and Actions pinned
+([`supply-chain.yml`](.github/workflows/supply-chain.yml)), FsCheck property-based fuzzing
+([`fuzz.yml`](.github/workflows/fuzz.yml)), and Actions pinned
 to commit SHAs. A tag push packs the libraries, signs build provenance and
 attaches packages and the SBOM to a draft GitHub Release
 ([`release.yml`](.github/workflows/release.yml)); verify a file with

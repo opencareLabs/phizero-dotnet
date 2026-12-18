@@ -63,6 +63,12 @@ What the text step does:
 * Text longer than Kokoro's 510-token window is cut into pieces and joined.
 * Empty text gives no audio and no error.
 
+Load the voice once at start-up and keep it: `KokoroVoice.Load` takes seconds, and it also speaks two short lines
+once (`warm: true`, the default) so the first caller does not pay for the first run. `Stream` cuts the first
+sentence into growing pieces (about 8, 20 and 40 characters, digits spelled out; `PlanPieces`), then whole clauses,
+and renders the next pieces on a background task while the caller plays the first. `Synthesize` keeps whole
+sentences. For a phone call, `PhoneVoice.From(KokoroVoice.SampleRate, voice.Stream)` (PHIZero.Telephony).
+
 The tests run the real model when `PHIZERO_KOKORO_DIR` names the folder; CI has no model, so
 that one test returns early there.
 
@@ -86,6 +92,14 @@ Real-time factor = synthesis time / audio length (lower is faster).
 | `local-kokoro`, .NET (`PHIZero.Kokoro`) | 0.57 | 2.8 s (1.5 s with a comma early in the sentence) |
 | `local-kokoro`, Python (`phizero.kokoro`) | 0.68 | 3.2 s |
 | `local-piper` (en_US-lessac-medium, Python) | 0.065 | 0.30 s |
+| `local-kokoro`, .NET, v0.6 (`Stream`: short first piece, render-ahead, warm-up, no thread spinning) | about the same | **1.04 s** (15 runs: 0.85 to 1.38 s) |
+| `local-kokoro`, Python, v0.6 | about the same | 0.91 s (15 runs: 0.76 to 1.15 s) |
+
+v0.6 numbers: 5 sentences x 3 rounds, 18 Dec 2026, on the same PC while other programs used about half of its
+CPU. In the same run the v0.5 way (a whole sentence or long clause first) took 3.2 s in .NET (median). The model
+run is almost all of the time (phonemes take about 1 ms), and it grows with the audio made, so the gain comes from
+making less audio before the first play; the total time for a reply is about the same. Raw numbers:
+[`proof/evidence-v06/kokoro-speed-dotnet.json`](proof/evidence-v06/kokoro-speed-dotnet.json).
 
 Kokoro is faster than real time on this CPU but about 10 times slower than Piper. On a newer
 CPU or a GPU it is faster; if first-audio time matters more than voice quality, choose Piper.

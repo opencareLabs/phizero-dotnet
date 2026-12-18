@@ -23,7 +23,7 @@ public sealed class Vault
         ["zero"] = "0", ["oh"] = "0", ["one"] = "1", ["two"] = "2", ["three"] = "3", ["four"] = "4",
         ["five"] = "5", ["six"] = "6", ["seven"] = "7", ["eight"] = "8", ["nine"] = "9",
     };
-    static readonly HashSet<string> LooseLabels = ["NAME", "ADDRESS", "LOCATION"];
+    static readonly HashSet<string> LooseLabels = ["NAME", "ADDRESS", "LOCATION", "EMPLOYER"];
     static readonly byte[] Aad = "phizero-vault-v1"u8.ToArray();
 
     readonly IVaultStore _store;

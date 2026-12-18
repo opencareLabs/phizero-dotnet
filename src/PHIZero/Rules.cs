@@ -7,7 +7,7 @@ namespace PHIZero;
 
 /// <summary>A pattern finder from spec/rules.yaml.</summary>
 public sealed record RecognizerRule(string Entity, string Label, IReadOnlyList<string> Context,
-                                    IReadOnlyList<(string Name, Regex Regex, double Score)> Patterns,
+                                    IReadOnlyList<(string Name, Regex Regex, double Score, int Group)> Patterns,
                                     string? Validate = null);
 
 /// <summary>The shared rules file (spec/rules.yaml), the same file the Python package reads.</summary>
@@ -26,7 +26,8 @@ public static class Rules
     {
         var m = Map(r);
         return new RecognizerRule(Str(m["entity"]), Str(m["label"]), List(m["context"]).Select(Str).ToList(),
-            List(m["patterns"]).Select(p => (Str(Map(p)["name"]), Rx(Map(p)["regex"]), Num(Map(p)["score"]))).ToList(),
+            List(m["patterns"]).Select(p => (Str(Map(p)["name"]), Rx(Map(p)["regex"]), Num(Map(p)["score"]),
+                Map(p).TryGetValue("group", out var g) ? (int)Num(g) : 0)).ToList(),
             m.TryGetValue("validate", out var v) ? Str(v) : null);
     }).ToList();
 

@@ -23,14 +23,16 @@ public sealed class RulesFinder : IEntityFinder
     {
         var lower = text.ToLowerInvariant();
         foreach (var r in Rules.Recognizers)
-            foreach (var (_, rx, score) in r.Patterns)
-                foreach (Match m in rx.Matches(text))
+            foreach (var (_, rx, score, group) in r.Patterns)
+                foreach (Match whole in rx.Matches(text))
                 {
-                    if (m.Length == 0) continue;
+                    // `group`: only that group is the value ("I work at [Quillon Freight]")
+                    Capture m = group > 0 ? whole.Groups[group] : whole;
+                    if (m.Length == 0 || (group > 0 && !whole.Groups[group].Success)) continue;
                     if (r.Validate is { } check)
                     {
                         // as Presidio: a find that passes its check scores 1.0; one that fails is dropped
-                        if (!Validate(check, m.Value.Replace("-", "").Replace(" ", ""))) continue;
+                        if (!Validate(check, m.Value)) continue;
                         yield return new RawFind(m.Index, m.Index + m.Length, r.Entity, 1.0);
                         continue;
                     }
@@ -41,13 +43,49 @@ public sealed class RulesFinder : IEntityFinder
                 }
     }
 
-    /// <summary>A check named by a rule's <c>validate</c> (spec/rules.yaml).</summary>
+    /// <summary>A check named by a rule's <c>validate</c> (spec/rules.yaml), on the found value.</summary>
     public static bool Validate(string check, string value) => check switch
     {
-        "nhs_mod11" => NhsMod11(value),
-        "dea_luhn" => DeaLuhn(value),
+        "nhs_mod11" => NhsMod11(NoGaps(value)),
+        "dea_luhn" => DeaLuhn(NoGaps(value)),
+        "not_everyday" => NotEveryday(value),
+        "plate_like" => PlateLike(value),
         _ => throw new InvalidOperationException($"unknown validate '{check}' in rules.yaml"),
     };
+
+    static string NoGaps(string value) => value.Replace("-", "").Replace(" ", "");
+
+    static readonly Regex LowerWords = new("[a-z]+", RegexOptions.CultureInvariant);
+    static readonly Regex PlateGaps = new(@"[\s,\-]+", RegexOptions.CultureInvariant);
+    static readonly HashSet<string> PlateNumberWords =
+    [
+        "zero", "oh", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty",
+        "fifty", "sixty", "seventy", "eighty", "ninety",
+    ];
+
+    /// <summary>An employer: has a letter, and a capitalised word or a word that is not everyday English
+    /// ("Quillon Freight", "quillon freight"), not "home", "kids" or "myself".</summary>
+    public static bool NotEveryday(string value)
+    {
+        if (!value.Any(char.IsAsciiLetter)) return false;
+        var words = value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return words.Any(w => char.IsUpper(w[0]))
+               || LowerWords.Matches(value.ToLowerInvariant()).Any(m => !Rules.Common.Contains(m.Value) && !Rules.StopWords.Contains(m.Value));
+    }
+
+    /// <summary>A plate: at least one letter and one digit (a number word counts as a digit), 2 to 12 of them.</summary>
+    public static bool PlateLike(string value)
+    {
+        int letters = 0, digits = 0;
+        foreach (var tok in PlateGaps.Split(value.ToLowerInvariant().Trim()))
+        {
+            if (PlateNumberWords.Contains(tok)) { digits++; continue; }
+            letters += tok.Count(char.IsAsciiLetter);
+            digits += tok.Count(char.IsAsciiDigit);
+        }
+        return letters >= 1 && digits >= 1 && letters + digits is >= 2 and <= 12;
+    }
 
     /// <summary>The NHS number check: weights 10..1 over the 10 digits, total divisible by 11 (as Presidio).</summary>
     public static bool NhsMod11(string digits)

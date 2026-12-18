@@ -13,11 +13,13 @@ namespace PHIZero.Telemetry;
 ///    .AddOtlpExporter().Build();
 /// </code>
 /// Span event NAMES: a name on the allow-list (<see cref="DefaultEventNames"/> plus the names you pass)
-/// is kept; any other name becomes <c>phizero.event</c>, because a name is free text that may hold PHI
-/// and is not worth the risk of a missed find. Event tags are scrubbed as usual.
-/// Baggage is not scrubbed; do not put PHI in baggage.
+/// is kept; any other name is free text that may hold PHI and is not worth the risk of a missed find.
+/// With <see cref="UnknownEventNames.Rename"/> (the default) such an event becomes <c>phizero.event</c>
+/// with its time and scrubbed tags; with <see cref="UnknownEventNames.Drop"/> it is left out of the span.
+/// Event tags are scrubbed as usual. Baggage is not scrubbed; do not put PHI in baggage.
 /// </summary>
-public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? eventNames = null) : BaseProcessor<Activity>
+public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? eventNames = null,
+                                      UnknownEventNames unknownEvents = UnknownEventNames.Rename) : BaseProcessor<Activity>
 {
     /// <summary>Event names kept as they are: OpenTelemetry's exception event and PHIZero's own.</summary>
     public static readonly IReadOnlySet<string> DefaultEventNames = new HashSet<string>(StringComparer.Ordinal) { "exception", "phizero.event" };
@@ -26,6 +28,9 @@ public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? event
     public const string RedactedEventName = "phizero.event";
 
     readonly HashSet<string> _keep = [.. DefaultEventNames, .. eventNames ?? []];
+
+    /// <summary>The event names kept as they are.</summary>
+    public IReadOnlySet<string> EventNames => _keep;
 
     public override void OnEnd(Activity a)
     {
@@ -56,6 +61,11 @@ public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? event
     void RenameEvents(Activity a)
     {
         if (a.Events.All(e => _keep.Contains(e.Name))) return;
+        if (unknownEvents == UnknownEventNames.Drop)
+        {
+            DropEvents(a);
+            return;
+        }
         var list = typeof(Activity).GetField("_events", Any)?.GetValue(a)
                    ?? throw new InvalidOperationException("PHIZero cannot rename span events on this runtime; the span is not exported");
         var node = list.GetType().GetField("_first", Any)?.GetValue(list);
@@ -72,6 +82,22 @@ public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? event
             throw new InvalidOperationException("PHIZero could not rename a span event; the span is not exported");
     }
 
+    // shortcut: there is no public API to remove an event either. The event list (Activity._events) is
+    // emptied by reflection and the kept events are added back in order with the public AddEvent. If a
+    // runtime update removes the field, OnEnd throws (fails closed).
+    void DropEvents(Activity a)
+    {
+        var kept = a.Events.Where(e => _keep.Contains(e.Name)).ToList();
+        var dropped = a.Events.Count() - kept.Count;
+        var field = typeof(Activity).GetField("_events", Any)
+                    ?? throw new InvalidOperationException("PHIZero cannot drop span events on this runtime; the span is not exported");
+        field.SetValue(a, null);
+        foreach (var e in kept) a.AddEvent(e);
+        if (a.Events.Any(e => !_keep.Contains(e.Name)) || a.Events.Count() != kept.Count)
+            throw new InvalidOperationException("PHIZero could not drop a span event; the span is not exported");
+        for (int i = 0; i < dropped; i++) guard.Ledger.Add("trace", "blocked", reason: "span event name not on the allow list");
+    }
+
     static bool SetEventTag(IEnumerable<KeyValuePair<string, object?>> tags, string key, string value)
     {
         if (tags is ActivityTagsCollection atc) { atc[key] = value; return true; }
@@ -81,4 +107,13 @@ public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? event
         _set.Invoke(tags, [new KeyValuePair<string, object?>(key, value)]);
         return true;
     }
+}
+
+/// <summary>What <see cref="PHIScrubProcessor"/> does with a span event whose name is not on its allow-list.</summary>
+public enum UnknownEventNames
+{
+    /// <summary>Keep the event as <c>phizero.event</c>, with its time and scrubbed tags.</summary>
+    Rename,
+    /// <summary>Leave the event out of the span.</summary>
+    Drop,
 }
