@@ -353,7 +353,8 @@ The detector runs a local NER model with ONNX Runtime on the CPU. Nothing leaves
 
 * Name finder: BERT NER (ONNX) instead of spaCy + Presidio. Presidio's built-in recognizers are
   replaced by small regexes (phone, email, URL, IP, SSN, card with Luhn, IBAN, specific dates).
-  UK NHS, US passport and medical-licence numbers are not ported.
+  UK NHS (with the check digit), US passport and DEA medical-licence numbers come from the shared
+  rules ([`spec/rules.yaml`](https://github.com/opencareLabs/phizero/blob/main/spec/rules.yaml)), as in Python.
 * Name-edge trimming has no part-of-speech tags: an edge word is dropped when it is a stop word,
   not a word, an everyday word in lower case, or drug-like.
 * A NER place that is only a street name with no house number ("Main Street") is not masked
@@ -400,9 +401,9 @@ These are open items from the reports, not dates.
 
 * Publish to NuGet (owner's decision; nothing is published yet).
 * LiveKit with the .NET agent.
-* Port Presidio's UK NHS, US passport and medical-licence recognizers.
 * Languages other than English.
-* Tests against real Azure endpoints under a BAA/DPA, with fake data.
+* A run under a signed BAA/DPA. Real Azure Speech and de-identification were tested with fake data and no BAA
+  ([proof](docs/proof/azure-and-fish-audio.md)).
 
 ## Contributing
 
