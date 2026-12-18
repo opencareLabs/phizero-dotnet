@@ -1,9 +1,9 @@
 """Make the README proof images from the evidence files in this repository. No number in an image is typed by hand.
 
-Reads docs/proof/evidence-compare-v06/call-*/summary.json (PHIZero vs Azure de-id alone, v0.6),
+Reads docs/proof/evidence-azure-v06/call-*/summary.json (PHIZero vs Azure de-id alone, v0.6 call runs, Kokoro voice),
 docs/proof/evidence-compare-v06/compare-text.json and docs/proof/evidence-compare/compare-text.json (other kinds of
-detail, v0.6 and v0.5), docs/proof/evidence-v05/tricks.json (trick tests), tests/PHIZero.Tests/V05Tests.cs,
-src/PHIZero.Redis/RedisVaultStore.cs and CHANGELOG.md (shared vault).
+detail, v0.6 and v0.5), docs/proof/evidence-v06/tricks.json (trick tests) and
+docs/proof/evidence-v06/shared-vault-dotnet.json (shared vault, tools/vault-proof).
 Writes docs/assets/{vs-azure-deid,kinds,tricks,shared-vault}.png. Drawing is in tools/proof_cards.py (needs Pillow and
 Edge or Chrome). Run from the repository root:
 
@@ -19,7 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from proof_cards import card, render  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPARE = ROOT / "docs" / "proof" / "evidence-compare-v06"
+COMPARE = ROOT / "docs" / "proof" / "evidence-compare-v06"  # text comparison (compare-text.json)
+CALLRUNS = ROOT / "docs" / "proof" / "evidence-azure-v06"  # call runs, v0.6, Kokoro voice
+V06 = ROOT / "docs" / "proof" / "evidence-v06"
 COMPARE_V05 = ROOT / "docs" / "proof" / "evidence-compare"
 OUT = ROOT / "docs" / "assets"
 CALLS = (("azure", "azure-plain"), ("phz", "azure-local"), ("both", "azure-deid"))
@@ -32,13 +34,13 @@ def load(path):
 
 def tagged(run):
     """Spoken sentences sent to the cloud voice that hold an Azure [tag] or a PHIZero [TOKEN]."""
-    lines = (COMPARE / f"call-{run}" / "cloud-tts-sent.txt").read_text(encoding="utf-8-sig").splitlines()
+    lines = (CALLRUNS / f"call-{run}" / "cloud-tts-sent.txt").read_text(encoding="utf-8-sig").splitlines()
     return sum(bool(re.search(r"\[[A-Za-z_]+\]", x)) for x in lines), len(lines)
 
 
 def table():
     """The Markdown table under the first image, every number read from the v0.6 evidence."""
-    c = {k: load(COMPARE / f"call-{n}" / "summary.json") for k, n in CALLS}
+    c = {k: load(CALLRUNS / f"call-{n}" / "summary.json") for k, n in CALLS}
     t = load(COMPARE / "compare-text.json")
     tot, ext, eng = t["totals"], t["extra_types_hidden"], t["engines"]
     of = c["phz"]["leaks"]["llm_requests"]["of"]
@@ -89,7 +91,7 @@ def kinds():
 
 
 def vs_azure():
-    runs = {k: load(COMPARE / f"call-{n}" / "summary.json") for k, n in (("azure", "azure-plain"), ("phz", "azure-local"))}
+    runs = {k: load(CALLRUNS / f"call-{n}" / "summary.json") for k, n in (("azure", "azure-plain"), ("phz", "azure-local"))}
     of = runs["phz"]["leaks"]["llm_requests"]["of"]
     assert runs["azure"]["leaks"]["llm_requests"]["of"] == of and runs["azure"]["turns"] == runs["phz"]["turns"]
     sinks = [("bot", "AI model", "llm_requests"), ("scroll-text", "Logs", "logs"), ("activity", "Traces", "traces"),
@@ -100,7 +102,7 @@ def vs_azure():
                 for n in (runs[k]["leaks"][s]["values_found"] for _, _, s in sinks)]
     return card(f"Patient values that got through, stop by stop (of {of})",
                 [(i, t) for i, t, _ in sinks],
-                [("PHIZero", True, lane("phz")), ("Azure<br>alone", False, lane("azure"))])
+                [("PHIZero<br>v0.6", True, lane("phz")), ("Azure<br>alone", False, lane("azure"))])
 
 
 TRICK_KIND = {"trick-spelled-letters-dashes": "Spelled", "trick-spelled-letters-spaces-and-dots": "Spelled",
@@ -114,7 +116,7 @@ FAIL = {"leak", "no stream API"}
 
 
 def tricks(side, spec_path=None):
-    ev = load(ROOT / "docs/proof/evidence-v05/tricks.json")["cases"]
+    ev = load(V06 / "tricks.json")["cases"]
     if spec_path:  # the .NET repo fetches spec/ at build time, so it checks the ids only when given a path
         ids = re.findall(r"^  - id: (\S+)", Path(spec_path).read_text(encoding="utf-8"), re.M)
         assert [c["id"] for c in ev] == ids, "tricks.json and spec/cases/tricks.yaml list different cases"
@@ -124,25 +126,24 @@ def tricks(side, spec_path=None):
         counts = [sum(bad(c) for c in ev if TRICK_KIND[c["id"]] == k) for _, k in KINDS]
         return counts
     before = lane(lambda c: c[f"{side}_before"] in FAIL)
-    now = lane(lambda c: c["after"] != "pass")
+    now = lane(lambda c: c[f"{side}_v06"] != "pass")
     return card(f"Trick tests that leaked, by kind ({len(ev)} tests)", KINDS,
-                [("v0.5", True, [("ok" if n == 0 else "bad", n) for n in now]),
+                [("v0.6", True, [("ok" if n == 0 else "bad", n) for n in now]),
                  ("Before<br>v0.5", False, [("bad" if n else "zero", n) for n in before])])
 
 
 def shared_vault():
-    test = (ROOT / "tests/PHIZero.Tests/V05Tests.cs").read_text(encoding="utf-8")
-    store = (ROOT / "src/PHIZero.Redis/RedisVaultStore.cs").read_text(encoding="utf-8")
-    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    body = test.split("public void RedisStoreSharedSealedExpiringPurged", 1)[1].split("static void TwoCopiesShareTokensConcurrent", 1)
-    copies = body[0].count("ConnectionMultiplexer.Connect(")
-    values = int(re.search(r"Enumerable\.Range\(0, (\d+)\)", body[1])[1])
-    assert copies == 2 and "AES-256-GCM" in changelog and "HMACSHA256" in store and "ScriptEvaluate" in store
+    """tools/vault-proof: two copies, one Redis-compatible server (docs/proof/evidence-v06/shared-vault-dotnet.json)."""
+    v = load(V06 / "shared-vault-dotnet.json")
+    c, s, n = v["call"], v["server_content"], v["concurrent"]
+    masks, sealed = c["values_in_masked_text"] == 0, s["plain_values_found"] == 0 and s["leak_scan_found"] == 0
+    unmasks = c["values_put_back_by_b"] == c["values"]
     return card("One shared vault, many app copies",
                 [("server", "App copy A"), ("database", "Store"), ("server", "App copy B")],
-                [("v0.5", True, [("ok", "masks"), ("ok", "sealed"), ("ok", "unmasks")]),
+                [("v0.6", True, [("ok" if masks else "bad", "masks"), ("ok" if sealed else "bad", "sealed"),
+                                 ("ok" if unmasks else "bad", "unmasks")]),
                  ("Before<br>v0.5", False, [("plain", "masks"), ("zero", "none"), ("bad", "can't")])],
-                label_w=140, big=(f"{values}/{values}", f"tokens matched on {copies} copies"))
+                label_w=140, big=(f"{n['tokens_matched']}/{n['values']}", f"tokens matched on {v['copies']} copies"))
 
 
 def main():

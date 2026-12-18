@@ -171,7 +171,16 @@ var cloudTtsSent = new List<string>();
 var llmMs = new List<double>();
 var calls = new List<JsonObject>();
 
-var tts = new PHIZeroSpeechSynthesizer(guard, ttsEngine, (t, _) => CloudTts(t), (t, _) => { localTts++; return Task.FromResult(Array.Empty<byte>()); });
+// local-kokoro: PHI sentences are spoken by Kokoro on this PC (--kokoro DIR); the audio stays in this process
+using var kokoro = o.TryGetValue("kokoro", out var kokoroDir) ? PHIZero.Kokoro.KokoroVoice.Load(kokoroDir) : null;
+long localTtsBytes = 0;
+var tts = new PHIZeroSpeechSynthesizer(guard, ttsEngine, (t, _) => CloudTts(t), (t, _) =>
+{
+    localTts++;
+    var wav = kokoro?.SynthesizeWav(t) ?? [];
+    localTtsBytes += wav.Length;
+    return Task.FromResult(wav);
+});
 
 foreach (var grp in turns.Where(t => (int)t!["patient"]! < patients).GroupBy(t => $"{(string)t!["scenario"]!}-p{(int)t["patient"]!}"))
 {
@@ -244,6 +253,7 @@ var summary = new JsonObject
     {
         ["stt_calls"] = sttCalls, ["stt_audio_seconds"] = Math.Round(audioSec, 1),
         ["cloud_tts_calls"] = ttsCalls, ["cloud_tts_chars"] = ttsChars, ["local_tts_sentences"] = localTts,
+        ["local_tts_engine"] = policy.LocalTts, ["local_tts_wav_bytes"] = localTtsBytes,
         ["deid_calls"] = deidCalls, ["deid_utf8_bytes"] = deidBytes,
         ["deid_median_ms"] = deidMs.Count > 0 ? Math.Round(deidMs.Order().ElementAt(deidMs.Count / 2)) : 0,
     },

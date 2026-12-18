@@ -7,7 +7,31 @@ The library code (`src/`) was not changed. Shared spec: opencareLabs/phizero at 
 The question: a .NET team already has the Azure Health Data Services de-identification service. What does PHIZero
 add, and where is Azure alone better? Both were run on the same inputs and scored the same way.
 
-## Re-run on v0.6 (18 Dec 2026)
+## Call runs on v0.6 with the Kokoro voice (18 Dec 2026, evening)
+
+Date: 18 Dec 2026, about 21:00 to 21:40 IST (15:30 to 16:10 UTC). Code: `main` at `169d61b` (v0.6) plus this pull
+request (`tools/azure-live`: caller audio and the local voice now Kokoro); shared spec `f66a00e`. The caller audio is
+39 files made with Kokoro (`af_heart`) on this PC (`make_audio.py`, `--network none`), and the sentences PHIZero
+routes away from the cloud voice are spoken by `local-kokoro` (`PHIZero.Kokoro`), the v0.6 default. Real Azure Speech
+STT and TTS on F0, the same local model. Evidence: [`evidence-azure-v06/`](evidence-azure-v06/). The text tests were
+not run again: they hold no audio or voice, and the afternoon run below is already on v0.6.
+
+| Measure (call: 3 patients, 12 calls, 39 turns) | Azure alone | PHIZero | PHIZero + Azure |
+|---|---|---|---|
+| Fake values that reached the AI model | 9 of 18 | **0 of 18** | **0 of 18** |
+| Fake values in logs / traces | 9 / 9 | 0 / 0 | 0 / 0 |
+| Fake values in text sent to the cloud voice | 0 of 18 | 0 of 18 | 0 of 18 |
+| Spoken sentences with a `[tag]` in place of the caller's details | 11 of 59 | 0 of 51 | 0 of 50 |
+| Sentences with PHI spoken by the local Kokoro voice instead | 0 | 9 | 9 |
+| Calls with every turn right | 12 of 12 | 12 of 12 | 12 of 12 |
+| De-id calls / text sent to Azure | 39 / 885 bytes | 0 / 0 | 755 / 122,672 bytes |
+
+Azure alone missed the same 8 values as in the afternoon run (record numbers and member IDs said as digits or
+letters, one phone number, the surname "Duvernoy") and also the first name "Ilsabet", which Azure Speech heard
+differently from the Kokoro voice. The table under the README image is printed from these files
+(`python tools/proof_card.py --table`); its text-test rows come from `evidence-compare-v06/compare-text.json`.
+
+## Text tests and first call run on v0.6 (18 Dec 2026, afternoon)
 
 Date: 18 Dec 2026, about 13:35 to 14:15 IST (08:05 to 08:45 UTC). Code: `main` at `ace36cb` (v0.6), no change to
 `src/` or `tools/azure-live`; shared spec at opencareLabs/phizero `f66a00e` (the v0.6 head, the content of

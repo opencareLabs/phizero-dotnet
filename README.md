@@ -43,18 +43,19 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 
 ## Proof with real cloud services
 
-<img src="docs/assets/vs-azure-deid.png" alt="PHIZero against the Azure de-identification service alone, stop by stop: patient values that got through to the AI model, logs, traces and voice. PHIZero 0 at every stop; Azure alone 8, 8, 8 and 0, of 18." width="760">
+<img src="docs/assets/vs-azure-deid.png" alt="PHIZero v0.6 against the Azure de-identification service alone, stop by stop: patient values that got through to the AI model, logs, traces and voice. PHIZero v0.6 0 at every stop; Azure alone 9, 9, 9 and 0, of 18." width="760">
 
-Re-run on v0.6 `main` on 18 Dec 2026, on the same fake patients: 3 patients, 12 calls, 39 turns through real Azure
-Speech (F0) and the same local model, plus every shared spec case (69, with the 12 new v0.6 cases) and 10 sentences
-with other kinds of detail. "Azure alone" is the plain way a team would add it: each caller turn goes through the
-de-id service (Redact) once, and that text goes to the model, the log and the trace.
+Run on v0.6 `main` on 18 Dec 2026, on the same fake patients: 3 patients, 12 calls, 39 turns through real Azure
+Speech (F0) and the same local model. The caller's voice and the local voice for sentences with PHI are both Kokoro
+(`local-kokoro`). The text rows cover every shared spec case (69, with the 12 new v0.6 cases) and 10 sentences with
+other kinds of detail, also on v0.6. "Azure alone" is the plain way a team would add it: each caller turn goes
+through the de-id service (Redact) once, and that text goes to the model, the log and the trace.
 
-| Measure | Azure alone | PHIZero | PHIZero + Azure |
+| Measure (v0.6) | Azure alone | PHIZero | PHIZero + Azure |
 |---|---|---|---|
-| Fake values that reached the AI model (call) | 8 of 18 | **0 of 18** | **0 of 18** |
-| Fake values in logs / traces (call) | 8 / 8 | 0 / 0 | 0 / 0 |
-| Spoken sentences with a `[tag]` in place of the caller's details (call) | 7 of 55 | 0 of 51 | 0 of 49 |
+| Fake values that reached the AI model (call) | 9 of 18 | **0 of 18** | **0 of 18** |
+| Fake values in logs / traces (call) | 9 / 9 | 0 / 0 | 0 / 0 |
+| Spoken sentences with a `[tag]` in place of the caller's details (call) | 11 of 59 | 0 of 51 | 0 of 50 |
 | Spec cases where a value got through | 23 of 68 | 0 of 69 | 0 of 69 |
 | Spec cases with words masked by mistake | 11 of 68 | 0 of 69 | 2 of 69 |
 | Values put back after the AI (spec steps) | 0 of 3 | 3 of 3 | 3 of 3 |
@@ -62,26 +63,25 @@ de-id service (Redact) once, and that text goes to the model, the log and the tr
 | Median time to clean one text | 255 ms | 28 ms | 280 ms |
 | Works with no network | no | yes | no |
 
-Azure alone missed the same 8 values as in the v0.5 run: record numbers and member IDs said as digits or letters, one
-phone number and one surname. The other kinds row was Azure 9, PHIZero 7 of 10 in v0.5; v0.6 closed that gap (see
-the image below).
+Azure alone missed record numbers and member IDs said as digits or letters, one phone number, the surname
+"Duvernoy" and the first name "Ilsabet" (heard differently from the Kokoro voice). The other kinds row was Azure 9,
+PHIZero 7 of 10 in v0.5; v0.6 closed that gap (see the image below).
 
-The other runs with real Azure services (17 Dec 2026, before v0.6):
+The other runs with real Azure services (v0.6, 18 Dec 2026, Kokoro voice):
 
-| Run (real Azure Speech, F0) | Finder | Patient values that got out |
-|---|---|---|
-| PHIZero rules + Azure de-id | rules + Azure de-id, no local NER | **0 of 18** |
-| PHIZero + Azure de-id | local finder + Azure de-id | **0 of 18** |
-| PHIZero, local finder | rules + local NER, 1 patient | **0 of 6** |
-| PHIZero off (control) | none | 6 of 6 |
-| Shared spec cases | local finder 44 of 44; with Azure de-id 43 of 44 (a clinic name masked by mistake) | |
-| Azure cost, 1 to 17 Dec | $0; Speech STT 4.1 min on F0 | |
+| Run (real Azure Speech, F0) | Finder | Patient values that got out | Sentences spoken by Kokoro |
+|---|---|---|---|
+| PHIZero rules + Azure de-id | rules + Azure de-id, no local NER | **0 of 18** | 9 |
+| PHIZero + Azure de-id | local finder + Azure de-id | **0 of 18** | 9 |
+| PHIZero, local finder | rules + local NER | **0 of 18** | 9 |
+| PHIZero off (control, 1 patient) | none | 6 of 6 | 0 |
+| Shared spec cases | local finder 69 of 69; with Azure de-id 66 of 69 (Azure tags "Riverside Family Clinic", "Room 93" and relabels a plate) | | |
+| Azure cost, 1 to 18 Dec | $0; Speech STT 8.0 min on F0, de-id 0.26 MB | | |
 
-
-17 Dec 2026, fake patients only, with a local model (Qwen3-4B, llama.cpp on CPU).
-For testing, Fish Audio was also used for STT and TTS. Full report, the 18 values one by one, amounts sent,
-Azure cost and what was not tested: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
-Raw evidence: [docs/proof/evidence/](docs/proof/evidence/).
+Fake patients only, with a local model (Qwen3-4B, llama.cpp on CPU). Fish Audio was used for STT and TTS in the
+first test (17 Dec). Full report, the 18 values one by one, amounts sent, Azure cost and what was not tested:
+[docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
+Raw evidence: [docs/proof/evidence-azure-v06/](docs/proof/evidence-azure-v06/).
 
 <img src="docs/assets/kinds.png" alt="Other kinds of detail that got through, one sentence each: PHIZero v0.6 0 for age over 89, employer, plate and IP address; Azure alone 1 (the IP address); PHIZero v0.5 1 each for age, employer and plate." width="760">
 
@@ -107,9 +107,9 @@ With Azure as an extra finder, PHIZero masked words by mistake in 2 of 69 spec c
 "Room 93"); the local finder alone in 0. Method, every case and the raw results:
 [docs/proof/phizero-vs-azure-deid.md](docs/proof/phizero-vs-azure-deid.md).
 
-<img src="docs/assets/tricks.png" alt="Trick tests in .NET by kind: before v0.5, 4 spelled and 1 reversed leaked; in v0.5, 0 of 12." width="760">
+<img src="docs/assets/tricks.png" alt="Trick tests in .NET by kind: before v0.5, 4 spelled and 1 reversed leaked; on v0.6, 0 of 12." width="760">
 
-| Kind | Test | Before v0.5 | v0.5 |
+| Kind | Test | Before v0.5 | v0.6 |
 |---|---|---|---|
 | Spelled | Letters with dashes | **leak** | pass |
 | Spelled | Letters, spaces or dots | **leak** | pass |
@@ -124,24 +124,30 @@ With Azure as an extra finder, PHIZero masked words by mistake in 2 of 69 spec c
 | Stream | One letter a sentence | passed | pass |
 | Stream | Number over sentences | passed | pass |
 
-<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B: v0.5 masks, seals and unmasks across copies; 40 of 40 tokens matched." width="760">
+The v0.6 column is a run of `dotnet test --filter SpecCaseTests` on v0.6 `main` (18 Dec 2026):
+[docs/proof/evidence-v06/tricks.json](docs/proof/evidence-v06/tricks.json).
 
-| | Before v0.5 | v0.5 (`PHIZero.Redis`) |
+<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B, run on v0.6: masks, seals and unmasks across copies; 40 of 40 tokens matched on 2 copies." width="760">
+
+| Shared vault, v0.6 run on Valkey 8 | Before v0.5 | v0.6 (`PHIZero.Redis`) |
 |---|---|---|
 | Where tokens live | in each app copy | one shared store, any Redis-compatible server |
-| Copy B unmasks copy A's `[NAME_1]` | no | yes: 40 of 40 tokens matched, 2 connections, CI test on Valkey |
-| Values at rest | in memory | sealed with AES-256-GCM; keys are HMAC-SHA-256 hashes |
-| Clean-up | process exit | expires on a timer, wiped at session end |
+| Copy B puts back copy A's values | no | yes: 5 of 5 values from a fake call |
+| Same tokens when both copies ask at once | no | 40 of 40 |
+| Fake values or session ids on the server | in memory | 0 (sealed with AES-256-GCM; keys are HMAC-SHA-256 hashes) |
+| Keys with a time to live / left after the call ends | none / process exit | 6 of 6 / 0 |
+| A wrong key or a moved sealed value opens anything | n/a | no (0 entries, 0 opened) |
 
-The images are drawn from those files, [docs/proof/evidence-compare-v06/](docs/proof/evidence-compare-v06/),
-[docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json),
-[`tests/PHIZero.Tests/V05Tests.cs`](tests/PHIZero.Tests/V05Tests.cs) and
-[`src/PHIZero.Redis/RedisVaultStore.cs`](src/PHIZero.Redis/RedisVaultStore.cs) by
-[`tools/proof_card.py`](tools/proof_card.py) (drawing: [`tools/proof_cards.py`](tools/proof_cards.py)); no number in them
+From [`tools/vault-proof`](tools/vault-proof/Program.cs) on v0.6 `main`, two connections to one Valkey 8.1 server:
+[docs/proof/evidence-v06/shared-vault-dotnet.json](docs/proof/evidence-v06/shared-vault-dotnet.json).
+
+The images are drawn from [docs/proof/evidence-azure-v06/](docs/proof/evidence-azure-v06/),
+[docs/proof/evidence-compare-v06/](docs/proof/evidence-compare-v06/) and [docs/proof/evidence-v06/](docs/proof/evidence-v06/)
+by [`tools/proof_card.py`](tools/proof_card.py) (drawing: [`tools/proof_cards.py`](tools/proof_cards.py)); no number in them
 is typed by hand. `python tools/proof_card.py --table` prints the comparison table above from the same files.
 
-**Google Cloud:** the Python package was tested with real Google Cloud Speech-to-Text and Text-to-Speech:
-[phizero proof](https://github.com/opencareLabs/phizero/blob/main/docs/proof/google-cloud.md).
+**Google Cloud:** the Python package was tested on v0.6 with real Google Cloud Speech-to-Text and Text-to-Speech
+and the Kokoro voice: [phizero proof](https://github.com/opencareLabs/phizero/blob/main/docs/proof/google-cloud.md).
 
 ### Try it yourself
 
@@ -149,7 +155,7 @@ is typed by hand. `python tools/proof_card.py --table` prints the comparison tab
 |---|---|---|
 | Local demo, no cloud | Docker and a clone of opencareLabs/phizero next to this one; `demo-dotnet\run.ps1` (see [Demo and examples](#demo-and-examples)) | $0 |
 | Your own app | The [Quick start](#quick-start): build, pack and use from a local feed | $0 |
-| Real Azure services | `az login`, then [`tools/azure-live/run.ps1`](tools/azure-live/run.ps1) with `-Runs azure-deid-only,azure-deid,azure-off`; steps in [Reproduce](docs/proof/azure-and-fish-audio.md#reproduce) | Azure Speech F0 is free; de-id has a free monthly allowance |
+| Real Azure services | `az login`, then [`tools/azure-live/run.ps1`](tools/azure-live/run.ps1) with `-Kokoro <dir> -Runs azure-deid-only,azure-deid,azure-off`; steps in [Reproduce](docs/proof/azure-and-fish-audio.md#reproduce) | Azure Speech F0 is free; de-id has a free monthly allowance |
 | Another STT or TTS vendor | Add it as an engine in your policy ([`examples/policy.yaml`](examples/policy.yaml)), with `phi_allowed: true` only for STT under a signed BAA/DPA | the vendor's price |
 
 ## Packages
@@ -165,6 +171,8 @@ is typed by hand. `python tools/proof_card.py --table` prints the comparison tab
 
 ## Proof from the demo runs
 
+These are the local demo runs of earlier versions (v0.1 and v0.4); they were not run again on v0.6. The v0.6 proof
+is [above](#proof-with-real-cloud-services) and in the tests table below.
 All numbers come from [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) and the
 [v0.4 report](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md).
 Every run used fake patients only, on one PC, in Docker on an `--internal`
@@ -221,7 +229,7 @@ Docs: [docs/telephony.md](docs/telephony.md).
 
 Raw run data: [`docs/`](docs/).
 
-With real cloud services (17 Dec 2026, fake patients): see [Proof with real cloud services](#proof-with-real-cloud-services).
+With real cloud services (v0.6, 18 Dec 2026, fake patients): see [Proof with real cloud services](#proof-with-real-cloud-services).
 
 ## Quick start
 

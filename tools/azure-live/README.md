@@ -21,11 +21,12 @@ service with the *DeID Data Owner* role for your `az login`, a Fish Audio key fo
 the Python demo models (`demo/run.ps1` in [opencareLabs/phizero](https://github.com/opencareLabs/phizero)).
 
 ```powershell
-# 1) caller audio, made locally with Piper (no network)
+# 1) caller audio, made locally with Kokoro (no network); phizero-gcp:0.6 is built from opencareLabs/phizero
+#    (tools/gcp-live/Dockerfile) and has phizero with the Kokoro parts
 docker run --rm --network none -e PYTHONPATH=/demoapp -v "${work}:/work" -v "${PWD}\tools\azure-live:/tool:ro" `
-  -v "..\phizero\demo\app:/demoapp:ro" -v "..\phizero\demo\models:/models:ro" phizero-demo:0.3 python /tool/make_audio.py
-# 2) the runs
-powershell -ExecutionPolicy Bypass -File tools\azure-live\run.ps1 -Work $work -Runs azure-deid,azure-off
+  -v "..\phizero\demo\app:/demoapp:ro" -v "${kokoro}:/kokoro:ro" phizero-gcp:0.6 python /tool/make_audio.py
+# 2) the runs; -Kokoro: the sentences with PHI are spoken by local-kokoro (PHIZero.Kokoro)
+powershell -ExecutionPolicy Bypass -File tools\azure-live\run.ps1 -Work $work -Kokoro $kokoro -Runs azure-deid,azure-off
 ```
 
 Runs: `azure-local`, `azure-deid` (local finders + Azure de-id), `azure-deid-only` (rules + Azure de-id, no

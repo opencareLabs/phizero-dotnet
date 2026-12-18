@@ -1,0 +1,17 @@
+{
+ "about": "Trick cases in spec/cases/tricks.yaml. 'before' = the guard before v0.5 (from evidence-v05/tricks.json). 'v06' = a run on v0.6 main on 18 Dec 2026: Python opencareLabs/phizero 10c065a (pytest tests/test_spec.py -k 'trick or stream'), .NET opencareLabs/phizero-dotnet 169d61b with spec f66a00e (dotnet test --filter SpecCaseTests). leak and 'no stream API' fail a case.",
+ "cases": [
+  {"id": "trick-spelled-letters-dashes", "python_before": "leak", "dotnet_before": "leak", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "trick-spelled-letters-spaces-and-dots", "python_before": "leak", "dotnet_before": "leak", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "trick-nato-alphabet", "python_before": "caught", "dotnet_before": "leak", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "trick-reversed", "python_before": "leak", "dotnet_before": "leak", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "trick-digits-one-by-one", "python_before": "caught", "dotnet_before": "caught", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "trick-digits-split-over-sentences", "python_before": "caught", "dotnet_before": "caught", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "trick-letters-split-over-sentences", "python_before": "leak", "dotnet_before": "leak", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "trick-everyday-letters-kept", "python_before": "kept", "dotnet_before": "kept", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "stream-name-split-across-chunks", "python_before": "no stream API", "dotnet_before": "passed", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "stream-token-split-across-chunks", "python_before": "no stream API", "dotnet_before": "passed", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "stream-spelled-name-across-sentence-ends", "python_before": "no stream API", "dotnet_before": "passed", "python_v06": "pass", "dotnet_v06": "pass"},
+  {"id": "stream-number-across-sentence-ends", "python_before": "no stream API", "dotnet_before": "passed", "python_v06": "pass", "dotnet_v06": "pass"}
+ ]
+}

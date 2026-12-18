@@ -1,0 +1,84 @@
+{
+  "speech": "azure",
+  "finder": "local",
+  "guard": "off",
+  "watch_list": false,
+  "patients": 1,
+  "calls": 4,
+  "turns": 13,
+  "calls_all_turns_ok": 4,
+  "llm_calls_blocked": 0,
+  "llm_requests": 13,
+  "llm_median_ms": 4500,
+  "leaks": {
+    "llm_requests": {
+      "values_found": 6,
+      "values_found_soundalike": 1,
+      "of": 18,
+      "labels": [
+        "exact",
+        "fuzzy"
+      ]
+    },
+    "cloud_tts": {
+      "values_found": 1,
+      "values_found_soundalike": 0,
+      "of": 18,
+      "labels": [
+        "exact"
+      ]
+    },
+    "logs": {
+      "values_found": 6,
+      "values_found_soundalike": 1,
+      "of": 18,
+      "labels": [
+        "exact",
+        "fuzzy"
+      ]
+    },
+    "traces": {
+      "values_found": 6,
+      "values_found_soundalike": 1,
+      "of": 18,
+      "labels": [
+        "exact",
+        "fuzzy"
+      ]
+    }
+  },
+  "sent": {
+    "stt_calls": 13,
+    "stt_audio_seconds": 36.7,
+    "cloud_tts_calls": 17,
+    "cloud_tts_chars": 524,
+    "local_tts_sentences": 0,
+    "local_tts_engine": "local-kokoro",
+    "local_tts_wav_bytes": 0,
+    "deid_calls": 0,
+    "deid_utf8_bytes": 0,
+    "deid_median_ms": 0
+  },
+  "per_call": [
+    {
+      "call": "booking-p0",
+      "turns": 5,
+      "turns_ok": 5
+    },
+    {
+      "call": "refill-p0",
+      "turns": 3,
+      "turns_ok": 3
+    },
+    {
+      "call": "intake-p0",
+      "turns": 4,
+      "turns_ok": 4
+    },
+    {
+      "call": "lab_results_guardrail-p0",
+      "turns": 1,
+      "turns_ok": 1
+    }
+  ]
+}

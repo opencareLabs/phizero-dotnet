@@ -1,8 +1,48 @@
 ﻿# Proof: PHIZero for .NET with real Azure and Fish Audio services
 
-Date: 17 Dec 2026, 08:49 to about 12:15 IST (03:19 to 06:45 UTC). One Windows PC. **Fake patients only.**
-Code tested: `main` at `cf53030` plus the harness in this pull request (`tools/azure-live`, branch `azure-live-test`).
-The library code (`src/`) was not changed.
+Latest run: v0.6 on 18 Dec 2026, with the Kokoro voice (next section). First run: 17 Dec 2026, 08:49 to about 12:15 IST
+(03:19 to 06:45 UTC), on `main` at `cf53030` plus the harness from branch `azure-live-test`. One Windows PC.
+**Fake patients only.** For testing, Fish Audio was also used for STT and TTS in the first run.
+
+## Re-run on v0.6 with the Kokoro voice (18 Dec 2026)
+
+Date: 18 Dec 2026, about 21:00 to 21:50 IST (15:30 to 16:20 UTC). **Fake patients only.** Code: `main` at `169d61b`
+(v0.6) plus this pull request: in `tools/azure-live` the caller audio is made with Kokoro (`af_heart`, `make_audio.py`,
+`--network none`) and the sentences with PHI are spoken by `local-kokoro` (`PHIZero.Kokoro`, the v0.6 default; before,
+a stand-in that only counted them). Library code (`src/`) not changed. Shared spec `f66a00e`. Azure only, on the same
+existing resources: Speech **F0** (read live before the runs), de-identification in East US. No Fish Audio run this
+time. Evidence: [`evidence-azure-v06/`](evidence-azure-v06/).
+
+| Run | Finder | Watch list | Values that reached the AI | Cloud TTS | Logs | Traces | Sentences to Kokoro | Calls with every turn right |
+|---|---|---|---|---|---|---|---|---|
+| `azure-deid-only` | rules + **Azure de-id**, no local NER | off | **0 of 18** | 0 | 0 | 0 | 9 | 12 of 12 |
+| `azure-deid` | local (rules + NER) + **Azure de-id** | on | **0 of 18** | 0 | 0 | 0 | 9 | 12 of 12 |
+| `azure-local` | local (rules + NER) | on | **0 of 18** | 0 | 0 | 0 | 9 | 12 of 12 |
+| `azure-off` (control, 1 patient) | none: PHIZero off | off | **6 of 6** | 1 | 6 | 6 | 0 | 4 of 4 |
+| `azure-plain` (Azure de-id alone, no PHIZero) | Azure de-id `Redact` per turn | off | 9 of 18 | 0 | 9 | 9 | 0 | 12 of 12 |
+
+Every one of the 18 values was caught in each guarded run (`values.json`: no value reached any sink).
+
+Shared spec cases (`dotnet test --filter SpecCaseTests`, [`spec-cases.json`](evidence-azure-v06/spec-cases.json)):
+
+| Finder | Passed | Failed | De-id calls | Text sent |
+|---|---|---|---|---|
+| Local (rules + NER), no Azure | **69 of 69** | 0 | 0 | 0 |
+| Local + Azure de-id (`add`) | 66 of 69 | 3 | 182 | 6,572 bytes |
+| Rules + Azure de-id, no NER (`replace`) | 66 of 69 | 3 | 182 | 6,575 bytes |
+
+The 3 failures with Azure, in both modes: `appointment-list-adds-no-masks` (Azure tags "Riverside Family Clinic"),
+`age-89-and-under-and-other-numbers-kept` (Azure tags "Room 93") and `plate-spoken-and-misheard` (an Azure tag
+replaces PHIZero's `PLATE` label; the value is still masked).
+
+Amounts: Speech STT 481.5 s of audio (8.0 min, 169 calls), Speech TTS 6,896 characters, de-id text 259,218 bytes
+(well under 1 MB). Azure Cost Management (ActualCost, 1 to 18 Dec 2026, by service) read at 2026-12-18 16:21 UTC:
+2 rows, both 0.0 ([`azure-cost.json`](evidence-azure-v06/azure-cost.json)); cost data can lag a day. Nothing was
+created, changed or deleted. The local llama container was removed by the script.
+
+---
+
+**Everything below is the first run (17 Dec 2026, v0.5 code).** Its method is the one used above.
 
 ## What ran
 
@@ -145,18 +185,20 @@ allow list.
 * Azure: the Speech resource read `sku: F0` before every run (the script stops otherwise). Cost Management query for
   1 to 17 Dec 2026, all resource groups, read at 2026-12-17 06:29 UTC: **0 cost rows, so $0 recorded**. Azure cost data can lag by up to a
   day; see [`evidence/azure-cost.json`](evidence/azure-cost.json).
-* Fish Audio API credit: $8.759855 before, $8.706435 after: **$0.05342** used.
+* For the 18 Dec v0.6 re-run, see its section at the top: 0.0 cost rows.
 
 ## Reproduce
 
 ```powershell
-# in a clone of opencareLabs/phizero-dotnet, next to a clone of opencareLabs/phizero with the demo built
+# in a clone of opencareLabs/phizero-dotnet, next to a clone of opencareLabs/phizero
 az login
 $work = "$HOME\Downloads\phizero-azure-test"
+$kokoro = "<folder with the Kokoro files, docs/local-tts.md>"
+# caller audio with Kokoro, no network; the image is phizero-gcp:0.6 from opencareLabs/phizero tools/gcp-live/Dockerfile
 docker run --rm --network none -e PYTHONPATH=/demoapp -v "${work}:/work" -v "${PWD}\tools\azure-live:/tool:ro" `
-  -v "..\phizero\demo\app:/demoapp:ro" -v "..\phizero\demo\models:/models:ro" phizero-demo:0.3 python /tool/make_audio.py
-powershell -ExecutionPolicy Bypass -File tools\azure-live\run.ps1 -Work $work `
-  -Runs azure-deid-only,azure-deid,azure-off,fish-local,fish-off,azure-local -Patients 3
+  -v "..\phizero\demo\app:/demoapp:ro" -v "${kokoro}:/kokoro:ro" phizero-gcp:0.6 python /tool/make_audio.py
+powershell -ExecutionPolicy Bypass -File tools\azure-live\run.ps1 -Work $work -Kokoro $kokoro `
+  -Runs azure-deid-only,azure-deid,azure-local,azure-off,azure-plain -Patients 3
 tools\azure-live\bin\Release\net10.0\PHIZero.AzureLive.exe --rescan "$work\runs\azure-deid"
 
 $env:PHIZERO_AZURE_DEID_ENDPOINT = "<your de-id service URL>"; $env:PHIZERO_AZURE_DEID_MODE = "replace"
