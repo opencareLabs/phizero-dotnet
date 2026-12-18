@@ -7,6 +7,64 @@ The library code (`src/`) was not changed. Shared spec: opencareLabs/phizero at 
 The question: a .NET team already has the Azure Health Data Services de-identification service. What does PHIZero
 add, and where is Azure alone better? Both were run on the same inputs and scored the same way.
 
+## Re-run on v0.6 (18 Dec 2026)
+
+Date: 18 Dec 2026, about 13:35 to 14:15 IST (08:05 to 08:45 UTC). Code: `main` at `ace36cb` (v0.6), no change to
+`src/` or `tools/azure-live`; shared spec at opencareLabs/phizero `f66a00e` (the v0.6 head, the content of
+`db6eaa2`). Same 39 caller audio files, same local model, same scoring, same commands as in [Reproduce](#reproduce).
+Evidence: [`evidence-compare-v06/`](evidence-compare-v06/). The 17 Dec run on v0.5 is kept below and in
+[`evidence-compare/`](evidence-compare/).
+
+| Measure | Azure alone | PHIZero | PHIZero + Azure |
+|---|---|---|---|
+| Fake values that reached the AI model (call) | 8 of 18 | **0 of 18** | **0 of 18** |
+| Fake values in logs / traces (call) | 8 / 8 | 0 / 0 | 0 / 0 |
+| Fake values in text sent to the cloud voice (call) | 0 of 18 | 0 of 18 | 0 of 18 |
+| Spoken sentences with a `[tag]` in place of the caller's details (call) | 7 of 55 | 0 of 51 | 0 of 49 |
+| Sentences with PHI spoken by the local voice instead (call) | 0 | 9 | 10 |
+| Calls with every turn right | 12 of 12 | 12 of 12 | 12 of 12 |
+| De-id calls / text sent to Azure (call) | 39 / 885 bytes | 0 / 0 | 757 / 121,379 bytes |
+| Spec cases where a value got through | 23 of 68 | **0 of 69** | **0 of 69** |
+| Spec cases with words masked by mistake | 11 of 68 | 0 of 69 | 2 of 69 |
+| Spoken replies that sent a value to the cloud voice (spec) | 5 of 15 | 0 of 18 | 0 of 18 |
+| Values put back after the AI (spec steps) | 0 of 3 | 3 of 3 | 3 of 3 |
+| Other kinds of detail hidden (10 sentences) | 9 of 10 | **10 of 10** | **10 of 10** |
+| Median time to clean one text | 255 ms | 28 ms | 280 ms |
+
+With the question sent too, Azure alone let a value through in 13 of 63 cases and changed everyday text in 11.
+Azure alone, Surrogate: 29 of 68 and 11 of 68. Azure alone missed the same 8 call values as on 17 Dec
+(`values.json` is the same file): record numbers and member IDs said as digits or letters, one phone number and the
+surname "Duvernoy".
+
+What changed from v0.5:
+
+* **Other kinds of detail.** v0.6 added shared rules for ages over 89, employers and vehicle plates. PHIZero now hides
+  10 of 10 sentences (7 of 10 in v0.5) and Azure 9 of 10 (it misses the IP address). These 3 sentences became the
+  spec case `azure-extra-kinds-now-hidden`, so v0.6 was built knowing them; the other 11 new cases in
+  `spec/cases/details.yaml` test other forms.
+* **The 12 new spec cases.** Azure alone let a value through in 3: "in her late nineties", the plate "8-XYZ-42" (only
+  "8" tagged), "plate is kj51 zrw" in lower case, and the spoken plate "seven A B C one two three". It changed everyday
+  text in 5: "45 years old" and "eighty-nine years old" (ages under 90 are not PHI under HIPAA Safe Harbor),
+  "Room 93", "forklift driver" as `[profession]`, "since March" and "Mondays" as dates, and "Quillon gives me Fridays
+  off" as `[patient] gives me [date] off`. PHIZero: 0 and 0.
+* **PHIZero + Azure** masked words by mistake in 2 cases (v0.5: 1): "Riverside Family Clinic" and "Room 93", both
+  tags from Azure.
+* The call results are the same as in v0.5 for every engine; the PHIZero runs sent a few fewer sentences to the cloud
+  voice (51 and 49, against 59 and 58) because the local model's replies differ from run to run.
+
+**Where Azure alone is still better:** it tags more kinds than PHIZero, such as job titles, and it needs no
+conversation around the text. PHIZero's new kinds need cue words (see the limits in the README).
+
+Azure use for this re-run: de-id text about 150 KB (call run 121,379 bytes plus the text tests, about 29 KB), Speech
+STT 3 x 91.6 s plus 1 stopped try (Azure TTS returned `ServiceTimeout` once; the runs were started again), TTS 4,642
+characters, all on F0 and the free de-id allowance. Azure Cost Management (ActualCost, 1 to 18 Dec 2026, by service),
+read at 2026-12-18 08:47 UTC: two rows, both 0.0, so **$0**; Speech read `F0` at the same time. Nothing was created,
+changed or deleted.
+
+---
+
+**Everything below is the first run, on v0.5 (17 Dec 2026).** Its method and scoring are the ones used above.
+
 ## What was compared
 
 | Name here | What runs | How a value is hidden |
