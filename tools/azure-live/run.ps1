@@ -1,11 +1,11 @@
 # Live cloud test: Azure Speech (F0) / Fish Audio STT+TTS and Azure de-identification, fake patients only.
-#   powershell -File tools\azure-live\run.ps1 -Work DIR [-Runs azure-local,azure-deid,...] [-Patients 3] [-PythonRepo ..\phizero]
-# DIR must hold turns.json and audio\ (make_audio.py, Piper, --network none); fish-audio\ is made on first use.
+#   powershell -File tools\azure-live\run.ps1 -Work DIR [-Runs azure-local,azure-deid,...] [-Patients 3] [-PythonRepo ..\phizero] [-Kokoro DIR]
+# DIR must hold turns.json and audio\ (make_audio.py, Kokoro, --network none); fish-audio\ is made on first use.
 # Keys go into this process only: the Speech key from `az cognitiveservices account keys list`, the Fish Audio key from
 # FISH_API_KEY or the fishvoice DPAPI file. Never printed. The model runs locally (llama.cpp, CPU, 127.0.0.1 only).
 param([Parameter(Mandatory)][string]$Work, [string[]]$Runs = @('azure-local', 'azure-deid', 'azure-deid-only', 'azure-off'),
       [int]$Patients = 3, [string]$PythonRepo = '', [string]$ResourceGroup = 'rg-phizero', [string]$Speech = 'phizero-speech-service',
-      [string]$Deid = 'phizerodeid')
+      [string]$Deid = 'phizerodeid', [string]$Kokoro = '')
 $ErrorActionPreference = 'Continue'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 if (-not $PythonRepo) { $PythonRepo = Join-Path (Split-Path $root -Parent) 'phizero' }
@@ -46,7 +46,8 @@ try {
   foreach ($r in $Runs) {
     $s, $f, $g, $w = $matrix[$r]
     $audio = if ($s -eq 'fish') { "$Work\fish-audio" } else { "$Work\audio" }
-    & $exe --work $Work --audio $audio --out "$Work\runs\$r" --speech $s --finder $f --guard $g --watch $w --patients $Patients --deid-endpoint $deidUrl
+    $voice = if ($Kokoro) { @('--kokoro', (Resolve-Path $Kokoro).Path) } else { @() }   # local-kokoro speaks the PHI sentences
+    & $exe --work $Work --audio $audio --out "$Work\runs\$r" --speech $s --finder $f --guard $g --watch $w --patients $Patients --deid-endpoint $deidUrl @voice
     if ($LASTEXITCODE -ne 0) { throw "run $r failed" }
   }
 } finally {

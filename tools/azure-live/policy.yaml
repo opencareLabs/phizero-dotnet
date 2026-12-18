@@ -37,9 +37,9 @@ engines:
   - name: cloud-llm             # local llama.cpp, guarded as if it were a hosted LLM
     kind: llm
     endpoint: http://127.0.0.1:8080/v1
-  - name: local-tts             # stand-in for a self-hosted TTS: may speak PHI, records text only here
+  - name: local-kokoro          # Kokoro-82M on this PC (PHIZero.Kokoro, the v0.6 default): may speak PHI
     kind: tts
     phi_allowed: true
     endpoint: inproc
 tts_on_phi: route_local
-local_tts: local-tts
+local_tts: local-kokoro

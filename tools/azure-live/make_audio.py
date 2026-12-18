@@ -1,15 +1,15 @@
-"""Make the fake-patient caller audio once, locally (Piper, --network none). Same lines as the demo caller."""
+"""Make the fake-patient caller audio once, locally (Kokoro af_heart, --network none). Same lines as the demo caller.
+Needs phizero with the kokoro extra and the Kokoro files in /kokoro (docs/local-tts.md)."""
 import io
 import json
 import os
 import wave
 
-from piper import PiperVoice
-
 from caller import scenarios
 from phizero.evals import fake_patients
+from phizero.kokoro import KokoroVoice
 
-tts = PiperVoice.load("/models/en_US-lessac-medium.onnx")
+tts = KokoroVoice.load(os.environ.get("KOKORO_DIR", "/kokoro"))
 os.makedirs("/work/audio", exist_ok=True)
 patients = fake_patients(3)
 turns = []

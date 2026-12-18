@@ -1,0 +1,32 @@
+{
+    "about":  "dotnet test --filter SpecCaseTests on v0.6 main (169d61b, spec f66a00e), 18 Dec 2026. local = no Azure; add = local finder + Azure de-id (PHIZERO_AZURE_DEID_MODE=add); replace = rules + Azure de-id, no local NER.",
+    "local":  {
+                  "cases":  69,
+                  "passed":  69,
+                  "failed":  [
+
+                             ]
+              },
+    "add":  {
+                "cases":  69,
+                "passed":  66,
+                "failed":  [
+                               "age-89-and-under-and-other-numbers-kept",
+                               "appointment-list-adds-no-masks",
+                               "plate-spoken-and-misheard"
+                           ],
+                "deid_calls":  182,
+                "deid_utf8_bytes":  6572
+            },
+    "replace":  {
+                    "cases":  69,
+                    "passed":  66,
+                    "failed":  [
+                                   "age-89-and-under-and-other-numbers-kept",
+                                   "appointment-list-adds-no-masks",
+                                   "plate-spoken-and-misheard"
+                               ],
+                    "deid_calls":  182,
+                    "deid_utf8_bytes":  6575
+                }
+}
