@@ -24,7 +24,8 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 > **Not a compliance certification. Not legal advice.** PHIZero lowers what
 > leaks and reports what it saw. It does not make a system HIPAA or GDPR
 > compliant. You stay responsible for your BAA/DPA, your vendors' settings and
-> your own risk review. Alpha software (v0.1). This repository holds fake data
+> your own risk review. Alpha software: the packages are version 0.1.0, and
+> `main` (this README) is PHIZero v0.6. This repository holds fake data
 > only; use fake data to try it.
 
 ## Contents
@@ -44,23 +45,28 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 
 <img src="docs/assets/vs-azure-deid.png" alt="PHIZero against the Azure de-identification service alone, stop by stop: patient values that got through to the AI model, logs, traces and voice. PHIZero 0 at every stop; Azure alone 8, 8, 8 and 0, of 18." width="760">
 
-Measured 17 Dec 2026 on the same fake patients: 3 patients, 12 calls, 39 turns through real Azure Speech (F0) and the
-same local model, plus the shared spec cases and the trick tests. "Azure alone" is the plain way a team would add it:
-each caller turn goes through the de-id service (Redact) once, and that text goes to the model, the log and the trace.
+Re-run on v0.6 `main` on 18 Dec 2026, on the same fake patients: 3 patients, 12 calls, 39 turns through real Azure
+Speech (F0) and the same local model, plus every shared spec case (69, with the 12 new v0.6 cases) and 10 sentences
+with other kinds of detail. "Azure alone" is the plain way a team would add it: each caller turn goes through the
+de-id service (Redact) once, and that text goes to the model, the log and the trace.
 
 | Measure | Azure alone | PHIZero | PHIZero + Azure |
 |---|---|---|---|
 | Fake values that reached the AI model (call) | 8 of 18 | **0 of 18** | **0 of 18** |
 | Fake values in logs / traces (call) | 8 / 8 | 0 / 0 | 0 / 0 |
-| Spoken sentences with a `[tag]` in place of the caller's details (call) | 7 of 55 | 0 of 59 | 0 of 58 |
-| Spec cases where a value got through | 20 of 56 | 0 of 57 | 0 of 57 |
-| Spec cases with words masked by mistake | 6 of 56 | 0 of 57 | 1 of 57 |
+| Spoken sentences with a `[tag]` in place of the caller's details (call) | 7 of 55 | 0 of 51 | 0 of 49 |
+| Spec cases where a value got through | 23 of 68 | 0 of 69 | 0 of 69 |
+| Spec cases with words masked by mistake | 11 of 68 | 0 of 69 | 2 of 69 |
 | Values put back after the AI (spec steps) | 0 of 3 | 3 of 3 | 3 of 3 |
-| Other kinds of detail hidden (doctor, age, employer, plate ...) | **9 of 10** | 7 of 10 | 8 of 10 |
-| Median time to clean one text | 295 ms | 34 ms | 381 ms |
+| Other kinds of detail hidden (doctor, age, employer, plate ...) | 9 of 10 | 10 of 10 | 10 of 10 |
+| Median time to clean one text | 255 ms | 28 ms | 280 ms |
 | Works with no network | no | yes | no |
 
-The other runs with real Azure services:
+Azure alone missed the same 8 values as in the v0.5 run: record numbers and member IDs said as digits or letters, one
+phone number and one surname. The other kinds row was Azure 9, PHIZero 7 of 10 in v0.5; v0.6 closed that gap (see
+the image below).
+
+The other runs with real Azure services (17 Dec 2026, before v0.6):
 
 | Run (real Azure Speech, F0) | Finder | Patient values that got out |
 |---|---|---|
@@ -76,6 +82,30 @@ The other runs with real Azure services:
 For testing, Fish Audio was also used for STT and TTS. Full report, the 18 values one by one, amounts sent,
 Azure cost and what was not tested: [docs/proof/azure-and-fish-audio.md](docs/proof/azure-and-fish-audio.md).
 Raw evidence: [docs/proof/evidence/](docs/proof/evidence/).
+
+<img src="docs/assets/kinds.png" alt="Other kinds of detail that got through, one sentence each: PHIZero v0.6 0 for age over 89, employer, plate and IP address; Azure alone 1 (the IP address); PHIZero v0.5 1 each for age, employer and plate." width="760">
+
+| Kind (one invented sentence each) | Azure alone | PHIZero v0.6 | PHIZero v0.5 |
+|---|---|---|---|
+| Age over 89 ("ninety-three years old") | hidden | hidden | **left** |
+| Employer ("I work at Quillon Freight") | hidden | hidden | **left** |
+| Licence plate ("KJ51 ZRW") | hidden | hidden | **left** |
+| IP address ("203.0.113.47") | **left** | hidden | hidden |
+| Doctor, other hospital, city, email, full date, web address | hidden | hidden | hidden |
+
+v0.6 added the age, employer and plate rules after the v0.5 test found these gaps, and these 3 sentences are now
+shared spec cases, so the v0.6 result here is on sentences the rules were written for. The 12 new spec cases test
+other forms (spoken, misheard, lower case, said again later) and the everyday text that must stay. On those 12
+cases, Azure alone let a value through in 3 (it missed "in her late nineties", "8-XYZ-42", "plate is kj51 zrw" and
+a spoken plate) and changed everyday text in 5 (it tags job titles, "45 years old", "Mondays", "Room 93"); PHIZero
+v0.6 in 0 and 0.
+
+**Where Azure is still better:** it tags more kinds, such as job titles ("a forklift driver" became `[profession]`),
+which PHIZero leaves as they are. It is made for free text with no conversation around it, while PHIZero's edge
+comes from the conversation (the question, earlier turns, the appointment list) and from the hops after the model.
+With Azure as an extra finder, PHIZero masked words by mistake in 2 of 69 spec cases ("Riverside Family Clinic",
+"Room 93"); the local finder alone in 0. Method, every case and the raw results:
+[docs/proof/phizero-vs-azure-deid.md](docs/proof/phizero-vs-azure-deid.md).
 
 <img src="docs/assets/tricks.png" alt="Trick tests in .NET by kind: before v0.5, 4 spelled and 1 reversed leaked; in v0.5, 0 of 12." width="760">
 
@@ -103,16 +133,12 @@ Raw evidence: [docs/proof/evidence/](docs/proof/evidence/).
 | Values at rest | in memory | sealed with AES-256-GCM; keys are HMAC-SHA-256 hashes |
 | Clean-up | process exit | expires on a timer, wiped at session end |
 
-The images are drawn from those files, [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json),
+The images are drawn from those files, [docs/proof/evidence-compare-v06/](docs/proof/evidence-compare-v06/),
+[docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json),
 [`tests/PHIZero.Tests/V05Tests.cs`](tests/PHIZero.Tests/V05Tests.cs) and
 [`src/PHIZero.Redis/RedisVaultStore.cs`](src/PHIZero.Redis/RedisVaultStore.cs) by
-[`tools/proof_card.py`](tools/proof_card.py) (drawing: [`tools/proof_cards.py`](tools/proof_cards.py)); no number in them is typed by hand.
-
-
-
-Azure alone missed the record numbers and member IDs said as digits or letters, one phone number and one surname.
-Azure was better on other kinds of detail: it hid an age over 89, an employer and a licence plate that the local
-finder left. Method, every case and the raw results: [docs/proof/phizero-vs-azure-deid.md](docs/proof/phizero-vs-azure-deid.md).
+[`tools/proof_card.py`](tools/proof_card.py) (drawing: [`tools/proof_cards.py`](tools/proof_cards.py)); no number in them
+is typed by hand. `python tools/proof_card.py --table` prints the comparison table above from the same files.
 
 **Google Cloud:** the Python package was tested with real Google Cloud Speech-to-Text and Text-to-Speech:
 [phizero proof](https://github.com/opencareLabs/phizero/blob/main/docs/proof/google-cloud.md).
@@ -160,10 +186,38 @@ patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 | Local NuGet install smoke (fresh console app, local folder feed) | | **PASS**, `phizero check` 5 of 5 hops | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
 | `examples/dotnet-azure-chat` with a real local model | | **3 of 3 PASS**, 0 of 6 PHI in model requests | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
 
-| Tests | Count | Source |
+| Tests (v0.6) | Count | Source |
 |---|---|---|
-| xUnit | 78 passed | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
-| Shared cases from `spec/cases/`, run by both libraries | 41 at v0.1 (32 core + 9 golden call scripts) | [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) |
+| xUnit, CI | 198 passed | [CI](https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml) |
+| Shared cases from `spec/cases/`, run by both libraries | 69 (12 new in v0.6: ages, employers, plates) | [shared spec](docs/SHARED-SPEC.md) |
+| FsCheck properties | 11, in every `dotnet test` and the [`Fuzz`](.github/workflows/fuzz.yml) workflow; no crash | [`FuzzPropertyTests.cs`](tests/PHIZero.Tests/FuzzPropertyTests.cs) |
+| Kokoro first audio, PC CPU (median of 15) | 1.04 s (v0.5 way in the same run: 3.2 s) | [docs/local-tts.md](docs/local-tts.md), [evidence](docs/proof/evidence-v06/kokoro-speed-dotnet.json) |
+
+### Phone calls (v0.6, local stand-ins)
+
+`PHIZero.Telephony` with a fake provider on a local WebSocket, a scripted STT and a worst-case model that repeats
+every token and says the caller's real first name. 3 fake patients per call type, 6 details each.
+
+| Call type | AI model | Cloud voice | Logs | Traces | Caller's number in any of these |
+|---|---|---|---|---|---|
+| Twilio Media Streams, local STT | **0 of 18** | **0 of 18** | **0 of 18** | **0 of 18** | no |
+| ACS media streaming, local STT | **0 of 18** | **0 of 18** | **0 of 18** | **0 of 18** | no |
+| ACS media streaming, ACS transcription | **0 of 18** | **0 of 18** | **0 of 18** | **0 of 18** | no |
+
+No real Twilio or ACS call was made: no carrier audio, no barge-in detection (the adapters can send `clear` /
+`StopAudio`), ACS keypad digits only parsed. Twilio's caller number must be passed as a custom parameter.
+Docs: [docs/telephony.md](docs/telephony.md).
+
+### Known limits (v0.6)
+
+* An age over 89 needs a cue ("years old", "aged"); "the building is 100 years old" is masked too. Once a bare age
+  such as "93" is known in a call, a later "93" in that call is masked as well.
+* A lower-case employer made only of everyday words ("i work at home depot") is missed.
+* A plate needs a cue word ("plate", "registration", "rego") and at least one letter and one digit; all-letter or
+  all-digit plates are missed.
+* Kokoro first audio is 1.04 s on a busy PC CPU, just over the 1 s goal; a whole reply takes about as long as before.
+* Fuzzing here is property-based (FsCheck), not coverage-guided.
+* The Python and .NET shared vault use one layout; that was checked by hand, not in CI.
 
 Raw run data: [`docs/`](docs/).
 

@@ -1,11 +1,14 @@
 """Make the README proof images from the evidence files in this repository. No number in an image is typed by hand.
 
-Reads docs/proof/evidence-compare/call-*/summary.json (PHIZero vs Azure de-id alone), docs/proof/evidence-v05/tricks.json
-(trick tests), tests/PHIZero.Tests/V05Tests.cs, src/PHIZero.Redis/RedisVaultStore.cs and CHANGELOG.md (shared vault).
-Writes docs/assets/{vs-azure-deid,tricks,shared-vault}.png. Drawing is in tools/proof_cards.py (needs Pillow and
+Reads docs/proof/evidence-compare-v06/call-*/summary.json (PHIZero vs Azure de-id alone, v0.6),
+docs/proof/evidence-compare-v06/compare-text.json and docs/proof/evidence-compare/compare-text.json (other kinds of
+detail, v0.6 and v0.5), docs/proof/evidence-v05/tricks.json (trick tests), tests/PHIZero.Tests/V05Tests.cs,
+src/PHIZero.Redis/RedisVaultStore.cs and CHANGELOG.md (shared vault).
+Writes docs/assets/{vs-azure-deid,kinds,tricks,shared-vault}.png. Drawing is in tools/proof_cards.py (needs Pillow and
 Edge or Chrome). Run from the repository root:
 
     python tools/proof_card.py
+    python tools/proof_card.py --table   # the comparison table under the first image
 """
 import json
 import re
@@ -16,12 +19,73 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from proof_cards import card, render  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPARE = ROOT / "docs" / "proof" / "evidence-compare"
+COMPARE = ROOT / "docs" / "proof" / "evidence-compare-v06"
+COMPARE_V05 = ROOT / "docs" / "proof" / "evidence-compare"
 OUT = ROOT / "docs" / "assets"
+CALLS = (("azure", "azure-plain"), ("phz", "azure-local"), ("both", "azure-deid"))
+TEXT = (("azure", "azure-redact"), ("phz", "phizero-local"), ("both", "phizero-local+azure"))
 
 
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def tagged(run):
+    """Spoken sentences sent to the cloud voice that hold an Azure [tag] or a PHIZero [TOKEN]."""
+    lines = (COMPARE / f"call-{run}" / "cloud-tts-sent.txt").read_text(encoding="utf-8-sig").splitlines()
+    return sum(bool(re.search(r"\[[A-Za-z_]+\]", x)) for x in lines), len(lines)
+
+
+def table():
+    """The Markdown table under the first image, every number read from the v0.6 evidence."""
+    c = {k: load(COMPARE / f"call-{n}" / "summary.json") for k, n in CALLS}
+    t = load(COMPARE / "compare-text.json")
+    tot, ext, eng = t["totals"], t["extra_types_hidden"], t["engines"]
+    of = c["phz"]["leaks"]["llm_requests"]["of"]
+
+    rows = [("Fake values that reached the AI model (call)",
+             {k: f"{c[k]['leaks']['llm_requests']['values_found']} of {of}" for k, _ in CALLS}),
+            ("Fake values in logs / traces (call)",
+             {k: f"{c[k]['leaks']['logs']['values_found']} / {c[k]['leaks']['traces']['values_found']}" for k, _ in CALLS}),
+            ("Spoken sentences with a `[tag]` in place of the caller's details (call)",
+             {k: "{} of {}".format(*tagged(n)) for k, n in CALLS}),
+            ("Spec cases where a value got through",
+             {k: f"{tot[s]['cases_with_leak']} of {tot[s]['cases']}" for k, s in TEXT}),
+            ("Spec cases with words masked by mistake",
+             {k: f"{tot[s]['cases_with_overmask']} of {tot[s]['cases']}" for k, s in TEXT}),
+            ("Values put back after the AI (spec steps)",
+             {k: f"{tot[s]['restore_steps_ok']} of {tot[s]['restore_steps']}" for k, s in TEXT}),
+            ("Other kinds of detail hidden (doctor, age, employer, plate ...)",
+             {k: f"{ext[s]} of {ext['of']}" for k, s in TEXT}),
+            ("Median time to clean one text",
+             {k: f"{round(eng[s]['median_ms_per_text'])} ms" for k, s in TEXT}),
+            ("Works with no network", {"azure": "no", "phz": "yes", "both": "no"})]
+    best = {"phz", "both"}
+    out = ["| Measure | Azure alone | PHIZero | PHIZero + Azure |", "|---|---|---|---|"]
+    for name, v in rows:
+        def b(k):  # bold the PHIZero cells of the leak rows when they are 0
+            return f"**{v[k]}**" if k in best and name.startswith("Fake values that reached") and v[k].startswith("0 ") else v[k]
+        out.append(f"| {name} | {b('azure')} | {b('phz')} | {b('both')} |")
+    return "\n".join(out)
+
+
+def kinds():
+    """Other kinds of detail, one invented sentence each (tools/azure-live/extra-types.json): sentences left in."""
+    new, old = load(COMPARE / "compare-text.json")["extra_types"], load(COMPARE_V05 / "compare-text.json")["extra_types"]
+    assert [x["input"] for x in new] == [x["input"] for x in old]
+    stops = [("cake", "Age 90+", ["Age over 89"]), ("briefcase", "Employer", ["Employer"]),
+             ("car", "Plate", ["Licence plate"]), ("network", "IP", ["IP address"])]
+    rest = [x for x in new if x["type"] not in {t for _, _, ts in stops for t in ts}]
+    # the other kinds (doctor, hospital, city, email, date, web) go in the table under the image; all three hid them
+    assert all(x[e]["hidden"] for x in rest for e in ("phizero-local", "azure-redact", "phizero-local+azure"))
+
+    def left(rows, engine):
+        return [sum(not x[engine]["hidden"] for x in rows if x["type"] in ts) for _, _, ts in stops]
+    v06, az, v05 = left(new, "phizero-local"), left(new, "azure-redact"), left(old, "phizero-local")
+    return card("Other kinds of detail that got through", [(i, t) for i, t, _ in stops],
+                [("PHIZero<br>v0.6", True, [("ok" if n == 0 else "bad", n) for n in v06]),
+                 ("Azure<br>alone", False, [("bad" if n else "zero", n) for n in az]),
+                 ("PHIZero<br>v0.5", False, [("bad" if n else "zero", n) for n in v05])], label_w=180)
 
 
 def vs_azure():
@@ -82,8 +146,12 @@ def shared_vault():
 
 
 def main():
+    if "--table" in sys.argv:
+        print(table())
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     render(vs_azure(), OUT / "vs-azure-deid.png")
+    render(kinds(), OUT / "kinds.png")
     render(tricks("dotnet"), OUT / "tricks.png")
     render(shared_vault(), OUT / "shared-vault.png")
 

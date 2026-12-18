@@ -19,6 +19,14 @@ Nothing has been published to NuGet yet.
   out of the span; `Rename` (to `phizero.event`) stays the default.
 - Fuzzing: FsCheck property tests (`FuzzPropertyTests`) and a `Fuzz` workflow that reruns them with new inputs.
 
+### Docs (v0.6)
+- README brought up to v0.6. The comparison with the Azure de-identification service alone was re-run on v0.6 `main`
+  (call runs and every shared spec case; evidence in `docs/proof/evidence-compare-v06/`), and the README table and
+  `vs-azure-deid.png` now come from it. The old "other kinds of detail" row (Azure 9 of 10, PHIZero 7 of 10) was the
+  v0.5 result; a new image `docs/assets/kinds.png` shows v0.6, Azure alone and v0.5 side by side. New README parts:
+  phone adapter results (local stand-ins), the v0.6 test counts (198 xUnit, 69 shared cases, FsCheck), Kokoro first
+  audio and the v0.6 limits. `tools/proof_card.py --table` prints the comparison table from the evidence files.
+
 ### Changed (v0.6)
 - `KokoroVoice.Load` warms the model up (`warm: true`), and `Stream` starts with a short first piece and renders the
   next ones on a background task, with ONNX Runtime threads that do not spin. First audio on the PC CPU: median
