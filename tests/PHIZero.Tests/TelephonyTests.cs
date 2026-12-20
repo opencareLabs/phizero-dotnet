@@ -405,6 +405,25 @@ public class TelephonyTests
     }
 
     [Fact]
+    public async Task HangUpWithoutCloseMessageEndsTheCall()
+    {
+        // Twilio can drop the socket when the caller hangs up, with no close message: the call must end cleanly
+        var guard = TestPaths.Guard();
+        var voice = new RecordingVoice();
+        var call = new PhoneCall(guard, new TwilioMediaStream(), new WorstCaseModel(["Hello."], "Marisol"), "cloud-llm", "cloud-tts",
+            new Dictionary<string, IPhoneVoice> { ["cloud-tts"] = voice, ["local-piper"] = voice });
+        var (provider, app, cleanup) = await SocketPair();
+        using (cleanup)
+        {
+            var run = call.RunAsync(app);
+            await provider.SendAsync(Encoding.UTF8.GetBytes(TwilioStart(null)), WebSocketMessageType.Text, true, CancellationToken.None);
+            provider.Abort();  // the TCP connection closes with no WebSocket close frame
+            await run.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        Assert.Equal(0, call.Turns);
+    }
+
+    [Fact]
     public void ConstructorChecksVoices()
     {
         var guard = TestPaths.Guard();

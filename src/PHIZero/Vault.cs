@@ -136,6 +136,9 @@ public sealed class Vault
             foreach (var r in runs)  // one run alone: also a part of a value ("210 4491")
                 if (r.Text.Length >= 6 && digitKeys.FirstOrDefault(k => k.D.Contains(r.Text, StringComparison.Ordinal)).Tok is { } t)
                     hits.Add((r.Start, r.End, t));
+                // v0.7: a short value the vault learned (a piece of a number split across phone turns) said again
+                else if (r.Text.Length >= 2 && digitKeys.FirstOrDefault(k => k.D == r.Text).Tok is { } st)
+                    hits.Add((r.Start, r.End, st));
             // one run, or neighbouring runs joined ("555. Then 301. Then 6613."), forwards or backwards
             foreach (var (i, j, tok) in Spelled.Matches(runs, d =>
                          d.Length >= 4 ? digitKeys.FirstOrDefault(k => Spelled.HoldsValue(d, k.D)).Tok : null))

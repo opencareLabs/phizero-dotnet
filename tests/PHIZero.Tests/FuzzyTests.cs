@@ -55,4 +55,25 @@ public class FuzzyTests
         Assert.Equal("1:fuzzy", string.Join(",", LeakScan.ScanTextDetail("heard: Il- Adouvernuy", secrets).Select(kv => $"{kv.Key}:{kv.Value}")));
         Assert.Equal([0, 1], LeakScan.ScanText("heard: Il-Sabot, Il- Adouvernuy", secrets));
     }
+
+    [Fact]
+    public void LeakScanCountsNumberFragments()
+    {
+        // live call 3: a record number split across two phone turns, one piece reached the model as "1.9.0H."
+        var mrn = new List<Secret> { new("01815908", "MRN") };
+        Assert.Equal("0:fragment", string.Join(",", LeakScan.ScanTextDetail("1.5.9H.", mrn).Select(kv => $"{kv.Key}:{kv.Value}")));
+        Assert.Equal("0:fragment", string.Join(",", LeakScan.ScanTextDetail("zero one eight", mrn).Select(kv => $"{kv.Key}:{kv.Value}")));
+        Assert.Equal("0:exact", string.Join(",", LeakScan.ScanTextDetail("0 1 8 - 1 5 9 - 0 8", mrn).Select(kv => $"{kv.Key}:{kv.Value}")));
+        Assert.Empty(LeakScan.ScanText("it's [MRN_1], call at 10 or 11", mrn));  // 2-digit runs and other numbers are not pieces
+        Assert.Empty(LeakScan.ScanText("room 427", mrn));
+        // v0.7: a 2-digit tail said on its own is a piece too; 2 digits inside a time, an ID or a decimal are not
+        Assert.Equal("0:fragment", string.Join(",", LeakScan.ScanTextDetail("zero eight.", mrn).Select(kv => $"{kv.Key}:{kv.Value}")));
+        Assert.Equal("0:fragment", string.Join(",", LeakScan.ScanTextDetail("heard: 08.", mrn).Select(kv => $"{kv.Key}:{kv.Value}")));
+        Assert.Empty(LeakScan.ScanText("at 12:08, span a6ce59, took 9.0 s", mrn));
+        Assert.Empty(LeakScan.ScanText("{\"chars\": 18, \"span_id\": \"0x2a018bf0\"}", mrn));  // a JSON number, an ID
+        // times and dates in log lines and spans are not pieces (v0.7 Pipecat rerun: "19:21:48.219" vs 555 194 8219)
+        Assert.Empty(LeakScan.ScanText("2026-12-20 19:21:48.219 | DEBUG | x, \"start_time\": \"2026-12-20T13:51:33.194821Z\"",
+            [new("5551948219", "PHONE")]));
+        Assert.Empty(LeakScan.ScanText("\"gen_ai.usage.input_tokens\": 194, \"turn\": 821", [new("5551948219", "PHONE")]));  // JSON counters
+    }
 }

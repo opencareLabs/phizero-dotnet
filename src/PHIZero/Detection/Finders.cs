@@ -29,6 +29,7 @@ public sealed class RulesFinder : IEntityFinder
                     // `group`: only that group is the value ("I work at [Quillon Freight]")
                     Capture m = group > 0 ? whole.Groups[group] : whole;
                     if (m.Length == 0 || (group > 0 && !whole.Groups[group].Success)) continue;
+                    if (RuledOut(r, text, m.Index, m.Index + m.Length)) continue;
                     if (r.Validate is { } check)
                     {
                         // as Presidio: a find that passes its check scores 1.0; one that fails is dropped
@@ -42,6 +43,11 @@ public sealed class RulesFinder : IEntityFinder
                     yield return new RawFind(m.Index, m.Index + m.Length, r.Entity, s);
                 }
     }
+
+    /// <summary>v0.7: the text before the value ends with the rule's <c>not_if_before</c>, or the text after
+    /// it starts with <c>not_if_after</c> ("The building is [100] years old": a thing's age, not a person's).</summary>
+    public static bool RuledOut(RecognizerRule r, string text, int start, int end) =>
+        (r.NotIfBefore is { } b && b.IsMatch(text[..start])) || (r.NotIfAfter is { } a && a.IsMatch(text[end..]));
 
     /// <summary>A check named by a rule's <c>validate</c> (spec/rules.yaml), on the found value.</summary>
     public static bool Validate(string check, string value) => check switch

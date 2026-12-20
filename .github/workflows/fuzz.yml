@@ -2,7 +2,7 @@ name: Fuzz
 
 # Property-based fuzzing (FsCheck) of the guard, the phone parsers, the vault, sealing and the audio code.
 # The properties also run once in CI's dotnet test; this job runs them again with new random inputs:
-# 3 rounds on pull requests, 30 rounds every week.
+# 3 rounds on pull requests, 30 rounds every week. The sharpfuzz job below is coverage-guided (libFuzzer).
 on:
   pull_request:
   push:
@@ -54,3 +54,44 @@ jobs:
             echo "round $i of $ROUNDS"
             dotnet test tests/PHIZero.Tests -c Release --no-build --filter "FullyQualifiedName~FuzzPropertyTests" --logger "console;verbosity=normal"
           done
+
+  # Coverage-guided fuzzing (SharpFuzz + libFuzzer), the .NET match of the Python package's Atheris job:
+  # 2 min on pull requests, 15 min on the weekly run. Targets: fuzz/PHIZero.Fuzz/Program.cs.
+  sharpfuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      LIBFUZZER_DOTNET: https://github.com/Metalnem/libfuzzer-dotnet/releases/download/v2025.05.02.0904/libfuzzer-dotnet-ubuntu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: SharpFuzz instrumenter and the libFuzzer driver (MIT, pinned, checked by SHA-256)
+        run: |
+          dotnet tool install --tool-path "$RUNNER_TEMP/sf" SharpFuzz.CommandLine --version 2.3.0
+          curl -sSfL -o "$RUNNER_TEMP/libfuzzer-dotnet" "$LIBFUZZER_DOTNET"
+          echo "c2c2a90d94c409a4af339a0d4f244e0442c5a5d249be0f1252ba07871f285958  $RUNNER_TEMP/libfuzzer-dotnet" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/libfuzzer-dotnet"
+      - name: Build and instrument PHIZero, PHIZero.Kokoro and PHIZero.Telephony
+        run: |
+          dotnet publish fuzz/PHIZero.Fuzz -c Release -o out/fuzz
+          for d in PHIZero PHIZero.Kokoro PHIZero.Telephony; do "$RUNNER_TEMP/sf/sharpfuzz" "out/fuzz/$d.dll"; done
+      - name: Fuzz (2 min on pull requests, 15 min on the weekly run)
+        env:
+          SECONDS_TO_RUN: ${{ github.event_name == 'schedule' && '900' || '120' }}
+        run: |
+          mkdir -p corpus crashes
+          cp fuzz/seeds/* corpus/
+          "$RUNNER_TEMP/libfuzzer-dotnet" -max_total_time="$SECONDS_TO_RUN" -rss_limit_mb=2048 -timeout=10 \
+            -artifact_prefix=crashes/ -print_final_stats=1 --target_path=dotnet --target_arg=out/fuzz/PHIZero.Fuzz.dll corpus/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fuzz-crashes
+          path: crashes/
+          retention-days: 30

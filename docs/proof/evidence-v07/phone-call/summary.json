@@ -1,0 +1,39 @@
+{
+  "label": "PC CPU",
+  "mode": "guarded",
+  "live": true,
+  "llm": "Ollama phizero-qwen3-4b at http://127.0.0.1:11434/v1",
+  "stt": "Whisper base.en (Whisper.net 1.9.1, CPU), energy end-of-speech",
+  "local_tts": "Kokoro-82M ONNX (PHIZero.Kokoro)",
+  "transport": "TwilioMediaStream (8 kHz mu-law) on Kestrel ws://127.0.0.1",
+  "patients": 1,
+  "phi_values": 6,
+  "phi_to_llm": 0,
+  "phi_to_cloud_tts": 0,
+  "phi_to_logs": 0,
+  "phi_to_traces": 0,
+  "phi_to_local_tts": 2,
+  "leaked_values": {
+    "llm": [],
+    "cloud_tts": [],
+    "logs": [],
+    "traces": []
+  },
+  "turns_answered": "6 turns",
+  "calls": [
+    {
+      "call": "",
+      "kind": "live",
+      "turns": 6,
+      "seconds": 135.9
+    }
+  ],
+  "caller_turns": [],
+  "kokoro_load_and_warm_s": 9.98,
+  "kokoro_first_audio_s": [
+    0.801
+  ],
+  "kokoro_first_audio_median_s": 0.801,
+  "log_bytes": 2061,
+  "trace_spans": 12
+}

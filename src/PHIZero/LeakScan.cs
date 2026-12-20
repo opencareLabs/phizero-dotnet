@@ -7,8 +7,9 @@ public sealed record Secret(string Value, string Label = "PHI");
 
 /// <summary>
 /// Leak scan: does any known PHI value appear in what left? Digits are compared as digit strings
-/// (spoken or written), words exactly or by sound-alike match. Each find is "exact" or "fuzzy".
-/// Results name values by index and label, never by value. Same rules as the Python leakscan.
+/// (spoken or written), words exactly or by sound-alike match. Each find is "exact", "fuzzy" or "fragment"
+/// (a piece of a value: 3+ digits, or 2 said on their own). Results name values by index and label, never by value.
+/// Same rules as the Python leakscan.
 /// </summary>
 public static class LeakScan
 {
@@ -19,11 +20,53 @@ public static class LeakScan
     static List<string> DigitRuns(string text) =>
         Vault.NumRun.Matches(text).Select(m => Vault.SpokenToDigits(m.Value)).Where(d => d.Length >= 4).ToList();
 
+    static readonly Regex Decimal = new(@"^\d\.\d$", RegexOptions.CultureInvariant);
+    // a time, a date or a decimal with a fraction ("19:21:48.219", "13:51:33.896170Z", "2026-12-20", "8.25") is not a piece
+    static readonly Regex Clock = new(@"^(?:\d+\.\d{2,}|\d{4}-\d{2}-\d{2}.*)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+
+    /// <summary>Digit runs that may be a piece of a value: 3+ digits, or 2 digits said on their own ("zero eight",
+    /// "08."). A run inside a time, a date or a decimal with a fraction ("19:21:48.219", "2026-12-20", "8.25") is not a
+    /// piece, nor a 2-digit run inside an ID, a decimal, a key=value counter or a stack-trace line number
+    /// ("a6ce95", "8.3", "Turn=12", "line 44").</summary>
+    static List<string> PieceRuns(string text)
+    {
+        var outp = new List<string>();
+        foreach (Match m in Vault.NumRun.Matches(text))
+        {
+            var d = Vault.SpokenToDigits(m.Value);
+            if (d.Length < 2) continue;
+            var raw = m.Value.TrimEnd(' ', ',', '.', '-', '/', '(', ')', '+');
+            var before = m.Index > 0 ? text[m.Index - 1] : ' ';
+            var after = m.Index + raw.Length < text.Length ? text[m.Index + raw.Length] : ' ';
+            if (Clock.IsMatch(raw) || before == ':' || after == ':' || JsonNumber(text, m.Index))
+                continue;  // a time, a date, a decimal with a fraction, or a JSON number ("input_tokens": 166)
+            if (d.Length >= 3)
+            {
+                if (!(char.IsLetterOrDigit(before) && char.IsLetterOrDigit(after))) outp.Add(d);  // not inside an ID ("0x2a016bf0")
+                continue;
+            }
+            if (!(char.IsLetterOrDigit(before) || ":-/#_=".Contains(before) || char.IsLetterOrDigit(after) || ":_".Contains(after)
+                  || Decimal.IsMatch(raw) || JsonNumber(text, m.Index)
+                  || (m.Index >= 5 && text.AsSpan(m.Index - 5, 5).SequenceEqual("line "))))  // stack trace line numbers
+                outp.Add(d);
+        }
+        return outp;
+    }
+
+    /// <summary>A JSON number: <c>"chars": 19</c>.</summary>
+    static bool JsonNumber(string text, int at)
+    {
+        int k = at - 1;
+        while (k >= 0 && char.IsWhiteSpace(text[k])) k--;
+        return k >= 1 && text[k] == ':' && text[k - 1] == '"';
+    }
+
     /// <summary>{secret index: "exact" | "fuzzy"} for each secret found in text.</summary>
     public static SortedDictionary<int, string> ScanTextDetail(string text, IReadOnlyList<Secret> secrets)
     {
         var low = text.ToLowerInvariant();
         var runs = DigitRuns(low);
+        var shortRuns = PieceRuns(low);
         // spelled ("Q-U-E-N"), NATO, reversed and split forms count as exact (Spelled.cs)
         var joinedDigits = Spelled.Combos(Spelled.DigitRuns(low)).Select(c => c.Joined).Where(d => d.Length >= 4).ToList();
         var joinedLetters = Spelled.Combos(Spelled.LetterRuns(text)).Select(c => c.Joined).ToList();
@@ -37,6 +80,7 @@ public static class LeakScan
             {
                 if (runs.Any(r => r.Contains(d) || (r.Length >= 6 && d.Contains(r)))
                     || joinedDigits.Any(j => Spelled.HoldsValue(j, d))) found[i] = "exact";
+                else if (shortRuns.Any(d.Contains)) found[i] = "fragment";  // a piece, e.g. a number split across turns
                 continue;
             }
             var targets = Fuzzy.SecretWords(secrets[i].Value).Where(w => !CommonSkip.Contains(w)).ToList();

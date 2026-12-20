@@ -93,6 +93,7 @@ public sealed class PHIGuard
             {
                 spans.AddRange(s.Vault.FindKnown(bare).Select(h => new Hit(h.Start, h.End, s.Vault.LabelOf(h.Token) ?? "PHI")));
                 spans.AddRange(s.WatchHits(bare).Select(h => new Hit(h.Start, h.End, h.Label)));
+                if (s.NumberContext) spans.AddRange(PHISession.DigitRunSpans(bare));  // same digit masking as the model
             }
             if (sessions.Count == 0)
                 spans.AddRange(Text.WatchFind(bare, WatchedCopy()).Select(h => new Hit(h.Start, h.End, h.Label)));
@@ -171,6 +172,15 @@ public sealed class PHISession
         var prev = previousTurn ?? LastAgentTurn;
         var bare = Text.Blank(text);  // tokens already in the text are never re-masked
         var spans = Guard.Detector.Find(bare, prev).Select(s => new Hit(s.Start, s.End, s.Label)).ToList();
+        // the caller's own flow (no explicit context, or the last agent turn): the number-ask window applies
+        var callerTurn = previousTurn is null || previousTurn == LastAgentTurn;
+        if ((callerTurn && NumberContext) || (!string.IsNullOrEmpty(prev) && NumberAsk.IsMatch(prev)))
+        {
+            var digits = DigitRunSpans(bare);
+            spans.AddRange(digits);
+            // a piece was said: the next caller turn may hold the next piece, so the window stays open
+            if (digits.Count > 0 && callerTurn) lock (_lock) _sinceNumberAsk = 0;
+        }
         spans.AddRange(Vault.FindKnown(bare).Select(h => new Hit(h.Start, h.End, Vault.LabelOf(h.Token) ?? "PHI", h.Token)));
         spans.AddRange(WatchHits(bare).Select(h => new Hit(h.Start, h.End, h.Label, Vault.TokenFor(h.Label, h.Value))));
         spans.AddRange(UnsureSpans(bare));
@@ -189,7 +199,27 @@ public sealed class PHISession
     }
 
     /// <summary>Remember what the agent said, so the next caller answer has context.</summary>
-    public void NoteAgentTurn(string text) => LastAgentTurn = text;
+    public void NoteAgentTurn(string text)
+    {
+        LastAgentTurn = text;
+        lock (_lock) _sinceNumberAsk = NumberAsk.IsMatch(text ?? "") ? 0 : _sinceNumberAsk + 1;
+    }
+
+    // v0.7: an agent turn that asks for a number, an ID or a date. The caller's answer, and the turn after it, may
+    // hold the value in pieces ("0 1 8." then "1 5 9 0 8."); each piece is too short for the detector on its own.
+    internal static readonly Regex NumberAsk = new(@"\b(?:numbers?|digits?|id|dob|date of birth|birth\s?date|born|phone|mrn|record|member|"
+        + @"account|policy|ssn|social security|zip|postal code|code)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    int _sinceNumberAsk = 99;  // agent turns since the agent last asked for a number, an ID or a date
+
+    /// <summary>True for the caller turn that answers an ask for a number, an ID or a date, and the turn after it:
+    /// a caller often says a record number in pieces, so every 3+ digit run there is masked.</summary>
+    public bool NumberContext { get { lock (_lock) return _sinceNumberAsk <= 1; } }
+
+    /// <summary>Inside the number-ask window: every run of 2 or more digits, written or spoken ("zero eight"), as an
+    /// ID_NUMBER span (the last piece of a split number is often two digits).</summary>
+    internal static List<Hit> DigitRunSpans(string bare) =>
+        Vault.NumRun.Matches(bare).Where(m => Vault.SpokenToDigits(m.Value).Length >= 2)
+            .Select(m => new Hit(m.Index, m.Index + m.Value.TrimEnd(' ', ',', '.', '-', '/', '(', ')', '+').Length, "ID_NUMBER")).ToList();
 
     /// <summary>Throw PHIBlockedException if text still holds PHI and the engine may not have it.</summary>
     public void AssertClean(string text, string engine, string hop = "llm")

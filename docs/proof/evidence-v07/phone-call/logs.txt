@@ -1,0 +1,20 @@
+2026-12-20T12:51:54.8154319Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-20T12:52:14.0147260Z Debug heard: Hi, this is [NAME_2]. Text=Hi, this is [NAME_2].
+2026-12-20T12:52:15.6919232Z Debug model reply: Can you confirm your date of birth? Text=Can you confirm your date of birth?
+2026-12-20T12:52:15.7449276Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-20T12:52:29.4945570Z Debug heard: [DOB_1]. Text=[DOB_1].
+2026-12-20T12:52:30.7104558Z Debug model reply: And your medical record number, please? Text=And your medical record number, please?
+2026-12-20T12:52:30.7479532Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-20T12:52:46.6864474Z Debug heard: [MRN_1]. Text=[MRN_1].
+2026-12-20T12:52:47.7211492Z Debug model reply: What is the best number to call you back on? Text=What is the best number to call you back on?
+2026-12-20T12:52:47.7567156Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-20T12:53:03.8989248Z Debug heard: [PHONE_2]. Text=[PHONE_2].
+2026-12-20T12:53:04.9095444Z Debug model reply: What is your home address? Text=What is your home address?
+2026-12-20T12:53:04.9436748Z Information turn 4: 1 tokens to the model Turn=4 Tokens=1
+2026-12-20T12:53:18.8945509Z Debug heard: [ADDRESS_1]. Text=[ADDRESS_1].
+2026-12-20T12:53:20.2006679Z Debug model reply: And your insurance member ID? Text=And your insurance member ID?
+2026-12-20T12:53:20.2364993Z Information turn 5: 1 tokens to the model Turn=5 Tokens=1
+2026-12-20T12:53:37.9233344Z Debug heard: [LOCATION_1], [LOCATION_2], [MEMBER_ID_1]. Text=[LOCATION_1], [LOCATION_2], [MEMBER_ID_1].
+2026-12-20T12:53:40.0303600Z Debug model reply: Thank you for your time, [NAME_2]. Your information has been recorded. Have a great day! Goodbye. Text=Thank you for your time, [NAME_2]. Your information has been recorded. Have a great day! Goodbye.
+2026-12-20T12:53:40.0703322Z Information turn 6: 3 tokens to the model Turn=6 Tokens=3
+2026-12-20T12:54:10.2166163Z Information phone call ended after 6 turns Turns=6

@@ -7,6 +7,22 @@ Nothing has been published to NuGet yet.
 
 ## [Unreleased]
 
+### Added (v0.7)
+- Numbers said in pieces (port of opencareLabs/phizero#27): after the agent asks for a number, an ID, a date of birth
+  or a phone, every run of 2+ digits (written or spoken) in the caller's answer and the turn after it is masked, and
+  the window stays open while digit pieces keep coming. `PHIGuard.Scrub` applies the same window; `Vault.FindKnown`
+  finds a short piece it learned. `LeakScan` counts a piece of a value as `fragment`.
+- `tools/phone-test`: the phone-style test with Whisper, Ollama and Kokoro (parity with the Python Pipecat test), and
+  a server for a real Twilio call (`live`), with both sides recorded on the PC from the media stream.
+- Coverage-guided fuzzing with SharpFuzz and libFuzzer (`fuzz/`, `Fuzz` workflow).
+- `not_if_before` / `not_if_after` from the shared rules; the shared spec is pinned to a commit on phizero `main`.
+
+### Fixed (v0.7)
+- `PhoneCall` logged nothing of the turn and the test harness logged the raw speech-to-text text; logs and traces now
+  get the masked turn only (`stt.text` on `phone.turn`).
+- A hang-up where Twilio drops the socket with no close message threw; the call now ends cleanly.
+- A lower-case employer of everyday words was missed, and the age of a thing was masked (shared rules).
+
 ### Added (v0.6)
 - `PHIZero.Telephony`: phone calls over Twilio Media Streams (`TwilioMediaStream`) and Azure Communication Services
   media streaming (`AcsMediaStream`, with or without ACS transcription). `PhoneCall` keeps the caller's number in

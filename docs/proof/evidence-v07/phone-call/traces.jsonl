@@ -1,0 +1,12 @@
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Hi, this is [NAME_2]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[DOB_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[MRN_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[PHONE_2]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[ADDRESS_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[LOCATION_1], [LOCATION_2], [MEMBER_ID_1]."},"events":["phone.turn","tts.routed","tts.cloud","tts.cloud","tts.cloud"]}

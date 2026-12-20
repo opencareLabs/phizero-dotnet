@@ -1,0 +1,1 @@
+﻿{"query":"Microsoft.CostManagement/query api-version 2023-11-01, ActualCost, 2026-12-01..2026-12-20, grouped by ServiceName","read_at":"2026-12-20 14:42 UTC","columns":["Cost","ServiceName","Currency"],"rows":[[0.0,"Azure API for FHIR","INR"],[0.0,"Foundry Tools","INR"]],"note":"subscription id removed; Azure cost data can lag up to a day","speech_sku_read":"F0"}
