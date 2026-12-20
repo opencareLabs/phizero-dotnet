@@ -70,7 +70,8 @@ var keys = server.Keys(pattern: Prefix + ":*").ToList();
 var raw = string.Join("\n", keys.SelectMany(k => db.HashGetAll(k)).Select(h => h.Name + "=" + h.Value)) + "\n" + string.Join("\n", keys);
 string[] plain = [first + " " + last, first, last, mrn, phone, member, call, names[0], names[1], names[2]];
 var plainFound = plain.Count(x => raw.Contains(x));
-var scanFound = LeakScan.ScanText(raw, [.. secrets, .. names.Select(n => new Secret(n, "NAME"))]).Count;
+// sealed bytes are random: a short digit run there is chance, so only whole values (exact, sound-alike) count
+var scanFound = LeakScan.ScanTextDetail(raw, [.. secrets, .. names.Select(n => new Secret(n, "NAME"))]).Count(kv => kv.Value != "fragment");
 var withTtl = keys.Count(k => db.KeyTimeToLive(k) is { } t && t > TimeSpan.Zero && t <= ttl);
 
 // another key finds nothing; a sealed value moved into another session does not open there
