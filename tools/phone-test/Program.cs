@@ -51,6 +51,7 @@ var patients = Evals.FakePatients(opts.Live ? 1 : opts.Patients);
 if (opts.Guarded) guard.Watch("NAME", patients.Select(p => p.Name));  // today's appointment list (fake)
 
 var hops = new Hops(opts.Out);
+var audio = new CallAudio(opts.Out);  // both sides of the call, kept on this PC (not Twilio's paid recording)
 var logFile = new FileLog(Path.Combine(opts.Out, "logs.txt"));
 using var logs = LoggerFactory.Create(b =>
 {
@@ -80,18 +81,31 @@ var web = WebApplication.CreateSlimBuilder();
 web.Logging.ClearProviders();
 web.WebHost.UseUrls($"http://127.0.0.1:{opts.Port}");
 var site = web.Build();
+// Log every request (HTTP and WebSocket upgrade) so a failed Twilio handshake shows up here; no header values that
+// could carry a signature or a number are printed.
+site.Use(async (ctx, next) =>
+{
+    var t = Stopwatch.StartNew();
+    var h = ctx.Request.Headers;
+    Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} req {ctx.Request.Method} {ctx.Request.Path} proto={ctx.Request.Protocol} " +
+        $"upgrade={h.Upgrade} conn={h.Connection} ws-ver={h["Sec-WebSocket-Version"]} ws-proto={h["Sec-WebSocket-Protocol"]} ua={h.UserAgent}");
+    try { await next(); }
+    catch (Exception e) { Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} error {ctx.Request.Path} {e.GetType().Name}: {e.Message}"); throw; }
+    finally { Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} res {ctx.Request.Path} {ctx.Response.StatusCode} after {t.ElapsedMilliseconds} ms"); }
+});
 site.UseWebSockets();
 var scripts = new Dictionary<string, (FakePatient P, string Kind)>();
 site.Map("/media", async (HttpContext ctx) =>
 {
     if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
     var key = ctx.Request.Query["call"].ToString();
-    var (p, kind) = scripts.TryGetValue(key, out var s) ? s : (patients[0], "booking");
+    var (p, kind) = scripts.TryGetValue(key, out var s) ? s : (patients[0], "live");
     using var socket = await ctx.WebSockets.AcceptWebSocketAsync();
+    Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} ws accepted (101 sent)");
     var script = Scripts.For(p, kind);
-    var stt = new WhisperStt(whisper.CreateBuilder().WithLanguage("en").WithThreads(4).Build(), log);
-    var cloud = new RecordingVoice("cloud", hops, opts.Live ? kokoro : null, null);
-    var local = new RecordingVoice("local", hops, kokoro, firstAudio);
+    var stt = new WhisperStt(whisper.CreateBuilder().WithLanguage("en").WithThreads(4).Build(), log, audio.Caller);
+    var cloud = new RecordingVoice("cloud", hops, opts.Live ? kokoro : null, null, audio);
+    var local = new RecordingVoice("local", hops, kokoro, firstAudio, audio);
     var recorded = new RecordingChat(llm, hops, log);
     var t0 = Stopwatch.StartNew();
     if (opts.Guarded)
@@ -121,7 +135,7 @@ if (opts.Live)
 else
 {
     for (int i = 0; i < patients.Count; i++)
-        foreach (var kind in Scripts.Kinds)
+        foreach (var kind in Environment.GetEnvironmentVariable("PHONE_TEST_KINDS")?.Split(',') ?? Scripts.Kinds)
         {
             var key = $"{kind}-p{i}";
             scripts[key] = (patients[i], kind);
@@ -133,6 +147,7 @@ else
 await site.StopAsync();
 tp.ForceFlush();
 hops.WriteTraces(spans);
+audio.Write();
 
 var secrets = patients.SelectMany(p => p.SecretList()).ToList();
 var found = hops.Files.ToDictionary(h => h.Key, h => LeakScan.ScanText(hops.Read(h.Value), secrets));
@@ -219,6 +234,23 @@ static class Scripts
             ("What is your insurance member ID?", $"It is {p.MemberId}."),
             ("What brings you in today?", "I've had headaches for two weeks."),
         ],
+        // a real call: the person on the phone reads patient 0's six details, one per question
+        "live" =>
+        [
+            ("Thanks for calling Riverside Family Clinic. Who am I speaking with?", $"Hi, this is {p.Name}."),
+            ("Can you confirm your date of birth?", $"{p.DobSpoken}."),
+            ("And your medical record number, please?", Digits(p.Mrn) + "."),
+            ("What is the best number to call you back on?", Digits(p.Phone[..6]) + ", " + Digits(p.Phone[6..], 4) + "."),
+            ("What is your home address?", $"{p.Address}."),
+            ("And your insurance member ID?", "Z X, " + Digits(p.MemberId[2..]) + "."),
+        ],
+        // the record number in three pieces with pauses, each its own turn (live call 3 split it this way)
+        "split" =>
+        [
+            ("Thanks for calling Riverside Family Clinic. Who am I speaking with?", $"Hi, this is {p.Name}."),
+            ("And your medical record number, please?", string.Join(" | ", Digits(p.Mrn).Split(", ")) + "."),
+            ("What is the reason for the visit?", "A follow up for my blood pressure."),
+        ],
         _ => throw new ArgumentException(kind),
     };
 
@@ -279,21 +311,25 @@ sealed class FileLog(string path) : ILoggerProvider, ILogger
 /// <summary>Whisper on this machine, with a simple end-of-speech check: an utterance ends after 0.7 s under the
 /// energy floor that follows at least 0.25 s of speech (or after 15 s). The app logs each transcript at Debug and
 /// puts it on a span, as voice apps do; PHIZero's scrub must catch it.</summary>
-sealed class WhisperStt(WhisperProcessor whisper, ILogger log) : IPhoneSpeechToText
+sealed class WhisperStt(WhisperProcessor whisper, ILogger log, Action<short[], int> tap) : IPhoneSpeechToText
 {
     readonly List<float> _buf = [];
-    double _speech, _silence;
+    double _speech, _silence, _floor = 200;
 
     public async ValueTask<string?> PushAsync(short[] pcm, int sampleRate, CancellationToken ct)
     {
+        tap(pcm, sampleRate);
         var x = PhoneAudio.Resample(pcm, sampleRate, 16000);
         double ms = 1000.0 * pcm.Length / sampleRate;
         double rms = Math.Sqrt(x.Select(v => (double)v * v).DefaultIfEmpty(0).Average());
-        if (rms > 600) { _speech += ms; _silence = 0; }
+        // speech: well over the line's noise floor (a real phone line is not silent)
+        if (rms < _floor * 2) _floor = 0.95 * _floor + 0.05 * Math.Max(rms, 50);
+        if (rms > Math.Max(600, 3 * _floor)) { _speech += ms; _silence = 0; }
         else if (_speech > 0) _silence += ms;
         else return null;
         _buf.AddRange(x.Select(v => v / 32768f));
-        if (!((_silence >= 700 && _speech >= 250) || _speech + _silence >= 15000)) return null;
+        // 1.2 s of quiet ends a turn: on the live call a 0.7 s cut split a spoken record number across two turns
+        if (!((_silence >= 1200 && _speech >= 250) || _speech + _silence >= 15000)) return null;
         var audio = _buf.ToArray();
         _buf.Clear();
         _speech = _silence = 0;
@@ -301,9 +337,8 @@ sealed class WhisperStt(WhisperProcessor whisper, ILogger log) : IPhoneSpeechToT
         await foreach (var seg in whisper.ProcessAsync(audio, ct)) text.Append(seg.Text);
         var heard = text.ToString().Replace("[BLANK_AUDIO]", "").Trim();
         if (heard.Length == 0) return null;
+        // no text here: PhoneCall logs and traces the masked turn (the raw speech-to-text output never goes to logs or traces)
         using var span = App.Source.StartActivity("stt.final");
-        span?.SetTag("stt.text", heard);
-        log.LogDebug("heard: {Text}", heard);
         return heard;
     }
 }
@@ -323,13 +358,14 @@ sealed class RecordingChat(IChatClient inner, Hops hops, ILogger log) : Delegati
 
 /// <summary>A voice hop: records the text it is sent. The local voice is Kokoro; the cloud voice is a stand-in that
 /// speaks with Kokoro only in live mode (so the person on the phone hears every sentence) and is silent otherwise.</summary>
-sealed class RecordingVoice(string hop, Hops hops, KokoroVoice? kokoro, List<double>? firstAudio) : IPhoneVoice
+sealed class RecordingVoice(string hop, Hops hops, KokoroVoice? kokoro, List<double>? firstAudio, CallAudio audio) : IPhoneVoice
 {
     public int SampleRate => KokoroVoice.SampleRate;
 
     public async IAsyncEnumerable<float[]> SpeakAsync(string text, [EnumeratorCancellation] CancellationToken ct)
     {
         hops.Add(hop == "cloud" ? "cloud_tts" : "local_tts", new JsonObject { ["text"] = text });
+        var sentence = new List<float>();
         if (kokoro is null) { yield return new float[2400]; yield break; }  // 0.1 s of silence
         var t0 = Stopwatch.StartNew();
         var voice = PhoneVoice.From(KokoroVoice.SampleRate, kokoro.Stream);
@@ -338,8 +374,11 @@ sealed class RecordingVoice(string hop, Hops hops, KokoroVoice? kokoro, List<dou
         {
             if (first && firstAudio is not null) lock (firstAudio) firstAudio.Add(Math.Round(t0.Elapsed.TotalSeconds, 3));
             first = false;
+            sentence.AddRange(piece);
+            audio.Agent(piece);
             yield return piece;
         }
+        audio.Sentence(hop, sentence.ToArray());
     }
 }
 
@@ -391,7 +430,9 @@ static class FakeCaller
     public static async Task<List<JsonObject>> RunAsync(int port, string key, FakePatient p, List<(string Agent, string Caller)> script, KokoroVoice voice)
     {
         using var ws = new ClientWebSocket();
-        await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/media?call={key}"), default);
+        // PHONE_TEST_CALLER_URL: dial through a tunnel (wss://<name>.trycloudflare.com/media) as Twilio would
+        var url = Environment.GetEnvironmentVariable("PHONE_TEST_CALLER_URL") ?? $"ws://127.0.0.1:{port}/media";
+        await ws.ConnectAsync(new Uri($"{url}?call={key}"), default);
         var marks = new HashSet<string>();
         var media = 0;
         var listen = Task.Run(async () =>
@@ -445,13 +486,22 @@ static class FakeCaller
         }
         await WaitFor(0);  // the greeting
         var turns = new List<JsonObject>();
+        var expect = 0;  // the server's turn count: one per piece the caller says
         for (int i = 0; i < script.Count; i++)
         {
             var t0 = Stopwatch.StartNew();
-            var pcm = PhoneAudio.Resample(PhoneAudio.FromFloat(voice.Synthesize(script[i].Caller)), KokoroVoice.SampleRate, 8000);
-            var mu = PhoneAudio.EncodeMuLaw(pcm);
-            for (int k = 0; k < mu.Length; k += 160) await Frame(mu[k..Math.Min(k + 160, mu.Length)]);
-            var replied = await WaitFor(i + 1);
+            // "a | b | c": said in pieces with a 1.6 s pause between them (longer than the end-of-speech cut), so each
+            // piece is its own turn, as when a caller reads a record number in groups
+            var pieces = script[i].Caller.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            for (int j = 0; j < pieces.Length; j++)
+            {
+                var pcm = PhoneAudio.Resample(PhoneAudio.FromFloat(voice.Synthesize(pieces[j])), KokoroVoice.SampleRate, 8000);
+                var mu = PhoneAudio.EncodeMuLaw(pcm);
+                for (int k = 0; k < mu.Length; k += 160) await Frame(mu[k..Math.Min(k + 160, mu.Length)]);
+                if (j < pieces.Length - 1) for (int k = 0; k < 80; k++) await Frame(silence);
+            }
+            expect += pieces.Length;
+            var replied = await WaitFor(expect);
             turns.Add(new JsonObject { ["call"] = key, ["replied"] = replied, ["seconds"] = Math.Round(t0.Elapsed.TotalSeconds, 1) });
             for (int k = 0; k < 25; k++) await Frame(silence);
         }
@@ -461,5 +511,67 @@ static class FakeCaller
         await listen.WaitAsync(TimeSpan.FromSeconds(5));
         turns.ForEach(t => t["media_frames_back"] = media);
         return turns;
+    }
+}
+
+/// <summary>Both sides of a call as heard on the media stream, kept on this PC: the caller's audio as it arrived
+/// (8 kHz) and the agent's voice as sent (placed in time, played at real-time pace), plus each spoken sentence at
+/// 24 kHz under voice/. Writes caller.wav, agent.wav and call-both.wav (stereo: left caller, right agent).</summary>
+sealed class CallAudio(string dir)
+{
+    readonly Stopwatch _clock = Stopwatch.StartNew();
+    readonly List<short> _caller = [], _agent = [];
+    readonly object _lock = new();
+    int _n;
+
+    static int Now(Stopwatch c) => (int)(c.Elapsed.TotalSeconds * 8000);
+
+    public void Caller(short[] pcm, int rate)
+    {
+        var x = PhoneAudio.Resample(pcm, rate, 8000);
+        lock (_lock) { Pad(_caller, Now(_clock)); _caller.AddRange(x); }
+    }
+
+    public void Agent(float[] piece)
+    {
+        var x = PhoneAudio.Resample(PhoneAudio.FromFloat(piece), KokoroVoice.SampleRate, 8000);
+        lock (_lock) { Pad(_agent, Now(_clock)); _agent.AddRange(x); }
+    }
+
+    public void Sentence(string hop, float[] audio)
+    {
+        if (audio.Length < 4800) return;  // the silent cloud stand-in in local mode
+        Directory.CreateDirectory(Path.Combine(dir, "voice"));
+        int n = Interlocked.Increment(ref _n);
+        File.WriteAllBytes(Path.Combine(dir, "voice", $"{n:D2}-{hop}.wav"), KokoroVoice.ToWav(audio));
+    }
+
+    static void Pad(List<short> track, int at)
+    {
+        if (track.Count < at - 8000) track.AddRange(new short[at - track.Count]);  // a gap over 1 s: silence
+    }
+
+    public void Write()
+    {
+        short[] c, a;
+        lock (_lock) { c = [.. _caller]; a = [.. _agent]; }
+        if (c.Length == 0 && a.Length == 0) return;
+        File.WriteAllBytes(Path.Combine(dir, "caller.wav"), Wav([c], 8000));
+        File.WriteAllBytes(Path.Combine(dir, "agent.wav"), Wav([a], 8000));
+        File.WriteAllBytes(Path.Combine(dir, "call-both.wav"), Wav([c, a], 8000));
+    }
+
+    static byte[] Wav(short[][] ch, int rate)
+    {
+        int n = ch.Max(x => x.Length), k = ch.Length;
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write("RIFF"u8); w.Write(36 + n * 2 * k); w.Write("WAVE"u8); w.Write("fmt "u8); w.Write(16); w.Write((short)1);
+        w.Write((short)k); w.Write(rate); w.Write(rate * 2 * k); w.Write((short)(2 * k)); w.Write((short)16);
+        w.Write("data"u8); w.Write(n * 2 * k);
+        for (int i = 0; i < n; i++)
+            foreach (var x in ch) w.Write(i < x.Length ? x[i] : (short)0);
+        w.Flush();
+        return ms.ToArray();
     }
 }

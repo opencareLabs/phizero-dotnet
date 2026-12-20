@@ -50,6 +50,12 @@
     <Copy Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" SourceFiles="@(_PhzFiles)"
           DestinationFiles="@(_PhzFiles->'$(PHIZeroSpecDir)%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" SourceFiles="@(_PhzCommon)" DestinationFolder="$(PHIZeroSpecDir)" />
+    <!-- The zip keeps the commit's file times, which are older than an earlier build: touch the files so a new
+         PHIZeroSpecRef rebuilds the embedded rules. -->
+    <ItemGroup Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'">
+      <_PhzFetched Include="$(PHIZeroSpecDir)**\*" />
+    </ItemGroup>
+    <Touch Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" Files="@(_PhzFetched)" />
     <WriteLinesToFile Condition="'$(_PhzHave)' != '$(PHIZeroSpecRef)'" File="$(_PhzStamp)" Lines="$(PHIZeroSpecRef)" Overwrite="true" />
   </Target>
 

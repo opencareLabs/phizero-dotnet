@@ -5,7 +5,7 @@
 # FISH_API_KEY or the fishvoice DPAPI file. Never printed. The model runs locally (llama.cpp, CPU, 127.0.0.1 only).
 param([Parameter(Mandatory)][string]$Work, [string[]]$Runs = @('azure-local', 'azure-deid', 'azure-deid-only', 'azure-off'),
       [int]$Patients = 3, [string]$PythonRepo = '', [string]$ResourceGroup = 'rg-phizero', [string]$Speech = 'phizero-speech-service',
-      [string]$Deid = 'phizerodeid', [string]$Kokoro = '')
+      [string]$Deid = 'phizerodeid', [string]$Kokoro = '', [string]$SpecRef = '')   # -SpecRef: test a newer shared spec commit
 $ErrorActionPreference = 'Continue'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 if (-not $PythonRepo) { $PythonRepo = Join-Path (Split-Path $root -Parent) 'phizero' }
@@ -35,7 +35,8 @@ if ($needFish -and -not $env:FISH_API_KEY) {
 }
 
 $exe = "$PSScriptRoot\bin\Release\net10.0\PHIZero.AzureLive.exe"
-dotnet build "$PSScriptRoot" -c Release -v q -nologo | Out-Null
+$specArg = if ($SpecRef) { @("-p:PHIZeroSpecRef=$SpecRef") } else { @() }
+dotnet build "$PSScriptRoot" -c Release -v q -nologo @specArg | Out-Null
 if ($needFish -and -not (Test-Path "$Work\fish-audio")) { & $exe --make-audio fish --work $Work --audio "$Work\fish-audio" }
 
 docker rm -f phz-live-llama 2>$null | Out-Null
