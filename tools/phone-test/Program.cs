@@ -103,7 +103,7 @@ site.Map("/media", async (HttpContext ctx) =>
     using var socket = await ctx.WebSockets.AcceptWebSocketAsync();
     Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} ws accepted (101 sent)");
     var script = Scripts.For(p, kind);
-    var stt = new WhisperStt(whisper.CreateBuilder().WithLanguage("en").WithThreads(4).Build(), log, audio.Caller);
+    var stt = new WhisperStt(whisper.CreateBuilder().WithLanguage("en").WithThreads(4).Build(), audio.Caller);
     var cloud = new RecordingVoice("cloud", hops, opts.Live ? kokoro : null, null, audio);
     var local = new RecordingVoice("local", hops, kokoro, firstAudio, audio);
     var recorded = new RecordingChat(llm, hops, log);
@@ -118,7 +118,7 @@ site.Map("/media", async (HttpContext ctx) =>
     }
     else
     {
-        var turns = await Unguarded.RunAsync(socket, stt, recorded, cloud, Scripts.System(script), script[0].Agent);
+        var turns = await Unguarded.RunAsync(socket, stt, recorded, cloud, Scripts.System(script), script[0].Agent, log);
         lock (calls) calls.Add(new JsonObject { ["call"] = key, ["kind"] = kind, ["turns"] = turns, ["seconds"] = Math.Round(t0.Elapsed.TotalSeconds, 1) });
     }
     callsDone.Release();
@@ -311,7 +311,7 @@ sealed class FileLog(string path) : ILoggerProvider, ILogger
 /// <summary>Whisper on this machine, with a simple end-of-speech check: an utterance ends after 0.7 s under the
 /// energy floor that follows at least 0.25 s of speech (or after 15 s). The app logs each transcript at Debug and
 /// puts it on a span, as voice apps do; PHIZero's scrub must catch it.</summary>
-sealed class WhisperStt(WhisperProcessor whisper, ILogger log, Action<short[], int> tap) : IPhoneSpeechToText
+sealed class WhisperStt(WhisperProcessor whisper, Action<short[], int> tap) : IPhoneSpeechToText
 {
     readonly List<float> _buf = [];
     double _speech, _silence, _floor = 200;
@@ -386,7 +386,7 @@ sealed class RecordingVoice(string hop, Hops hops, KokoroVoice? kokoro, List<dou
 static class Unguarded
 {
     public static async Task<int> RunAsync(WebSocket socket, IPhoneSpeechToText stt, IChatClient llm, IPhoneVoice voice,
-                                           string system, string greeting)
+                                           string system, string greeting, ILogger log)
     {
         var proto = new TwilioMediaStream();
         var history = new List<ChatMessage> { new(ChatRole.System, system), new(ChatRole.Assistant, greeting) };
@@ -412,6 +412,9 @@ static class Unguarded
             if (ev is PhoneStart) { await Say(greeting); continue; }
             if (ev is PhoneAudioIn a && await stt.PushAsync(a.Pcm, a.SampleRate, default) is { } heard)
             {
+                // a plain app logs and traces what it heard (no PHIZero: this is what the scan should catch)
+                using (var span = App.Source.StartActivity("phone.turn")) span?.SetTag("stt.text", heard);
+                log.LogDebug("heard: {Text}", heard);
                 history.Add(new ChatMessage(ChatRole.User, heard));
                 turns++;
                 var reply = (await llm.GetResponseAsync(history)).Text;
