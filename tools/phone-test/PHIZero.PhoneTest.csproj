@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Phone-style test of PHIZero.Telephony with local Whisper and a local model in Ollama (the .NET match of
+       examples/pipecat-clinic-bot/phone_test.py in opencareLabs/phizero), and the server for one real Twilio
+       call. Not in PHIZero.slnx and not packed. How to run: tools/phone-test/README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
+    <PackageReference Include="OpenTelemetry" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" Version="1.22.0" />
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PHIZero\PHIZero.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero.Kokoro\PHIZero.Kokoro.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero.Telephony\PHIZero.Telephony.csproj" />
+  </ItemGroup>
+
+</Project>
