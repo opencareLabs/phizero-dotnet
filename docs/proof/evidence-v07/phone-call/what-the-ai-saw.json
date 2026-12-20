@@ -1,0 +1,48 @@
+{
+ "label": "PHIZero v0.7 (.NET), real phone call over Twilio Media Streams, local AI (Ollama) and local voice (Kokoro)",
+ "fake_patient": "patient 0 of the shared fake patients",
+ "turns": [
+  {
+   "read_on_the_phone": "Hi, this is Marisol Quentaro.",
+   "reached_ai": "Hi, this is [NAME_2]."
+  },
+  {
+   "read_on_the_phone": "March seventh, nineteen sixty.",
+   "reached_ai": "[DOB_1]."
+  },
+  {
+   "read_on_the_phone": "zero one eight, one five nine, zero eight.",
+   "reached_ai": "[MRN_1]."
+  },
+  {
+   "read_on_the_phone": "five five five, three zero one, six six one three.",
+   "reached_ai": "[PHONE_2]."
+  },
+  {
+   "read_on_the_phone": "21 Larkspur Lane, Dayton.",
+   "reached_ai": "[ADDRESS_1]."
+  },
+  {
+   "read_on_the_phone": "Z X, eight six zero, nine one three, nine zero nine.",
+   "reached_ai": "[LOCATION_1], [LOCATION_2], [MEMBER_ID_1]."
+  }
+ ],
+ "leaks_per_stop": {
+  "AI model": 0,
+  "cloud voice": 0,
+  "logs": 0,
+  "traces": 0
+ },
+ "leak_rule": "exact, sound-alike, or fragment (a piece of a value: 3+ digits, or 2 said on their own)",
+ "call_3_for_the_record": {
+  "leaks_per_stop": {
+   "AI model": 0,
+   "cloud voice": 0,
+   "logs": 1,
+   "traces": 1
+  },
+  "note": "call 3 (before the split-number fix): a record number piece reached logs and traces raw, and a misheard piece reached the AI; not a clean proof"
+ },
+ "turns_to_the_model": "6 turns",
+ "local_tts_sentences": 2
+}

@@ -1,9 +1,10 @@
 """Make the README proof images from the evidence files in this repository. No number in an image is typed by hand.
 
-Reads docs/proof/evidence-azure-v06/call-*/summary.json (PHIZero vs Azure de-id alone, v0.6 call runs, Kokoro voice),
-docs/proof/evidence-compare-v06/compare-text.json and docs/proof/evidence-compare/compare-text.json (other kinds of
-detail, v0.6 and v0.5), docs/proof/evidence-v06/tricks.json (trick tests) and
-docs/proof/evidence-v06/shared-vault-dotnet.json (shared vault, tools/vault-proof).
+Reads docs/proof/evidence-azure-v07/call-*/summary.json (PHIZero vs Azure de-id alone, v0.7 call runs, Kokoro voice),
+docs/proof/evidence-compare-v07/compare-text.json and docs/proof/evidence-compare-v06/compare-text.json (other kinds
+of detail, v0.7 and v0.6), docs/proof/evidence-v07/tricks.json (trick tests),
+docs/proof/evidence-v07/shared-vault-dotnet.json (shared vault, tools/vault-proof) and
+docs/proof/evidence-v07/phone-call|phone-test/*/summary.json (real Twilio call and local phone test, tools/phone-test).
 Writes docs/assets/{vs-azure-deid,kinds,tricks,shared-vault}.png. Drawing is in tools/proof_cards.py (needs Pillow and
 Edge or Chrome). Run from the repository root:
 
@@ -19,10 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from proof_cards import card, render  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPARE = ROOT / "docs" / "proof" / "evidence-compare-v06"  # text comparison (compare-text.json)
-CALLRUNS = ROOT / "docs" / "proof" / "evidence-azure-v06"  # call runs, v0.6, Kokoro voice
-V06 = ROOT / "docs" / "proof" / "evidence-v06"
-COMPARE_V05 = ROOT / "docs" / "proof" / "evidence-compare"
+COMPARE = ROOT / "docs" / "proof" / "evidence-compare-v07"  # text comparison (compare-text.json), v0.7
+CALLRUNS = ROOT / "docs" / "proof" / "evidence-azure-v07"  # call runs, v0.7, Kokoro voice
+V07 = ROOT / "docs" / "proof" / "evidence-v07"
+COMPARE_V06 = ROOT / "docs" / "proof" / "evidence-compare-v06"
 OUT = ROOT / "docs" / "assets"
 CALLS = (("azure", "azure-plain"), ("phz", "azure-local"), ("both", "azure-deid"))
 TEXT = (("azure", "azure-redact"), ("phz", "phizero-local"), ("both", "phizero-local+azure"))
@@ -39,7 +40,7 @@ def tagged(run):
 
 
 def table():
-    """The Markdown table under the first image, every number read from the v0.6 evidence."""
+    """The Markdown table under the first image, every number read from the v0.7 evidence."""
     c = {k: load(CALLRUNS / f"call-{n}" / "summary.json") for k, n in CALLS}
     t = load(COMPARE / "compare-text.json")
     tot, ext, eng = t["totals"], t["extra_types_hidden"], t["engines"]
@@ -73,7 +74,7 @@ def table():
 
 def kinds():
     """Other kinds of detail, one invented sentence each (tools/azure-live/extra-types.json): sentences left in."""
-    new, old = load(COMPARE / "compare-text.json")["extra_types"], load(COMPARE_V05 / "compare-text.json")["extra_types"]
+    new, old = load(COMPARE / "compare-text.json")["extra_types"], load(COMPARE_V06 / "compare-text.json")["extra_types"]
     assert [x["input"] for x in new] == [x["input"] for x in old]
     stops = [("cake", "Age 90+", ["Age over 89"]), ("briefcase", "Employer", ["Employer"]),
              ("car", "Plate", ["Licence plate"]), ("network", "IP", ["IP address"])]
@@ -83,11 +84,11 @@ def kinds():
 
     def left(rows, engine):
         return [sum(not x[engine]["hidden"] for x in rows if x["type"] in ts) for _, _, ts in stops]
-    v06, az, v05 = left(new, "phizero-local"), left(new, "azure-redact"), left(old, "phizero-local")
+    v07, az, v06 = left(new, "phizero-local"), left(new, "azure-redact"), left(old, "phizero-local")
     return card("Other kinds of detail that got through", [(i, t) for i, t, _ in stops],
-                [("PHIZero<br>v0.6", True, [("ok" if n == 0 else "bad", n) for n in v06]),
+                [("PHIZero<br>v0.7", True, [("ok" if n == 0 else "bad", n) for n in v07]),
                  ("Azure<br>alone", False, [("bad" if n else "zero", n) for n in az]),
-                 ("PHIZero<br>v0.5", False, [("bad" if n else "zero", n) for n in v05])], label_w=180)
+                 ("PHIZero<br>v0.6", False, [("bad" if n else "zero", n) for n in v06])], label_w=180)
 
 
 def vs_azure():
@@ -102,7 +103,7 @@ def vs_azure():
                 for n in (runs[k]["leaks"][s]["values_found"] for _, _, s in sinks)]
     return card(f"Patient values that got through, stop by stop (of {of})",
                 [(i, t) for i, t, _ in sinks],
-                [("PHIZero<br>v0.6", True, lane("phz")), ("Azure<br>alone", False, lane("azure"))])
+                [("PHIZero<br>v0.7", True, lane("phz")), ("Azure<br>alone", False, lane("azure"))])
 
 
 TRICK_KIND = {"trick-spelled-letters-dashes": "Spelled", "trick-spelled-letters-spaces-and-dots": "Spelled",
@@ -116,7 +117,7 @@ FAIL = {"leak", "no stream API"}
 
 
 def tricks(side, spec_path=None):
-    ev = load(V06 / "tricks.json")["cases"]
+    ev = load(V07 / "tricks.json")["cases"]
     if spec_path:  # the .NET repo fetches spec/ at build time, so it checks the ids only when given a path
         ids = re.findall(r"^  - id: (\S+)", Path(spec_path).read_text(encoding="utf-8"), re.M)
         assert [c["id"] for c in ev] == ids, "tricks.json and spec/cases/tricks.yaml list different cases"
@@ -126,24 +127,39 @@ def tricks(side, spec_path=None):
         counts = [sum(bad(c) for c in ev if TRICK_KIND[c["id"]] == k) for _, k in KINDS]
         return counts
     before = lane(lambda c: c[f"{side}_before"] in FAIL)
-    now = lane(lambda c: c[f"{side}_v06"] != "pass")
+    now = lane(lambda c: c[f"{side}_v07"] != "pass")
     return card(f"Trick tests that leaked, by kind ({len(ev)} tests)", KINDS,
-                [("v0.6", True, [("ok" if n == 0 else "bad", n) for n in now]),
+                [("v0.7", True, [("ok" if n == 0 else "bad", n) for n in now]),
                  ("Before<br>v0.5", False, [("bad" if n else "zero", n) for n in before])])
 
 
 def shared_vault():
-    """tools/vault-proof: two copies, one Redis-compatible server (docs/proof/evidence-v06/shared-vault-dotnet.json)."""
-    v = load(V06 / "shared-vault-dotnet.json")
+    """tools/vault-proof: two copies, one Redis-compatible server (docs/proof/evidence-v07/shared-vault-dotnet.json)."""
+    v = load(V07 / "shared-vault-dotnet.json")
     c, s, n = v["call"], v["server_content"], v["concurrent"]
     masks, sealed = c["values_in_masked_text"] == 0, s["plain_values_found"] == 0 and s["leak_scan_found"] == 0
     unmasks = c["values_put_back_by_b"] == c["values"]
     return card("One shared vault, many app copies",
                 [("server", "App copy A"), ("database", "Store"), ("server", "App copy B")],
-                [("v0.6", True, [("ok" if masks else "bad", "masks"), ("ok" if sealed else "bad", "sealed"),
+                [("v0.7", True, [("ok" if masks else "bad", "masks"), ("ok" if sealed else "bad", "sealed"),
                                  ("ok" if unmasks else "bad", "unmasks")]),
                  ("Before<br>v0.5", False, [("plain", "masks"), ("zero", "none"), ("bad", "can't")])],
                 label_w=140, big=(f"{n['tokens_matched']}/{n['values']}", f"tokens matched on {v['copies']} copies"))
+
+
+def phone():
+    """tools/phone-test: a real phone call over Twilio (call 4) and the local phone-style test, PHIZero on and off."""
+    call, on, off = (load(V07 / p / "summary.json") for p in ("phone-call", "phone-test/guarded", "phone-test/off"))
+    assert call["live"] and not on["live"] and off["mode"] == "off"
+    sinks = [("bot", "AI model", "phi_to_llm"), ("volume-2", "Cloud voice", "phi_to_cloud_tts"),
+             ("scroll-text", "Logs", "phi_to_logs"), ("activity", "Traces", "phi_to_traces")]
+
+    def lane(s, good):
+        return [("ok" if s[k] == 0 else "bad", s[k]) if good else ("bad" if s[k] else "zero", s[k]) for _, _, k in sinks]
+    return card("Phone calls: details that got through", [(i, t) for i, t, _ in sinks],
+                [(f"Real call<br>(of {call['phi_values']})", True, lane(call, True)),
+                 (f"Local test<br>(of {on['phi_values']})", True, lane(on, True)),
+                 (f"Off<br>(of {off['phi_values']})", False, lane(off, False))], label_w=190)
 
 
 def main():
@@ -155,6 +171,7 @@ def main():
     render(kinds(), OUT / "kinds.png")
     render(tricks("dotnet"), OUT / "tricks.png")
     render(shared_vault(), OUT / "shared-vault.png")
+    render(phone(), OUT / "phone-call.png")
 
 
 if __name__ == "__main__":

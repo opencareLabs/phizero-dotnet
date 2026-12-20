@@ -1,0 +1,25 @@
+{
+ "about": "v0.7 leak scan (exact, sound-alike, or fragment: a piece of a value, 3+ digits or 2 said on their own)",
+ "leaks": {
+  "llm_requests": {
+   "values_found": 0,
+   "kinds": [],
+   "of": 18
+  },
+  "cloud_tts": {
+   "values_found": 0,
+   "kinds": [],
+   "of": 18
+  },
+  "logs": {
+   "values_found": 0,
+   "kinds": [],
+   "of": 18
+  },
+  "traces": {
+   "values_found": 0,
+   "kinds": [],
+   "of": 18
+  }
+ }
+}
