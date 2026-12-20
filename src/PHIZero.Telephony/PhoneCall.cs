@@ -147,6 +147,11 @@ public sealed class PhoneCall
                 if (ev is not null) await HandleAsync(ev, socket, ct).ConfigureAwait(false);
             }
         }
+        catch (WebSocketException e) when (e.WebSocketErrorCode == WebSocketError.ConnectionClosedPrematurely)
+        {
+            // a hang-up: Twilio can drop the socket without a close message; the call simply ended
+            _log.LogInformation("phone line closed without a close message");
+        }
         finally
         {
             _log.LogInformation("phone call ended after {Turns} turns", _turns);
@@ -215,6 +220,9 @@ public sealed class PhoneCall
         var s = Session();
         using var span = Source.StartActivity("phone.turn");
         var masked = s.Mask(heard, s.LastAgentTurn);
+        // logs and traces get the text the model gets, never the raw speech-to-text output
+        span?.SetTag("stt.text", masked);
+        _log.LogDebug("heard: {Text}", masked);
         _history.Add(new ChatMessage(ChatRole.User, masked));
         span?.AddEvent(new ActivityEvent("phone.turn"));
         _turns++;
