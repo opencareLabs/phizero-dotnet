@@ -35,7 +35,7 @@ public sealed class PHIZeroKernelFilter(PHIGuard guard, string llmEngine, string
         _promptFunctions.AddOrUpdate(context.Function, new object());
         if (context.RenderedPrompt is not { } prompt) return;
         var s = Session(context.Arguments);
-        var masked = MaskChatPrompt(s, prompt);
+        var masked = MaskChatPrompt(s, prompt, llmEngine);
         s.AssertClean(masked, llmEngine);
         context.RenderedPrompt = masked;
     }
@@ -48,30 +48,30 @@ public sealed class PHIZeroKernelFilter(PHIGuard guard, string llmEngine, string
     /// user message with the assistant message before it as context, as the IChatClient guard does.
     /// Without that, "Four four seven, two nine one" after "your record number?" lost its label.
     /// Any other prompt is masked as one text with no context.</summary>
-    static string MaskChatPrompt(PHISession s, string prompt)
+    static string MaskChatPrompt(PHISession s, string prompt, string engine)
     {
-        if (!MessageTag.IsMatch(prompt)) return s.Mask(prompt, "");
+        if (!MessageTag.IsMatch(prompt)) return s.Mask(prompt, "", engine: engine);
         var sb = new StringBuilder();
         int at = 0;
         string prevAssistant = "";
         foreach (Match m in MessageTag.Matches(prompt))
         {
-            sb.Append(s.Mask(prompt[at..m.Index], ""));  // text between tags, if any
+            sb.Append(s.Mask(prompt[at..m.Index], "", engine: engine));  // text between tags, if any
             var role = RoleAttr.Match(m.Groups["attrs"].Value) is { Success: true } r ? r.Groups["role"].Value : "";
             var body = m.Groups["body"];
             var ctx = role == "user" ? prevAssistant : "";
             // SK HTML-encodes variable values ("O'Callaghan" -> "O&#39;Callaghan"); mask the plain text,
             // then encode it again. A body with child tags (<text>, <image>) is masked as it is.
             var masked = body.Value.Contains('<')
-                ? s.Mask(body.Value, ctx)
-                : WebUtility.HtmlEncode(s.Mask(WebUtility.HtmlDecode(body.Value), ctx));
+                ? s.Mask(body.Value, ctx, engine: engine)
+                : WebUtility.HtmlEncode(s.Mask(WebUtility.HtmlDecode(body.Value), ctx, engine: engine));
             sb.Append(prompt, m.Index, body.Index - m.Index)
               .Append(masked)
               .Append(prompt, body.Index + body.Length, m.Index + m.Length - body.Index - body.Length);
             if (role == "assistant") prevAssistant = WebUtility.HtmlDecode(body.Value);
             at = m.Index + m.Length;
         }
-        return sb.Append(s.Mask(prompt[at..], "")).ToString();
+        return sb.Append(s.Mask(prompt[at..], "", engine: engine)).ToString();
     }
 
     public async Task OnFunctionInvocationAsync(FunctionInvocationContext context, Func<FunctionInvocationContext, Task> next)

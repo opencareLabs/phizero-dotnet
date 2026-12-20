@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <Version>0.1.0</Version>
+    <Version>0.8.0</Version>
     <Authors>opencareLabs</Authors>
     <Company>opencareLabs</Company>
     <Copyright>Copyright 2026 opencareLabs</Copyright>
@@ -19,7 +19,7 @@
          downloads spec/ and the common-word list from this commit into spec/ (see docs/SHARED-SPEC.md).
          It must be a commit on phizero main (CI checks this), not a branch commit.
          To move to a newer spec, change this one value. -->
-    <PHIZeroSpecRef>70ccbcffc7ae4035c6910963bc6adf2fd2b39ddc</PHIZeroSpecRef>
+    <PHIZeroSpecRef>3e422f404121e5449f54df0f5b558dd8abc35a69</PHIZeroSpecRef>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />

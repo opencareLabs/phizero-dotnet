@@ -166,8 +166,9 @@ public sealed class PHISession
     // ---- LLM hop ----
 
     /// <summary>Replace PHI with stable tokens. previousTurn is what the other speaker said just
-    /// before: null means "use the last agent turn seen"; "" means "no context".</summary>
-    public string Mask(string text, string? previousTurn = null, string hop = "llm")
+    /// before: null means "use the last agent turn seen"; "" means "no context". engine: the policy engine the
+    /// masked text goes to, kept on the ledger event so a report can count per vendor.</summary>
+    public string Mask(string text, string? previousTurn = null, string hop = "llm", string? engine = null)
     {
         var prev = previousTurn ?? LastAgentTurn;
         var bare = Text.Blank(text);  // tokens already in the text are never re-masked
@@ -185,16 +186,16 @@ public sealed class PHISession
         spans.AddRange(WatchHits(bare).Select(h => new Hit(h.Start, h.End, h.Label, Vault.TokenFor(h.Label, h.Value))));
         spans.AddRange(UnsureSpans(bare));
         var (outp, labels) = Text.Replace(text, spans, Vault.TokenFor);
-        if (labels.Count > 0) Guard.Ledger.Add(hop, "masked", labels: labels, session: Id);
+        if (labels.Count > 0) Guard.Ledger.Add(hop, "masked", engine: engine, labels: labels, session: Id);
         return outp;
     }
 
     /// <summary>Mask only values the vault already knows (exact and sound-alike).</summary>
-    public string MaskKnown(string text, string hop = "llm")
+    public string MaskKnown(string text, string hop = "llm", string? engine = null)
     {
         var spans = Vault.FindKnown(Text.Blank(text)).Select(h => new Hit(h.Start, h.End, Vault.LabelOf(h.Token) ?? "PHI", h.Token)).ToList();
         var (outp, labels) = Text.Replace(text, spans, Vault.TokenFor);
-        if (labels.Count > 0) Guard.Ledger.Add(hop, "masked", labels: labels, session: Id, reason: "found by the final check");
+        if (labels.Count > 0) Guard.Ledger.Add(hop, "masked", engine: engine, labels: labels, session: Id, reason: "found by the final check");
         return outp;
     }
 
@@ -297,7 +298,7 @@ public sealed class PHISession
             Guard.Ledger.Add("tts", "routed", Policy.LocalTts, all, $"{engine} not allowed PHI", Id);
             return new TtsRoute(Vault.Rehydrate(text), Policy.LocalTts, "routed", all);
         }
-        if (raw.Count > 0) text = Mask(text, "", "tts");
+        if (raw.Count > 0) text = Mask(text, "", "tts", engine);
         var neutral = Vault.Token.Replace(text, m => Rules.Neutral.GetValueOrDefault(Vault.LabelOf(m.Value) ?? "", "that detail"));
         Guard.Ledger.Add("tts", "blocked", engine, all, "PHI spoken as neutral words", Id);
         return new TtsRoute(neutral, engine, "blocked", all);

@@ -12,7 +12,7 @@ namespace PHIZero;
 /// </summary>
 public static class Report
 {
-    public static readonly string Version = typeof(Report).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "0.1.0";
+    public static readonly string Version = typeof(Report).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "0.8.0";
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static JsonObject Build(Policy policy, Ledger ledger, IReadOnlyList<HopLock> hops, IReadOnlyList<VendorFinding> findings,

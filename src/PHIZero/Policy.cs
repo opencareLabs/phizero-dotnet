@@ -26,7 +26,8 @@ public sealed class Policy
     public Dictionary<string, ToolSettings> Tools { get; set; } = new();
     public ExportSettings Export { get; set; } = new();
 
-    static readonly HashSet<string> Kinds = ["stt", "tts", "llm", "tool", "log", "trace", "storage", "other"];
+    // observability: error and LLM-trace services (Sentry, Langfuse, LangSmith). memory: agent memory or vector stores.
+    static readonly HashSet<string> Kinds = ["stt", "tts", "llm", "tool", "log", "trace", "storage", "observability", "memory", "other"];
 
     public Engine Engine(string name) =>
         Engines.FirstOrDefault(e => e.Name == name) ?? throw new KeyNotFoundException($"engine '{name}' is not in the policy");

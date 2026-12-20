@@ -95,7 +95,7 @@ public sealed class PHIZeroChatClient(IChatClient inner, PHIGuard guard, string 
         {
             var ctx = m.Role == ChatRole.User ? previous : "";
             var copy = m.Clone();
-            copy.Contents = m.Contents.Select(c => MaskContent(s, c, ctx, toolNames)).ToList();
+            copy.Contents = m.Contents.Select(c => MaskContent(s, c, ctx, toolNames, llmEngine)).ToList();
             if (m.Role == ChatRole.Assistant) previous = copy.Text;
             outp.Add(copy);
         }
@@ -108,16 +108,16 @@ public sealed class PHIZeroChatClient(IChatClient inner, PHIGuard guard, string 
         // The final check read the whole context and found more than the per-message mask did.
         // Learn() kept those values: mask them, then check once more (throws PHIBlockedException).
         foreach (var m in outp)
-            m.Contents = m.Contents.Select(c => c is TextContent t ? new TextContent(s.MaskKnown(t.Text)) : c).ToList();
+            m.Contents = m.Contents.Select(c => c is TextContent t ? new TextContent(s.MaskKnown(t.Text, engine: llmEngine)) : c).ToList();
         s.AssertClean(Flat(outp), llmEngine);
         return outp;
     }
 
     static string Flat(IEnumerable<ChatMessage> ms) => string.Join("\n", ms.Select(m => m.Text));
 
-    static AIContent MaskContent(PHISession s, AIContent c, string ctx, Dictionary<string, string> toolNames) => c switch
+    static AIContent MaskContent(PHISession s, AIContent c, string ctx, Dictionary<string, string> toolNames, string engine) => c switch
     {
-        TextContent t => new TextContent(Text.ContainsToken(t.Text) && !HasRaw(s, t.Text) ? t.Text : s.Mask(t.Text, ctx)),
+        TextContent t => new TextContent(Text.ContainsToken(t.Text) && !HasRaw(s, t.Text) ? t.Text : s.Mask(t.Text, ctx, engine: engine)),
         FunctionCallContent f => new FunctionCallContent(f.CallId, f.Name,
             f.Arguments?.ToDictionary(kv => kv.Key, kv => MaskValue(s, kv.Value))),
         FunctionResultContent r => new FunctionResultContent(r.CallId,
