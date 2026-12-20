@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Coverage-guided fuzzing with SharpFuzz + libFuzzer (the .NET match of the Python package's Atheris run).
+       Not in PHIZero.slnx and not packed. How to run: fuzz/README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpFuzz" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PHIZero\PHIZero.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero.Kokoro\PHIZero.Kokoro.csproj" />
+    <ProjectReference Include="..\..\src\PHIZero.Telephony\PHIZero.Telephony.csproj" />
+  </ItemGroup>
+
+</Project>
