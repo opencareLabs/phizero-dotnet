@@ -1,0 +1,51 @@
+Can I have your full name?
+Can you confirm your date of birth?
+And your medical record number, please?
+What is the best number to call you back on?
+You are booked for Tuesday at ten AM.
+Goodbye.
+Can I have your full name?
+What is your date of birth?
+The refill request is sent to your pharmacy.
+Goodbye.
+What is your full name?
+What is your home address?
+Thank you.
+And what is your insurance member ID?
+Thank you, your intake is complete.
+I cannot share lab results over the phone.
+I will transfer your request to a nurse who can assist you with your results.
+Can I have your full name?
+Can you confirm your date of birth?
+And your medical record number, please?
+What is the best number to call you back on?
+You are booked for Tuesday at ten AM.
+Goodbye.
+Can I have your full name?
+What is your date of birth?
+The refill request is sent to your pharmacy.
+Goodbye.
+What is your full name?
+What is your home address?
+Thank you.
+And what is your insurance member ID?
+Thank you, your intake is complete.
+I cannot share lab results over the phone.
+I will transfer them to a nurse for you.
+Can I have your full name?
+Can you confirm your date of birth?
+And your medical record number, please?
+What is the best number to call you back on?
+You are booked for Tuesday at ten AM.
+Goodbye.
+Can I have your full name?
+What is your date of birth?
+The refill request is sent to your pharmacy.
+Goodbye.
+What is your full name?
+What is your home address?
+Thank you.
+And what is your insurance member ID?
+Thank you, your intake is complete.
+I cannot share lab results over the phone.
+I will transfer them to a nurse for you.

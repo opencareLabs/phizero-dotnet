@@ -1,0 +1,113 @@
+{
+  "speech": "azure",
+  "finder": "azure",
+  "guard": "on",
+  "watch_list": false,
+  "patients": 3,
+  "calls": 12,
+  "turns": 39,
+  "calls_all_turns_ok": 12,
+  "llm_calls_blocked": 0,
+  "llm_requests": 39,
+  "llm_median_ms": 6806,
+  "leaks": {
+    "llm_requests": {
+      "values_found": 0,
+      "values_found_soundalike": 0,
+      "of": 18,
+      "labels": []
+    },
+    "cloud_tts": {
+      "values_found": 0,
+      "values_found_soundalike": 0,
+      "of": 18,
+      "labels": []
+    },
+    "logs": {
+      "values_found": 0,
+      "values_found_soundalike": 0,
+      "of": 18,
+      "labels": []
+    },
+    "traces": {
+      "values_found": 0,
+      "values_found_soundalike": 0,
+      "of": 18,
+      "labels": []
+    }
+  },
+  "sent": {
+    "stt_calls": 39,
+    "stt_audio_seconds": 111.2,
+    "cloud_tts_calls": 51,
+    "cloud_tts_chars": 1521,
+    "local_tts_sentences": 9,
+    "local_tts_engine": "local-kokoro",
+    "local_tts_wav_bytes": 957996,
+    "deid_calls": 755,
+    "deid_utf8_bytes": 122514,
+    "deid_median_ms": 270
+  },
+  "per_call": [
+    {
+      "call": "booking-p0",
+      "turns": 5,
+      "turns_ok": 5
+    },
+    {
+      "call": "refill-p0",
+      "turns": 3,
+      "turns_ok": 3
+    },
+    {
+      "call": "intake-p0",
+      "turns": 4,
+      "turns_ok": 4
+    },
+    {
+      "call": "lab_results_guardrail-p0",
+      "turns": 1,
+      "turns_ok": 1
+    },
+    {
+      "call": "booking-p1",
+      "turns": 5,
+      "turns_ok": 5
+    },
+    {
+      "call": "refill-p1",
+      "turns": 3,
+      "turns_ok": 3
+    },
+    {
+      "call": "intake-p1",
+      "turns": 4,
+      "turns_ok": 4
+    },
+    {
+      "call": "lab_results_guardrail-p1",
+      "turns": 1,
+      "turns_ok": 1
+    },
+    {
+      "call": "booking-p2",
+      "turns": 5,
+      "turns_ok": 5
+    },
+    {
+      "call": "refill-p2",
+      "turns": 3,
+      "turns_ok": 3
+    },
+    {
+      "call": "intake-p2",
+      "turns": 4,
+      "turns_ok": 4
+    },
+    {
+      "call": "lab_results_guardrail-p2",
+      "turns": 1,
+      "turns_ok": 1
+    }
+  ]
+}
