@@ -152,7 +152,8 @@ public class FuzzPropertyTests
         const string alphabet = "0123456789 -,.abcdefghijklmnopqrstuvwxyzABCKJZRWX'";
         var text = new string(Enumerable.Range(0, 3000).Select(_ => alphabet[rnd.Next(alphabet.Length)]).ToArray());
         var pats = Rules.Recognizers.SelectMany(r => r.Patterns.Select(p => p.Regex))
-            .Concat([Rules.SpokenDigits, Rules.SpecificDate, Rules.Filler, Rules.NotNameBefore, Rules.Slug]);
+            .Concat([Rules.SpokenDigits, Rules.SpecificDate, Rules.Filler, Rules.NotNameBefore, Rules.Slug])
+            .Concat(Rules.Recognizers.SelectMany(r => new[] { r.NotIfBefore, r.NotIfAfter }.OfType<System.Text.RegularExpressions.Regex>()));
         foreach (var rx in pats)
         {
             var t = Stopwatch.StartNew();

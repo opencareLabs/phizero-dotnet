@@ -5,10 +5,11 @@ using YamlDotNet.Serialization;
 
 namespace PHIZero;
 
-/// <summary>A pattern finder from spec/rules.yaml.</summary>
+/// <summary>A pattern finder from spec/rules.yaml. <c>NotIfBefore</c> / <c>NotIfAfter</c> (v0.7) drop a find
+/// when the text before it ends with, or the text after it starts with, that regex.</summary>
 public sealed record RecognizerRule(string Entity, string Label, IReadOnlyList<string> Context,
                                     IReadOnlyList<(string Name, Regex Regex, double Score, int Group)> Patterns,
-                                    string? Validate = null);
+                                    string? Validate = null, Regex? NotIfBefore = null, Regex? NotIfAfter = null);
 
 /// <summary>The shared rules file (spec/rules.yaml), the same file the Python package reads.</summary>
 public static class Rules
@@ -28,7 +29,9 @@ public static class Rules
         return new RecognizerRule(Str(m["entity"]), Str(m["label"]), List(m["context"]).Select(Str).ToList(),
             List(m["patterns"]).Select(p => (Str(Map(p)["name"]), Rx(Map(p)["regex"]), Num(Map(p)["score"]),
                 Map(p).TryGetValue("group", out var g) ? (int)Num(g) : 0)).ToList(),
-            m.TryGetValue("validate", out var v) ? Str(v) : null);
+            m.TryGetValue("validate", out var v) ? Str(v) : null,
+            m.TryGetValue("not_if_before", out var nb) ? Rx(nb) : null,
+            m.TryGetValue("not_if_after", out var na) ? Rx(na) : null);
     }).ToList();
 
     public static IReadOnlyDictionary<string, int> Priority { get; } =
