@@ -71,5 +71,9 @@ public class FuzzyTests
         Assert.Equal("0:fragment", string.Join(",", LeakScan.ScanTextDetail("heard: 08.", mrn).Select(kv => $"{kv.Key}:{kv.Value}")));
         Assert.Empty(LeakScan.ScanText("at 12:08, span a6ce59, took 9.0 s", mrn));
         Assert.Empty(LeakScan.ScanText("{\"chars\": 18, \"span_id\": \"0x2a018bf0\"}", mrn));  // a JSON number, an ID
+        // times and dates in log lines and spans are not pieces (v0.7 Pipecat rerun: "19:21:48.219" vs 555 194 8219)
+        Assert.Empty(LeakScan.ScanText("2026-12-20 19:21:48.219 | DEBUG | x, \"start_time\": \"2026-12-20T13:51:33.194821Z\"",
+            [new("5551948219", "PHONE")]));
+        Assert.Empty(LeakScan.ScanText("\"gen_ai.usage.input_tokens\": 194, \"turn\": 821", [new("5551948219", "PHONE")]));  // JSON counters
     }
 }
