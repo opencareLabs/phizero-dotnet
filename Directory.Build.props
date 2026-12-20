@@ -17,8 +17,9 @@
     <NoWarn>$(NoWarn);SKEXP0001;MEAI001</NoWarn>
     <!-- The shared spec (rules, fake patients, test cases) lives in opencareLabs/phizero. The build
          downloads spec/ and the common-word list from this commit into spec/ (see docs/SHARED-SPEC.md).
+         It must be a commit on phizero main (CI checks this), not a branch commit.
          To move to a newer spec, change this one value. -->
-    <PHIZeroSpecRef>f66a00e7424d0c9a702febb94626cdb13f71f7bc</PHIZeroSpecRef>
+    <PHIZeroSpecRef>70ccbcffc7ae4035c6910963bc6adf2fd2b39ddc</PHIZeroSpecRef>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />

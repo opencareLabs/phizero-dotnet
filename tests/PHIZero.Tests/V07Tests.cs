@@ -8,7 +8,7 @@ public class V07DetailTests
 {
     static RecognizerRule Rule(string entity) => Rules.Recognizers.Single(r => r.Entity == entity);
 
-    [Theory]
+    [V07SpecTheory]
     [InlineData("The building is 100 years old.", "100", true)]
     [InlineData("We live in a 100-year-old house.", "100", true)]
     [InlineData("It's 95 years old, that piano.", "95", true)]
@@ -27,7 +27,7 @@ public class V07DetailTests
     public void RulesWithoutTheFieldsRuleNothingOut() =>
         Assert.False(RulesFinder.RuledOut(Rule("PHZ_PLATE"), "The building is KJ51 ZRW", 16, 24));
 
-    [Theory]
+    [V07SpecTheory]
     [InlineData("i work at home depot on mondays", "home depot")]
     [InlineData("my employer is dollar general", "dollar general")]
     [InlineData("I work at the local bank.", null)]
@@ -38,4 +38,17 @@ public class V07DetailTests
             .Select(f => text[f.Start..f.End]).ToList();
         Assert.Equal(name is null ? [] : [name], finds);
     }
+}
+
+/// <summary>Runs only when the fetched shared spec has the v0.7 rules. While PHIZeroSpecRef still names a commit
+/// on phizero main from before v0.7, these are skipped in the <c>dotnet</c> job and run in the <c>next-spec</c> job.</summary>
+static class V07Spec
+{
+    public static readonly string? Skip = Rules.Recognizers.Any(r => r.Entity == "PHZ_EMPLOYER_NAME")
+        ? null : "needs the v0.7 shared spec (PHIZeroSpecRef is older)";
+}
+
+sealed class V07SpecTheoryAttribute : TheoryAttribute
+{
+    public V07SpecTheoryAttribute() => Skip = V07Spec.Skip;
 }
