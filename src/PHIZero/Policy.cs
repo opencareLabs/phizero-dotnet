@@ -108,6 +108,10 @@ public sealed class DetectionSettings
     public double MinScore { get; set; } = 0.35;
     /// <summary>Words that are never PHI in this deployment (clinic name, agent name).</summary>
     public List<string> AllowWords { get; set; } = [];
+    /// <summary>v0.8.1: keep dates and places (labels DATE and LOCATION) as they are, for a clinic whose
+    /// de-identification rests on HIPAA expert determination instead of Safe Harbor. Off by default: Safe Harbor
+    /// masks them. Dates of birth, street addresses, ages over 89 and every other kind are still masked.</summary>
+    public bool KeepDatesPlaces { get; set; }
 }
 
 public sealed class VaultSettings
