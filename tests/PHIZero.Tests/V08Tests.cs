@@ -270,6 +270,20 @@ public class V08Tests
     }
 
     [V08SpecFact]
+    public void VendorMapHasTheSharedShape()
+    {
+        var shape = new DeserializerBuilder().Build().Deserialize<object>(File.ReadAllText(Path.Combine(TestPaths.Spec, "map-shape.yaml")))!;
+        var led = new Ledger();
+        led.Add("llm", "masked", "cloud-llm", ["NAME"], session: "c1");
+        led.Add("tts", "routed", "local-piper", ["NAME"], session: "c1");
+        led.Add("tts", "rehydrated", "unlisted-tts", ["PHONE"], session: "c1");
+        led.Add("log", "scrubbed");
+        var m = VendorMap.Build(TestPaths.TestPolicy(), led);
+        Assert.Contains(m["rows"]!.AsArray(), r => (string)r!["engine"]! == "unlisted-tts");
+        Assert.Empty(ReportTests.ShapeErrors(m, shape));
+    }
+
+    [V08SpecFact]
     public void PhoneKeypadDigitsAreMaskedInAnyTurn()
     {
         var s = Guard().Session("keys");

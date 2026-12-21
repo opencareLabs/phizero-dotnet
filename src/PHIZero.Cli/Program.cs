@@ -20,11 +20,13 @@ static class Cli
             {
                 "check" => Check(a),
                 "report" => ReportCmd(a),
+                "map" => MapCmd(a),
                 "keygen" => Keygen(),
                 _ => Usage(2),
             };
         }
-        catch (Exception e) when (e is FormatException or FileNotFoundException or ArgumentException or YamlDotNet.Core.YamlException)
+        catch (Exception e) when (e is FormatException or FileNotFoundException or ArgumentException or KeyNotFoundException
+                                  or YamlDotNet.Core.YamlException)
         {
             Console.Error.WriteLine($"phizero: {e.Message}");
             return 2;
@@ -37,6 +39,8 @@ static class Cli
             usage: phizero check POLICY [--probe] [--json FILE]
                    phizero report --policy POLICY [--ledger events.jsonl] [--scan PATH ...] [--secrets secrets.json]
                                   [--vault FILE] [--extra extra.json] [--probe] [--hops check.json] [--out DIR]
+                   phizero map --policy POLICY [--ledger events.jsonl] [--scan ENGINE=PATH ...] [--secrets secrets.json]
+                               [--vault FILE] [--json FILE]
                    phizero keygen
             Keep PHI out of every hop, with proof. Not a compliance guarantee.
             """);
@@ -89,6 +93,15 @@ static class Cli
         var (j, m) = Report.Write(rep, a.Get("--out") ?? "phizero-report");
         Console.WriteLine($"verdict {rep["verdict"]}; wrote {j} and {m}");
         return (string)rep["verdict"]! == "PASS" ? 0 : 1;
+    }
+
+    /// <summary>v0.8: vendor, hop, BAA/DPA flag and PHI count per engine from a run (same JSON as Python's phizero map).</summary>
+    static int MapCmd(Args a)
+    {
+        var pol = Policy.Load(a.Get("--policy") ?? throw new ArgumentException("map needs --policy"));
+        var ledger = a.Get("--ledger") is { } lf ? Ledger.ReadJsonl(lf) : new Ledger();
+        var scans = a.GetAll("--scan");
+        return VendorMap.Run(pol, ledger, scans, scans.Count > 0 ? Secrets(a, pol) : [], a.Get("--json"));
     }
 }
 
