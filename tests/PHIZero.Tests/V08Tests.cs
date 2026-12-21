@@ -98,6 +98,14 @@ public class V08Tests
         Assert.True(on.Wrong.Count == 0, string.Join(", ", on.Wrong));
         Assert.Equal((12, 0, 0, 5, 3, 4), (on.Replies, on.Leaks, on.OverBlocks, on.Held, on.Partial, on.Passed));
         Assert.Equal((8, 0), (off.Leaks, off.OverBlocks));  // without the gate every record value is read out
+        // proof run: PHIZERO_EVIDENCE_OUT=docs/proof/evidence-v08/readback-dotnet.json dotnet test --filter ReadBackEvalsGateOnAndOff
+        if (Environment.GetEnvironmentVariable("PHIZERO_EVIDENCE_OUT") is { Length: > 0 } outFile)
+            File.WriteAllText(outFile, System.Text.Json.JsonSerializer.Serialize(new
+            {
+                about = "Read-back gate eval (v0.8): spec/readback-evals.yaml with the gate on and off. Counts only.",
+                date_utc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"), phizero = "dotnet", spec = Rules.HasV08 ? "v0.8" : "older",
+                runs = new[] { on, off },
+            }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.SnakeCaseLower }) + "\n");
     }
 
     [Fact]

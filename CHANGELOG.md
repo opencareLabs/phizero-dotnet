@@ -7,6 +7,32 @@ Nothing has been published to NuGet yet.
 
 ## [Unreleased]
 
+### Added (v0.8)
+- Cards and secrets from the shared spec (opencareLabs/phizero v0.8): `CARD`, `EXPIRY` (only in the card window) and
+  `SECRET` (PINs, also in money form after "PIN", passwords and codes up to the end of the sentence, API keys). A
+  `SECRET` is never put back by `Unmask`/`Rehydrate` and never spoken; only a tool whose `allow_phi` lists it gets it.
+- Keypad entries: the phone keypad now sends `<dtmf_inputs>1 2 3 4</dtmf_inputs>`, which the shared `keypad` rule
+  masks in every turn. `PHIGuard.ScrubField`: log and trace fields named `Digits`, `dtmf*`, `password`, `pin`,
+  `otp`, `api_key` become `[SECRET]` in `PHIZeroLoggerProvider` and `PHIScrubProcessor`.
+- `ForTts` says "that detail" for token-shaped text the call did not issue (`tts/unknown_token`, labels only).
+- Read-back gate (`read_back`, off by default), `PHISession.SetVerified()`, tool `id_args`, `Evals.ReadBack` over the
+  shared `spec/readback-evals.yaml`.
+- Memory hop: `PHIGuard.ForMemory()` / `PHISession.ForMemory()` and `memory.allow_labels`.
+- The `PHIZero.Sentry` package: `UsePHIZero(guard)` for Sentry 7.x (events, transactions, breadcrumbs, logs).
+- OTLP example through `PHIScrubProcessor` for Langfuse and LangSmith (`examples/dotnet-otlp-tracing/`; neither tool
+  has an official .NET SDK).
+- `phizero map`: vendor, hop, BAA/DPA flag and PHI count per engine from a run; flags vendors that got PHI with no
+  BAA/DPA; "not watched" for engines PHIZero cannot see. Same JSON as Python (`spec/map-shape.yaml`).
+- SpokenPII-ASR benchmark harness (`tools/spokenpii-bench`, VoiceSafeKit held-out set, MIT, pinned at f89d28f).
+- Ledger: `masked` events carry the `engine` (the chat client and kernel filter pass theirs); policy kinds
+  `observability` and `memory`.
+
+### Changed (v0.8)
+- Version 0.8.0 (the packages said 0.1.0 while the README said v0.7).
+- `PHIZeroSpecRef` moved to phizero `main` 3e422f4 (the v0.7 spec); the `next-spec` job now runs every test at the
+  head of phizero branch `v0.8`.
+- An address may not run over "am", "pm", "with", "at" (shared rule): "at 3 pm with Dr. Lee" is no longer an address.
+
 ### Added (v0.7)
 - Numbers said in pieces (port of opencareLabs/phizero#27): after the agent asks for a number, an ID, a date of birth
   or a phone, every run of 2+ digits (written or spoken) in the caller's answer and the turn after it is masked, and

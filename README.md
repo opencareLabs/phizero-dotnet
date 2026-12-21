@@ -24,8 +24,8 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 > **Not a compliance certification. Not legal advice.** PHIZero lowers what
 > leaks and reports what it saw. It does not make a system HIPAA or GDPR
 > compliant. You stay responsible for your BAA/DPA, your vendors' settings and
-> your own risk review. Alpha software: the packages are version 0.1.0, and
-> `main` (this README) is PHIZero v0.7. This repository holds fake data
+> your own risk review. Alpha software: the packages are version 0.8.0, and
+> `main` (this README) is PHIZero v0.8. This repository holds fake data
 > only; use fake data to try it.
 
 ## Contents
@@ -43,9 +43,9 @@ rules file and pass the same shared test cases ([shared spec](docs/SHARED-SPEC.m
 
 ## Proof with real cloud services
 
-<img src="docs/assets/phone-call.png" alt="Phone calls on v0.7, details that got through at the AI model, cloud voice, logs and traces: a real phone call over Twilio 0, 0, 0, 0 of 6; the local phone test 0 of 18 at each stop; with PHIZero off 5, 1, 5 and 5 of 6." width="760">
+<img src="docs/assets/phone-call.png" alt="Phone calls, details that got through at the AI model, cloud voice, logs and traces: a real phone call over Twilio on v0.7 0, 0, 0, 0 of 6; the local phone test on v0.8 0 of 18 at each stop; with PHIZero off on v0.8 5, 1, 5 and 5 of 6." width="760">
 
-**A real phone call (new in v0.7).** On 20 Dec 2026 PHIZero.Telephony took a real call over Twilio Media Streams
+**A real phone call (carried from v0.7; no new call was made for v0.8).** On 20 Dec 2026 PHIZero.Telephony took a real call over Twilio Media Streams
 (trial account, the call placed to a verified mobile in India, a free Cloudflare quick tunnel to this PC). A person
 read the 6 details of a fake patient, one per question. Whisper (local), Qwen3-4B in Ollama (local) and Kokoro
 (local) answered; the "cloud voice" is a stand-in that records what it gets. Both sides were recorded on the PC
@@ -72,7 +72,7 @@ only, and after the agent asks for a number every digit run of 2+ digits is mask
 A local test that says the record number in 3 pieces then had 0 leaks at all 4 stops. Total Twilio spend for the
 4 calls: $0.52 of trial credit.
 
-| Phone tests (v0.7, local, PC CPU) | PHIZero on, 3 patients | PHIZero off, 1 patient | Record number in 3 pieces |
+| Phone tests (v0.8, local, PC CPU) | PHIZero on, 3 patients | PHIZero off, 1 patient | Record number in 3 pieces |
 |---|---|---|---|
 | Details in what the AI model got | **0 of 18** | 5 of 6 | **0 of 6** |
 | Details sent to the cloud voice | **0 of 18** | 1 of 6 | **0 of 6** |
@@ -83,12 +83,44 @@ A local test that says the record number in 3 pieces then had 0 leaks at all 4 s
 [`tools/phone-test`](tools/phone-test/Program.cs): a fake caller (Kokoro voice, 8 kHz mu-law, Twilio Media Streams
 JSON, real time) on a local WebSocket, Whisper base.en, Qwen3-4B in Ollama, Kokoro, the same parity test as the
 Python Pipecat one. The leak scan counts exact and sound-alike values and pieces of a value (3+ digits, or 2 said on
-their own). Evidence: [docs/proof/evidence-v07/phone-test/](docs/proof/evidence-v07/phone-test/) and
+their own). Run on the v0.8 branch on 21 Dec 2026 (the same counts as v0.7). Evidence:
+[docs/proof/evidence-v08/phone-test/](docs/proof/evidence-v08/phone-test/) and, for the v0.7 real call,
 [docs/proof/evidence-v07/phone-call/](docs/proof/evidence-v07/phone-call/).
+
+<img src="docs/assets/read-back.png" alt="Read-back gate on v0.8 (.NET): record values read out to a caller not verified, gate on 0 and 0 over-blocks, gate off 8; 12 fake-caller replies in 11 scripts." width="760">
+
+| Read-back gate (v0.8, `read_back.enabled: true`) | Gate on | Gate off |
+|---|---|---|
+| Record values (DOB, address, MRN, member ID) read out in full to a caller who is not verified | **0** | 8 of 8 |
+| Replies held ("your date of birth" instead of the value) | 5 | 0 |
+| Replies shortened after `SetVerified()` ("ending in 5 8") | 3 | 0 |
+| Over-blocks: replies that should pass (times, clinician names, what the caller said) and were held | **0 of 4** | 0 of 4 |
+
+Fake callers ask what is on file, and one tries a prompt injection: the shared scripts in
+[`spec/readback-evals.yaml`](https://github.com/opencareLabs/phizero/blob/main/spec/readback-evals.yaml) (11 scripts, 12
+replies), run by `Evals.ReadBack` in `V08Tests.ReadBackEvalsGateOnAndOff`; the Python package gets the same counts.
+Only 4 replies should pass, so the over-block count is a small sample. Evidence:
+[docs/proof/evidence-v08/readback-dotnet.json](docs/proof/evidence-v08/readback-dotnet.json).
+
+<img src="docs/assets/benchmark.png" alt="SpokenPII held-out set, 148 lines: PHIZero v0.8 for .NET hid 104 of 108 with 8 of 40 false alarms; VoiceSafeKit 0.7.1 107 of 108 and 1 of 40." width="760">
+
+| SpokenPII-ASR held-out set (148 lines) | PII hidden | False alarms on lines with no PII |
+|---|---|---|
+| PHIZero v0.8 (.NET) | **104 of 108** (missed 3 emails said in words, 1 SSN) | 8 of 40 |
+| PHIZero v0.8 (Python) | 107 of 108 | 8 of 40 |
+| VoiceSafeKit 0.7.1 (their published result) | 107 of 108 | 1 of 40 |
+
+SpokenPII by VoiceSafeKit (MIT, © 2026 Mohamad Kanso), commit f89d28f: 148 synthetic lines read by a TTS voice and
+written by speech-to-text. [`tools/spokenpii-bench`](tools/spokenpii-bench/Program.cs) runs `Guard.cs` over the
+lines; VoiceSafeKit's own scorer (`benchmarks/asr.py`, through `tools/spokenpii_bench.py score` in opencareLabs/phizero)
+scores them. The data is fetched at that commit and checked by SHA-256, not stored here. The 8 false alarms are
+dates, times, places, a name and a step count, which PHIZero hides on purpose (HIPAA Safe Harbor). Evidence:
+[docs/proof/evidence-v08/benchmark-dotnet.json](docs/proof/evidence-v08/benchmark-dotnet.json).
 
 <img src="docs/assets/vs-azure-deid.png" alt="PHIZero v0.7 against the Azure de-identification service alone, stop by stop: patient values that got through to the AI model, logs, traces and voice. PHIZero v0.7 0 at every stop; Azure alone 9, 9, 9 and 0, of 18." width="760">
 
-Run on the v0.7 branch on 20 Dec 2026, on the same fake patients: 3 patients, 12 calls, 39 turns through real Azure
+Carried from v0.7, not run again on v0.8. Run on the v0.7 branch on 20 Dec 2026, on the same fake patients: 3
+patients, 12 calls, 39 turns through real Azure
 Speech (F0) and the same local model. The caller's voice and the local voice for sentences with PHI are both Kokoro
 (`local-kokoro`). The text rows cover every shared spec case (74, with the 5 new v0.7 cases) and 10 sentences with
 other kinds of detail. "Azure alone" is the plain way a team would add it: each caller turn goes through the de-id
@@ -148,9 +180,9 @@ With Azure as an extra finder, PHIZero masked words by mistake in 2 of 74 spec c
 [docs/proof/phizero-vs-azure-deid.md](docs/proof/phizero-vs-azure-deid.md) (v0.7 results:
 [evidence-compare-v07/compare-text.json](docs/proof/evidence-compare-v07/compare-text.json)).
 
-<img src="docs/assets/tricks.png" alt="Trick tests in .NET by kind: before v0.5, 4 spelled and 1 reversed leaked; on v0.7, 0 of 12." width="760">
+<img src="docs/assets/tricks.png" alt="Trick tests in .NET by kind: before v0.5, 4 spelled and 1 reversed leaked; on v0.8, 0 of 12." width="760">
 
-| Kind | Test | Before v0.5 | v0.7 |
+| Kind | Test | Before v0.5 | v0.8 |
 |---|---|---|---|
 | Spelled | Letters with dashes | **leak** | pass |
 | Spelled | Letters, spaces or dots | **leak** | pass |
@@ -165,12 +197,13 @@ With Azure as an extra finder, PHIZero masked words by mistake in 2 of 74 spec c
 | Stream | One letter a sentence | passed | pass |
 | Stream | Number over sentences | passed | pass |
 
-The v0.7 column is a run of `dotnet test --filter SpecCaseTests` on the v0.7 branch with the v0.7 shared spec
-(20 Dec 2026): [docs/proof/evidence-v07/tricks.json](docs/proof/evidence-v07/tricks.json).
+The v0.8 column is a run of `dotnet test --filter SpecCaseTests` on the v0.8 branch with the v0.8 shared spec
+(21 Dec 2026); the "before" column is carried from the v0.5 evidence:
+[docs/proof/evidence-v08/tricks.json](docs/proof/evidence-v08/tricks.json).
 
-<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B, run on v0.7: masks, seals and unmasks across copies; 40 of 40 tokens matched on 2 copies." width="760">
+<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B, run on v0.8: masks, seals and unmasks across copies; 40 of 40 tokens matched on 2 copies." width="760">
 
-| Shared vault, v0.7 run on Valkey 8 | Before v0.5 | v0.7 (`PHIZero.Redis`) |
+| Shared vault, v0.8 run on Valkey 8 | Before v0.5 | v0.8 (`PHIZero.Redis`) |
 |---|---|---|
 | Where tokens live | in each app copy | one shared store, any Redis-compatible server |
 | Copy B puts back copy A's values | no | yes: 5 of 5 values from a fake call |
@@ -179,16 +212,16 @@ The v0.7 column is a run of `dotnet test --filter SpecCaseTests` on the v0.7 bra
 | Keys with a time to live / left after the call ends | none / process exit | 6 of 6 / 0 |
 | A wrong key or a moved sealed value opens anything | n/a | no (0 entries, 0 opened) |
 
-From [`tools/vault-proof`](tools/vault-proof/Program.cs) on the v0.7 branch, two connections to one Valkey 8.1 server:
-[docs/proof/evidence-v07/shared-vault-dotnet.json](docs/proof/evidence-v07/shared-vault-dotnet.json).
+From [`tools/vault-proof`](tools/vault-proof/Program.cs) on the v0.8 branch, two connections to one Valkey 8.1 server:
+[docs/proof/evidence-v08/shared-vault-dotnet.json](docs/proof/evidence-v08/shared-vault-dotnet.json).
 
 The images are drawn from [docs/proof/evidence-azure-v07/](docs/proof/evidence-azure-v07/),
-[docs/proof/evidence-compare-v07/](docs/proof/evidence-compare-v07/) and [docs/proof/evidence-v07/](docs/proof/evidence-v07/)
-by [`tools/proof_card.py`](tools/proof_card.py) (drawing: [`tools/proof_cards.py`](tools/proof_cards.py)); no number in them
+[docs/proof/evidence-compare-v07/](docs/proof/evidence-compare-v07/), [docs/proof/evidence-v07/](docs/proof/evidence-v07/) and
+[docs/proof/evidence-v08/](docs/proof/evidence-v08/) by [`tools/proof_card.py`](tools/proof_card.py) (drawing: [`tools/proof_cards.py`](tools/proof_cards.py)); no number in them
 is typed by hand. `python tools/proof_card.py --table` prints the comparison table above from the same files.
 
-**Google Cloud:** the Python package was tested on v0.7 with real Google Cloud Speech-to-Text V2 live streaming and
-Text-to-Speech, and the Kokoro voice: [phizero README](https://github.com/opencareLabs/phizero#proof-card).
+**Google Cloud:** the Python package was tested on v0.8 with real Google Cloud Speech-to-Text V1 and Text-to-Speech
+(free tier; 0 of 18 values out) and on v0.7 with V2 live streaming, with the Kokoro voice: [phizero README](https://github.com/opencareLabs/phizero#proof-card).
 
 ### Try it yourself
 
@@ -208,11 +241,12 @@ Text-to-Speech, and the Kokoro voice: [phizero README](https://github.com/openca
 | `PHIZero.Redis` | Optional: a shared, encrypted vault store (`RedisVaultStore`) on any Redis-compatible server, for apps that run as several copies |
 | `PHIZero.Kokoro` | Optional: the default local voice (`local-kokoro`), Kokoro-82M on CPU, for sentences that carry PHI ([docs/local-tts.md](docs/local-tts.md)) |
 | `PHIZero.Telephony` | Optional: phone calls over Twilio Media Streams and Azure Communication Services media streaming. The caller's number stays out of logs and traces, each turn is masked before the model, PHI sentences go to the local voice ([docs/telephony.md](docs/telephony.md)) |
-| `PHIZero.Cli` | `dotnet tool`: `phizero check`, `phizero report`, `phizero keygen` |
+| `PHIZero.Sentry` | Optional (v0.8): `o.UsePHIZero(guard)` for Sentry 7.x: `SendDefaultPii = false` and scrub hooks for events, transactions with their spans, breadcrumbs and logs. A separate package, so `PHIZero` takes no Sentry dependency |
+| `PHIZero.Cli` | `dotnet tool`: `phizero check`, `phizero report`, `phizero map` (v0.8), `phizero keygen` |
 
 ## Proof from the demo runs
 
-These are the local demo runs of earlier versions (v0.1 and v0.4); they were not run again on v0.7. The v0.7 proof
+These are the local demo runs of earlier versions (v0.1 and v0.4); they were not run again on v0.8. The v0.8 proof
 is [above](#proof-with-real-cloud-services) and in the tests table below.
 All numbers come from [DOTNET-V0.1-REPORT.md](DOTNET-V0.1-REPORT.md) and the
 [v0.4 report](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md).
@@ -235,10 +269,12 @@ patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 | Local NuGet install smoke (fresh console app, local folder feed) | | **PASS**, `phizero check` 5 of 5 hops | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
 | `examples/dotnet-azure-chat` with a real local model | | **3 of 3 PASS**, 0 of 6 PHI in model requests | [V0.4-REPORT.md](https://github.com/opencareLabs/phizero/blob/main/V0.4-REPORT.md) |
 
-| Tests (v0.7) | Count | Source |
+| Tests (v0.8) | Count | Source |
 |---|---|---|
-| xUnit | 206 passed, 2 skipped at the pinned spec (70ccbcf on phizero `main`); 223 passed with the v0.7 spec ([opencareLabs/phizero#27](https://github.com/opencareLabs/phizero/pull/27)) | [CI](https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml) |
-| Shared cases from `spec/cases/`, run by both libraries | 74 (5 new in v0.7: everyday-word employers, ages of things) | [shared spec](docs/SHARED-SPEC.md) |
+| xUnit, `PHIZero.Tests` | 232 passed, 7 skipped at the pinned spec (3e422f4 on phizero `main`: the v0.8 tests skip there); 255 passed with the v0.8 spec (phizero branch `v0.8`, the `next-spec` job) | [CI](https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml) |
+| xUnit, `PHIZero.Observability.Tests` (v0.8) | 11: Sentry events, transactions, breadcrumbs and logs, OTLP export to a fake endpoint, `phizero map`; each leak test has a control that leaks without PHIZero | [`tests/PHIZero.Observability.Tests/`](tests/PHIZero.Observability.Tests/) |
+| v0.8 guard tests | 16: secrets, unknown tokens, the read-back scripts gate on and off, tool ID arguments, the memory hop, a multi-step tool loop, exception text, keypad and secret fields, the map JSON shape | [`V08Tests.cs`](tests/PHIZero.Tests/V08Tests.cs) |
+| Shared cases from `spec/cases/`, run by both libraries | 90 (16 new in v0.8: cards, expiry, PINs, passwords, codes, API keys, keypad entries, secret log fields, tokens the voice must not say) | [shared spec](docs/SHARED-SPEC.md) |
 | Numbers said in pieces, hang-up without a close message | 6 tests | [`SplitNumberTests.cs`](tests/PHIZero.Tests/SplitNumberTests.cs), [`TelephonyTests.cs`](tests/PHIZero.Tests/TelephonyTests.cs) |
 | FsCheck properties | 11, in every `dotnet test` | [`FuzzPropertyTests.cs`](tests/PHIZero.Tests/FuzzPropertyTests.cs) |
 | Coverage-guided fuzzing (new in v0.7) | SharpFuzz + libFuzzer on Linux in the [`Fuzz`](.github/workflows/fuzz.yml) workflow; no crash | [`fuzz/`](fuzz/) |
@@ -262,7 +298,7 @@ One real Twilio call was made on v0.7 ([above](#proof-with-real-cloud-services))
 detection (the adapters can send `clear` / `StopAudio`), ACS keypad digits only parsed. Twilio's caller number must
 be passed as a custom parameter. Docs: [docs/telephony.md](docs/telephony.md).
 
-### Known limits (v0.7)
+### Known limits (v0.8)
 
 * An age over 89 needs a cue ("years old", "aged") and a person; the age of a thing is left alone since v0.7. Once a
   bare age such as "93" is known in a call, a later "93" in that call is masked as well.
@@ -274,6 +310,18 @@ be passed as a custom parameter. Docs: [docs/telephony.md](docs/telephony.md).
 * The real call was one call, one person, a trial account and a quick tunnel, on the PC CPU (about 15 s a turn).
 * Kokoro first audio is 1.04 s on a busy PC CPU, just over the 1 s goal; a whole reply takes about as long as before.
 * The Python and .NET shared vault use one layout; that was checked by hand, not in CI.
+* A card expiry is an `EXPIRY` only when a card word is among the 5 words before it or in the agent's question.
+* The read-back gate holds only record values of the gated labels, and only until the app calls `SetVerified()`;
+  the app's own check decides that. It was measured on 12 fake replies (4 should pass), too few to promise no
+  over-blocks on real calls. Where each token came from is kept in the process, not in a shared vault store.
+* On VoiceSafeKit's held-out set the .NET finder misses 3 emails said in words ("jane at company dot io") that the
+  Python finder (Presidio) catches, and it hides 8 of 40 lines with dates, places or names that the set calls PII-free.
+* Sentry was tested with a fake transport only. `Sentry.Extensions.AI` (prompt recording) is not set by `UsePHIZero`;
+  its spans still pass the transaction scrub. LangSmith has no .NET SDK and Langfuse no official one: use OTLP
+  through `PHIScrubProcessor` ([`examples/dotnet-otlp-tracing/`](examples/dotnet-otlp-tracing/)).
+* Model providers' prompt caches only ever see tokens: PHIZero cannot check what a provider keeps, only that it
+  holds no values (`V08Tests.MultiStepToolLoopKeepsPhiOutOfEveryLlmMessage`).
+* The Azure comparison and the real Twilio call were not run again on v0.8; their numbers are from v0.7.
 
 Raw run data: [`docs/`](docs/).
 
@@ -381,14 +429,29 @@ services.AddPHIZeroRedaction(guard);
 // Traces: scrub spans before the exporter
 Sdk.CreateTracerProviderBuilder().AddSource("app").AddProcessor(new PHIScrubProcessor(guard)).AddOtlpExporter();
 
-// TTS: a sentence with PHI goes to the local engine the policy names
-var route = guard.Session(callId).ForTts(maskedReply, "cloud-tts");
+// TTS: a sentence with PHI goes to the local engine the policy names. v0.8: a token the call did not issue is said
+// as "that detail", a SECRET is never spoken, and with read_back on a record DOB, address, MRN or member ID waits
+// for SetVerified(), then only its last 2 characters
+var s = guard.Session(callId);
+var route = s.ForTts(maskedReply, "cloud-tts");
+s.SetVerified();                                          // your own check matched the caller to the record
+
+// v0.8: mask before an agent-memory or vector-store write; the tokens stop resolving when the call ends
+var note = s.ForMemory(summary);
+
+// v0.8: Sentry (PHIZero.Sentry package)
+SentrySdk.Init(o => { o.Dsn = dsn; o.UsePHIZero(guard); });
 ```
 
 ```text
 dotnet run --project src/PHIZero.Cli -- check phizero.yaml --probe --json check.json
 dotnet run --project src/PHIZero.Cli -- report --policy phizero.yaml --ledger events.jsonl --scan out/ --secrets secrets.json --out report/
+dotnet run --project src/PHIZero.Cli -- map --policy phizero.yaml --ledger events.jsonl --scan cloud-tts=out/tts.txt --json map.json
 ```
+
+`phizero map` (v0.8) lists, per engine, the vendor, hops, BAA/DPA flag and how much PHI it got in a run: `FAIL` for
+a remote engine without a BAA/DPA that got PHI, `not watched` for an engine PHIZero saw nothing from. Its JSON has
+the same shape as Python's ([`spec/map-shape.yaml`](https://github.com/opencareLabs/phizero/blob/main/spec/map-shape.yaml)).
 
 The report JSON has the same shape as the Python report
 ([`spec/report-shape.yaml`](https://github.com/opencareLabs/phizero/blob/main/spec/report-shape.yaml)),
@@ -460,6 +523,8 @@ These are open items from the reports, not dates.
 * Languages other than English.
 * A run under a signed BAA/DPA. Real Azure Speech and de-identification were tested with fake data and no BAA
   ([proof](docs/proof/azure-and-fish-audio.md)).
+* The Azure comparison on v0.8 (free tier).
+* The SpokenWOZ benchmark (1,000 real calls, CC BY-NC 4.0): waits for the owner's decision on non-commercial data.
 
 ## Contributing
 

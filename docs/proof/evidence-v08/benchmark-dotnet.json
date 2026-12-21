@@ -1,0 +1,48 @@
+{
+ "benchmark": "SpokenPII-ASR held-out (VoiceSafeKit)",
+ "source": "https://github.com/MohamadKanso/VoiceSafeKit/tree/f89d28fe1015d8384b58bfe1a243f7777ed795be",
+ "data_sha256": "dbf212339bf4b85167be18589d739b7db65054e51cb1f6de995a92d5bc265503",
+ "engine": "PHIZero 0.8.0 (.NET)",
+ "pii_lines": 108,
+ "pii_protected": 104,
+ "no_pii_lines": 40,
+ "false_alarms": 8,
+ "per_type": {
+  "card": {
+   "protected": 12,
+   "lines": 12
+  },
+  "dob": {
+   "protected": 12,
+   "lines": 12
+  },
+  "email": {
+   "protected": 9,
+   "lines": 12
+  },
+  "name": {
+   "protected": 12,
+   "lines": 12
+  },
+  "otp": {
+   "protected": 12,
+   "lines": 12
+  },
+  "passport": {
+   "protected": 12,
+   "lines": 12
+  },
+  "phone": {
+   "protected": 12,
+   "lines": 12
+  },
+  "pin": {
+   "protected": 12,
+   "lines": 12
+  },
+  "ssn": {
+   "protected": 11,
+   "lines": 12
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "about": "tools/vault-proof: two PHIGuard copies, each with its own connection to one server. Counts only.",
+  "date_utc": "2026-12-21T02:13:45Z",
+  "phizero": "dotnet",
+  "commit": "2c8a16b",
+  "server": "valkey 8.1.13",
+  "copies": 2,
+  "call": {
+    "caller_turns": 4,
+    "values": 5,
+    "values_in_masked_text": 0,
+    "tokens_made_by_a": 4,
+    "values_put_back_by_b": 5
+  },
+  "concurrent": {
+    "values": 40,
+    "tokens_matched": 40,
+    "distinct_tokens": 40
+  },
+  "server_content": {
+    "keys": 6,
+    "plain_values_found": 0,
+    "leak_scan_found": 0,
+    "keys_with_ttl": 6,
+    "ttl_s": 300
+  },
+  "other_key_entries": 0,
+  "moved_value_opened": 0,
+  "keys_left_after_end_session": 0
+}
