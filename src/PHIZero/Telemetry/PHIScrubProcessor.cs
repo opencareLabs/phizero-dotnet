@@ -37,12 +37,13 @@ public sealed class PHIScrubProcessor(PHIGuard guard, IEnumerable<string>? event
         RenameEvents(a);
         a.DisplayName = guard.Scrub(a.DisplayName);
         foreach (var (k, v) in a.TagObjects.ToList())
-            if (v is string s) a.SetTag(k, guard.Scrub(s));
-            else if (v is string[] arr) a.SetTag(k, arr.Select(guard.Scrub).ToArray());
+            if (v is string s) a.SetTag(k, guard.ScrubField(k, s));
+            else if (v is string[] arr) a.SetTag(k, arr.Select(x => guard.ScrubField(k, x)).ToArray());
+            else if (v is int or long && Rules.SecretFields is { } sf && sf.IsMatch(k)) a.SetTag(k, "[SECRET]");
         if (!string.IsNullOrEmpty(a.StatusDescription)) a.SetStatus(a.Status, guard.Scrub(a.StatusDescription));
         foreach (var e in a.Events)
             foreach (var (k, v) in e.Tags.ToList())
-                if (v is string s && guard.Scrub(s) is var c && c != s && !SetEventTag(e.Tags, k, c))
+                if (v is string s && guard.ScrubField(k, s) is var c && c != s && !SetEventTag(e.Tags, k, c))
                     throw new InvalidOperationException("PHIZero cannot scrub span event tags on this runtime; the span is not exported");
         guard.Ledger.Add("trace", "scrubbed");
     }

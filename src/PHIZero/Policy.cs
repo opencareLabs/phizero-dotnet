@@ -25,8 +25,11 @@ public sealed class Policy
     public TranscriptSettings Transcripts { get; set; } = new();
     public Dictionary<string, ToolSettings> Tools { get; set; } = new();
     public ExportSettings Export { get; set; } = new();
+    public ReadBackSettings ReadBack { get; set; } = new();
+    public MemorySettings Memory { get; set; } = new();
 
-    static readonly HashSet<string> Kinds = ["stt", "tts", "llm", "tool", "log", "trace", "storage", "other"];
+    // observability: error and LLM-trace services (Sentry, Langfuse, LangSmith). memory: agent memory or vector stores.
+    static readonly HashSet<string> Kinds = ["stt", "tts", "llm", "tool", "log", "trace", "storage", "observability", "memory", "other"];
 
     public Engine Engine(string name) =>
         Engines.FirstOrDefault(e => e.Name == name) ?? throw new KeyNotFoundException($"engine '{name}' is not in the policy");
@@ -48,6 +51,8 @@ public sealed class Policy
         if (Vault.Mode is not ("memory" or "encrypted_file")) throw new FormatException("vault.mode must be memory or encrypted_file");
         if (Transit.MinTls is not ("1.2" or "1.3")) throw new FormatException("transit.min_tls must be \"1.2\" or \"1.3\"");
         if (Transcripts.RetentionDays < 1) throw new FormatException("retention_days must be at least 1");
+        if (ReadBack.PartialChars is < 1 or > 4) throw new FormatException("read_back.partial_chars must be 1 to 4");
+        if (Memory.AllowLabels.Contains("SECRET")) throw new FormatException("memory.allow_labels may not list SECRET");
         var dup = Engines.GroupBy(e => e.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (dup.Count > 0) throw new FormatException($"engine names must be unique: [{string.Join(", ", dup.Order())}]");
         foreach (var e in Engines)
@@ -126,7 +131,29 @@ public sealed class TranscriptSettings
     public string Dir { get; set; } = "transcripts";
 }
 
-public sealed class ToolSettings { public List<string> AllowPhi { get; set; } = []; }
+public sealed class ToolSettings
+{
+    public List<string> AllowPhi { get; set; } = [];
+    /// <summary>v0.8 (N7): arguments that name a record (patient_id, mrn). Each must be a token issued in this
+    /// call, or a value a tool returned in this call; raw text the model typed is blocked.</summary>
+    public List<string> IdArgs { get; set; } = [];
+}
+
+/// <summary>v0.8 (N1): the read-back gate, off by default. A value of one of <see cref="Labels"/> that came
+/// from a tool result or Remember() (the record), and that the caller did not say in this call, is not
+/// spoken until the app calls SetVerified(); after that only its last <see cref="PartialChars"/> letters or
+/// digits ("ending in 4 2"), or none with partial_after_verified: false. Same rule as the Python package.</summary>
+public sealed class ReadBackSettings
+{
+    public bool Enabled { get; set; }
+    public List<string> Labels { get; set; } = ["DOB", "ADDRESS", "MRN", "MEMBER_ID"];
+    public bool PartialAfterVerified { get; set; } = true;
+    public int PartialChars { get; set; } = 2;
+}
+
+/// <summary>v0.8 (N3): labels ForMemory() writes as real values; every other find is a token that stops
+/// resolving when the session ends. SECRET may not be listed.</summary>
+public sealed class MemorySettings { public List<string> AllowLabels { get; set; } = []; }
 
 public sealed class ExportSettings
 {

@@ -1,0 +1,10 @@
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Hi, this is [NAME_2]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[ID_NUMBER_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[ID_NUMBER_2]."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[ID_NUMBER_3]."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"a follow-up for my blood pressure."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud"]}

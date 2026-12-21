@@ -2,10 +2,12 @@
 
 Reads docs/proof/evidence-azure-v07/call-*/summary.json (PHIZero vs Azure de-id alone, v0.7 call runs, Kokoro voice),
 docs/proof/evidence-compare-v07/compare-text.json and docs/proof/evidence-compare-v06/compare-text.json (other kinds
-of detail, v0.7 and v0.6), docs/proof/evidence-v07/tricks.json (trick tests),
-docs/proof/evidence-v07/shared-vault-dotnet.json (shared vault, tools/vault-proof) and
-docs/proof/evidence-v07/phone-call|phone-test/*/summary.json (real Twilio call and local phone test, tools/phone-test).
-Writes docs/assets/{vs-azure-deid,kinds,tricks,shared-vault}.png. Drawing is in tools/proof_cards.py (needs Pillow and
+of detail, v0.7 and v0.6; carried, not run again on v0.8), docs/proof/evidence-v08/tricks.json (trick tests),
+docs/proof/evidence-v08/shared-vault-dotnet.json (shared vault, tools/vault-proof),
+docs/proof/evidence-v07/phone-call/summary.json (real Twilio call, v0.7), docs/proof/evidence-v08/phone-test/*/summary.json
+(local phone test, tools/phone-test), docs/proof/evidence-v08/benchmark-dotnet.json and voicesafekit-published.json
+(SpokenPII held-out set) and readback-dotnet.json (read-back gate).
+Writes docs/assets/{vs-azure-deid,kinds,tricks,shared-vault,phone-call,benchmark,read-back}.png. Drawing is in tools/proof_cards.py (needs Pillow and
 Edge or Chrome). Run from the repository root:
 
     python tools/proof_card.py
@@ -23,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COMPARE = ROOT / "docs" / "proof" / "evidence-compare-v07"  # text comparison (compare-text.json), v0.7
 CALLRUNS = ROOT / "docs" / "proof" / "evidence-azure-v07"  # call runs, v0.7, Kokoro voice
 V07 = ROOT / "docs" / "proof" / "evidence-v07"
+V08 = ROOT / "docs" / "proof" / "evidence-v08"
 COMPARE_V06 = ROOT / "docs" / "proof" / "evidence-compare-v06"
 OUT = ROOT / "docs" / "assets"
 CALLS = (("azure", "azure-plain"), ("phz", "azure-local"), ("both", "azure-deid"))
@@ -117,7 +120,7 @@ FAIL = {"leak", "no stream API"}
 
 
 def tricks(side, spec_path=None):
-    ev = load(V07 / "tricks.json")["cases"]
+    ev = load(V08 / "tricks.json")["cases"]
     if spec_path:  # the .NET repo fetches spec/ at build time, so it checks the ids only when given a path
         ids = re.findall(r"^  - id: (\S+)", Path(spec_path).read_text(encoding="utf-8"), re.M)
         assert [c["id"] for c in ev] == ids, "tricks.json and spec/cases/tricks.yaml list different cases"
@@ -127,21 +130,21 @@ def tricks(side, spec_path=None):
         counts = [sum(bad(c) for c in ev if TRICK_KIND[c["id"]] == k) for _, k in KINDS]
         return counts
     before = lane(lambda c: c[f"{side}_before"] in FAIL)
-    now = lane(lambda c: c[f"{side}_v07"] != "pass")
+    now = lane(lambda c: c[f"{side}_v08"] != "pass")
     return card(f"Trick tests that leaked, by kind ({len(ev)} tests)", KINDS,
-                [("v0.7", True, [("ok" if n == 0 else "bad", n) for n in now]),
+                [("v0.8", True, [("ok" if n == 0 else "bad", n) for n in now]),
                  ("Before<br>v0.5", False, [("bad" if n else "zero", n) for n in before])])
 
 
 def shared_vault():
     """tools/vault-proof: two copies, one Redis-compatible server (docs/proof/evidence-v07/shared-vault-dotnet.json)."""
-    v = load(V07 / "shared-vault-dotnet.json")
+    v = load(V08 / "shared-vault-dotnet.json")
     c, s, n = v["call"], v["server_content"], v["concurrent"]
     masks, sealed = c["values_in_masked_text"] == 0, s["plain_values_found"] == 0 and s["leak_scan_found"] == 0
     unmasks = c["values_put_back_by_b"] == c["values"]
     return card("One shared vault, many app copies",
                 [("server", "App copy A"), ("database", "Store"), ("server", "App copy B")],
-                [("v0.7", True, [("ok" if masks else "bad", "masks"), ("ok" if sealed else "bad", "sealed"),
+                [("v0.8", True, [("ok" if masks else "bad", "masks"), ("ok" if sealed else "bad", "sealed"),
                                  ("ok" if unmasks else "bad", "unmasks")]),
                  ("Before<br>v0.5", False, [("plain", "masks"), ("zero", "none"), ("bad", "can't")])],
                 label_w=140, big=(f"{n['tokens_matched']}/{n['values']}", f"tokens matched on {v['copies']} copies"))
@@ -149,7 +152,8 @@ def shared_vault():
 
 def phone():
     """tools/phone-test: a real phone call over Twilio (call 4) and the local phone-style test, PHIZero on and off."""
-    call, on, off = (load(V07 / p / "summary.json") for p in ("phone-call", "phone-test/guarded", "phone-test/off"))
+    call = load(V07 / "phone-call" / "summary.json")  # the real Twilio call is carried from v0.7 (no new call)
+    on, off = (load(V08 / p / "summary.json") for p in ("phone-test/guarded", "phone-test/off"))
     assert call["live"] and not on["live"] and off["mode"] == "off"
     sinks = [("bot", "AI model", "phi_to_llm"), ("volume-2", "Cloud voice", "phi_to_cloud_tts"),
              ("scroll-text", "Logs", "phi_to_logs"), ("activity", "Traces", "phi_to_traces")]
@@ -157,9 +161,32 @@ def phone():
     def lane(s, good):
         return [("ok" if s[k] == 0 else "bad", s[k]) if good else ("bad" if s[k] else "zero", s[k]) for _, _, k in sinks]
     return card("Phone calls: details that got through", [(i, t) for i, t, _ in sinks],
-                [(f"Real call<br>(of {call['phi_values']})", True, lane(call, True)),
-                 (f"Local test<br>(of {on['phi_values']})", True, lane(on, True)),
+                [(f"Real call<br>v0.7 ({call['phi_values']})", True, lane(call, True)),
+                 (f"Local test<br>v0.8 ({on['phi_values']})", True, lane(on, True)),
                  (f"Off<br>(of {off['phi_values']})", False, lane(off, False))], label_w=190)
+
+
+def benchmark():
+    """VoiceSafeKit's SpokenPII-ASR held-out set (MIT): .NET redaction (tools/spokenpii-bench), scored with
+    VoiceSafeKit's own scorer. VoiceSafeKit's row is their published result on the same file."""
+    def row(r):
+        return [("ok" if r["pii_protected"] == r["pii_lines"] else "plain", f"{r['pii_protected']}/{r['pii_lines']}"),
+                ("local" if r["false_alarms"] else "ok", f"{r['false_alarms']}/{r['no_pii_lines']}")]
+    vsk = re.findall(r"\((\d+)/(\d+)\)", load(V08 / "voicesafekit-published.json")["row"])
+    return card("SpokenPII held-out set (148 lines)", [("shield-check", "PII hidden"), ("message-square-text", "False alarms")],
+                [("PHIZero<br>v0.8 .NET", True, row(load(V08 / "benchmark-dotnet.json"))),
+                 ("VoiceSafeKit<br>0.7.1", False, [("plain", "/".join(vsk[0])), ("plain", "/".join(vsk[1]))])], label_w=230)
+
+
+def read_back():
+    """The read-back gate (spec/readback-evals.yaml, V08Tests.ReadBackEvalsGateOnAndOff)."""
+    runs = {r["gate"]: r for r in load(V08 / "readback-dotnet.json")["runs"]}
+    on, off = runs[True], runs[False]
+    return card("Record values read out to a caller not verified",
+                [("volume-2", "Read out"), ("shield-check", "Over-blocks")],
+                [("Gate on", True, [("ok" if on["leaks"] == 0 else "bad", on["leaks"]), ("ok" if on["over_blocks"] == 0 else "bad", on["over_blocks"])]),
+                 ("Gate off", False, [("bad" if off["leaks"] else "zero", off["leaks"]), ("zero", off["over_blocks"])])],
+                label_w=200, big=(str(on["replies"]), f"fake-caller replies, {on['scripts']} scripts"))
 
 
 def main():
@@ -172,6 +199,8 @@ def main():
     render(tricks("dotnet"), OUT / "tricks.png")
     render(shared_vault(), OUT / "shared-vault.png")
     render(phone(), OUT / "phone-call.png")
+    render(benchmark(), OUT / "benchmark.png")
+    render(read_back(), OUT / "read-back.png")
 
 
 if __name__ == "__main__":

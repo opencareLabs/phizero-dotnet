@@ -113,11 +113,13 @@ public sealed class Vault
     /// <summary>(token, value, label) for every entry.</summary>
     public List<(string Token, string Value, string Label)> Items() => Entries().Select(e => (e.Token, e.Value, e.Label)).ToList();
 
-    /// <summary>Put real values back. With allowLabels, only those labels come back.</summary>
+    /// <summary>Put real values back. With allowLabels, only those labels come back. A SECRET (v0.8) comes
+    /// back only when allowLabels names it (a tool whose allow_phi lists SECRET).</summary>
     public string Rehydrate(string text, IReadOnlySet<string>? allowLabels = null) => Token.Replace(text, m =>
     {
         if (Entry(m.Value) is not { } e) return m.Value;
         if (allowLabels is not null && !allowLabels.Contains(e.Label)) return m.Value;
+        if (e.Label == "SECRET" && allowLabels is null) return m.Value;
         return e.Value;
     });
 

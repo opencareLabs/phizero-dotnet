@@ -68,6 +68,26 @@ public static class Rules
     public static IReadOnlyDictionary<string, string> Neutral { get; } =
         Map(Doc["neutral"]).ToDictionary(kv => Str(kv.Key), kv => Str(kv.Value));
 
+    // v0.8 keys. Read only when the fetched spec has them (PHIZeroSpecRef may name an older commit).
+    /// <summary>True when the fetched shared spec has the v0.8 rules.</summary>
+    public static bool HasV08 { get; } = Doc.ContainsKey("keypad");
+
+    /// <summary>What the voice says for token-shaped text the vault did not issue (A3).</summary>
+    public static string UnknownToken { get; } = Doc.TryGetValue("unknown_token", out var u) ? Str(u) : "that detail";
+
+    /// <summary>Keypad entries sent as text (N5): the first group that matched is the value.</summary>
+    public static Regex? Keypad { get; } = Doc.TryGetValue("keypad", out var k) ? Rx(k) : null;
+
+    /// <summary>A log or trace field with such a name is replaced whole by [SECRET] (N5).</summary>
+    public static Regex? SecretFields { get; } = Doc.TryGetValue("secret_fields", out var f) ? Rx(f) : null;
+
+    /// <summary>"name=value" / "name: value" with a secret name: the value goes (N5).</summary>
+    public static Regex? SecretFieldText { get; } = Doc.TryGetValue("secret_field_text", out var t) ? Rx(t) : null;
+
+    /// <summary>Label names a token may carry: `priority` and `neutral` keys, plus PHI (A3).</summary>
+    public static IReadOnlyList<string> TokenLabels { get; } = Priority.Keys.Concat(Neutral.Keys).Append("PHI").Distinct()
+        .OrderBy(s => -s.Length).ThenBy(s => s, StringComparer.Ordinal).ToList();
+
     /// <summary>18k lower-case everyday English words (src/phizero/data/common_en.txt in opencareLabs/phizero, fetched into spec/common_en.txt).</summary>
     public static IReadOnlySet<string> Common { get; } =
         ReadResource("PHIZero.common_en.txt").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).ToHashSet();

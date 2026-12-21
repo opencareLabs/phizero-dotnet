@@ -116,7 +116,7 @@ public sealed class Detector
             }
             if (label == "ID_NUMBER" && r.Entity == "PHZ_SPOKEN_NUMBER")
             {
-                if (expected is "MRN" or "PHONE" or "MEMBER_ID" or "DOB") label = expected;
+                if (expected is "MRN" or "PHONE" or "MEMBER_ID" or "DOB" or "CARD" or "EXPIRY" or "SECRET") label = expected;
                 else if (Digits(piece) is 10 or 11 or 12) label = "PHONE";
             }
             if (label == "MRN" && r.Entity == "PHZ_MRN" && r.Score < 0.5 && expected is not (null or "MRN"))
@@ -132,13 +132,14 @@ public sealed class Detector
     /// <summary>The agent asked for one item and the reply is short: the reply is that item.</summary>
     static List<Span> WholeAnswer(string text, string? expected, List<Span> spans)
     {
-        if (expected is not ("NAME" or "ADDRESS" or "DOB")) return [];
+        // v0.8: also a card expiry or a secret asked for by name. Keypad entries are masked by the keypad rule.
+        if (expected is not ("NAME" or "ADDRESS" or "DOB" or "EXPIRY" or "SECRET") || (Rules.Keypad?.IsMatch(text) ?? false)) return [];
         var m = Rules.Filler.Match(text);
         int start = m.Success && m.Index == 0 ? m.Length : 0;
         var others = spans.Where(s => s.Label != expected && s.End > start).Select(s => s.Start).ToList();
         int stop = others.Count > 0 && others.Min() > start ? others.Min() : text.Length;
         var body = text[start..stop].TrimEnd(' ', '.', '!', '?', ',', ';', ':', '-');
-        int limit = expected == "NAME" ? 5 : 12;
+        int limit = expected == "NAME" ? 5 : expected is "EXPIRY" or "SECRET" ? 6 : 12;
         if (body.Length == 0 || body.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > limit) return [];
         int end = start + body.Length;
         var found = spans.Where(s => s.Label == expected && s.End > start && s.Start < end).ToList();
