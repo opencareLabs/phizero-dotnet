@@ -207,7 +207,8 @@ public sealed class PhoneCall
                 {
                     var keyed = _digits.ToString();
                     _digits.Clear();
-                    if (keyed.Length > 0) await TurnAsync(string.Join(" ", keyed.ToCharArray()), socket, ct).ConfigureAwait(false);
+                    // v0.8 (N5): the keypad tag the shared `keypad` rule masks in any turn, as LiveKit sends it
+                    if (keyed.Length > 0) await TurnAsync($"<dtmf_inputs>{string.Join(" ", keyed.ToCharArray())}</dtmf_inputs>", socket, ct).ConfigureAwait(false);
                 }
                 else if (_digits.Length < 64) _digits.Append(d.Digit);
                 break;

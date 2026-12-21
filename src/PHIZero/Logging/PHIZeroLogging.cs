@@ -33,18 +33,19 @@ public sealed class PHIZeroLoggerProvider(ILoggerProvider inner, PHIGuard guard)
             var props = new List<KeyValuePair<string, object?>>();
             if (state is IEnumerable<KeyValuePair<string, object?>> kvs)
                 foreach (var (k, v) in kvs)
-                    props.Add(new(k, k == "{OriginalFormat}" ? v : ScrubObj(v)));
+                    props.Add(new(k, k == "{OriginalFormat}" ? v : ScrubObj(k, v)));
             var clean = new ScrubbedState(guard.Scrub(msg), props);
             guard.Ledger.Add("log", "scrubbed");
             inner.Log(logLevel, eventId, clean, null, static (s, _) => s.Message);
         }
 
-        // a number keeps its type unless the scrub finds PHI in it (a phone number logged as a long)
-        object? ScrubObj(object? v)
+        // a number keeps its type unless the scrub finds PHI in it (a phone number logged as a long).
+        // v0.8: a field named like a keypad entry or a secret (Digits, dtmf*, password) is replaced whole.
+        object? ScrubObj(string key, object? v)
         {
             if (v is null || v is bool) return v;
             var s = Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) ?? "";
-            var c = guard.Scrub(s);
+            var c = guard.ScrubField(key, s);
             return (v.GetType().IsPrimitive || v is decimal) && c == s ? v : c;
         }
     }

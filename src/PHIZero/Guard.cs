@@ -78,6 +78,22 @@ public sealed class PHIGuard
 
     internal List<(string, string)> WatchedCopy() { lock (_lock) return Watched.ToList(); }
 
+    /// <summary>v0.8 (N3): text about to be written to agent memory or a vector store. With a session id, PHI
+    /// becomes that session's tokens (labels in policy memory.allow_labels stay real) and the tokens stop
+    /// resolving when the session ends. Without one, a one-way scrub ([NAME]).</summary>
+    public string ForMemory(string text, string? sessionId = null, string? engine = null)
+    {
+        if (sessionId is not null) return Session(sessionId).ForMemory(text, engine);
+        var outp = Scrub(text);
+        Ledger.Add("memory", "scrubbed", engine);
+        return outp;
+    }
+
+    /// <summary>One log or trace field. A field named like a keypad entry or a secret (spec/rules.yaml
+    /// secret_fields: Digits, dtmf*, password, pin, otp, api_key) is replaced whole by [SECRET].</summary>
+    public string ScrubField(string? key, string value) =>
+        key is not null && Rules.SecretFields is { } f && f.IsMatch(key) ? "[SECRET]" : Scrub(value);
+
     /// <summary>One-way scrub for logs and traces: every known or detected value -> [LABEL]. Runs
     /// the same full check as the last check before the LLM, again on its own output, until it
     /// finds nothing (at most 3 passes).</summary>
@@ -85,10 +101,13 @@ public sealed class PHIGuard
     {
         List<PHISession> sessions;
         lock (_lock) sessions = _sessions.Values.ToList();
+        // v0.8 (N5): "Digits=1234", "pin: 4990", '"password": "x"' lose the value
+        if (Rules.SecretFieldText is { } sft) text = sft.Replace(text, m => m.Groups[1].Value + m.Groups[2].Value + "[SECRET]");
         for (int pass = 0; pass < 3; pass++)
         {
             var spans = new List<Hit>();
             var bare = Text.Blank(text);
+            spans.AddRange(Text.KeypadSpans(bare).Select(k => new Hit(k.Start, k.End, "ID_NUMBER")));
             foreach (var s in sessions)
             {
                 spans.AddRange(s.Vault.FindKnown(bare).Select(h => new Hit(h.Start, h.End, s.Vault.LabelOf(h.Token) ?? "PHI")));
@@ -122,6 +141,21 @@ public sealed class PHISession
     public Policy Policy => Guard.Policy;
 
     internal PHISession(PHIGuard guard, string id) { Guard = guard; Id = id; Vault = new Vault(guard.VaultStore, id); }
+
+    // v0.8 (N1, N7): where each token came from, and what the tools returned, in this call
+    readonly HashSet<string> _fromRecord = new(), _callerSaid = new(), _toolValues = new();
+
+    /// <summary>v0.8 (N1): the app matched the caller to the record (its own check).</summary>
+    public bool Verified { get; private set; }
+
+    /// <summary>v0.8 (N1): with policy read_back.enabled, record values of the gated labels may then be spoken in part.</summary>
+    public void SetVerified(bool verified = true)
+    {
+        Verified = verified;
+        Guard.Ledger.Add("tts", verified ? "verified" : "unverified", session: Id);
+    }
+
+    static HashSet<string> Tokens(string text) => Vault.Token.Matches(text).Select(m => m.Value).ToHashSet();
 
     /// <summary>Like PHIGuard.Watch, for this session only (e.g. the record found by caller ID).</summary>
     public void Watch(string label, IEnumerable<string> values)
@@ -185,8 +219,24 @@ public sealed class PHISession
         spans.AddRange(Vault.FindKnown(bare).Select(h => new Hit(h.Start, h.End, Vault.LabelOf(h.Token) ?? "PHI", h.Token)));
         spans.AddRange(WatchHits(bare).Select(h => new Hit(h.Start, h.End, h.Label, Vault.TokenFor(h.Label, h.Value))));
         spans.AddRange(UnsureSpans(bare));
+        // v0.8 (N5): keypad entries are masked in every turn, whatever the window
+        var keypad = Text.KeypadSpans(bare);
+        if (keypad.Count > 0)
+        {
+            var exp = Detector.ExpectedLabel(prev) ?? Detector.ExpectedLabel(LastAgentTurn);
+            var lab = exp is "SECRET" or "CARD" or "EXPIRY" or "PHONE" or "MRN" or "MEMBER_ID" or "DOB" ? exp : "ID_NUMBER";
+            spans.AddRange(keypad.Select(k => new Hit(k.Start, k.End, lab)));
+        }
         var (outp, labels) = Text.Replace(text, spans, Vault.TokenFor);
-        if (labels.Count > 0) Guard.Ledger.Add(hop, "masked", engine: engine, labels: labels, session: Id);
+        if (labels.Count > 0)
+        {
+            Guard.Ledger.Add(hop, "masked", engine: engine, labels: labels, session: Id);
+            var fresh = Tokens(outp);
+            fresh.ExceptWith(Tokens(text));
+            lock (_lock)
+                if (hop.EndsWith(":result", StringComparison.Ordinal)) _fromRecord.UnionWith(fresh);
+                else if (hop == "llm" && previousTurn != "") _callerSaid.UnionWith(fresh);
+        }
         return outp;
     }
 
@@ -236,7 +286,12 @@ public sealed class PHISession
     }
 
     /// <summary>Add a value this session should treat as known PHI before anyone says it. Returns its token.</summary>
-    public string Remember(string label, string value) => Vault.TokenFor(label, value);
+    public string Remember(string label, string value)
+    {
+        var tok = Vault.TokenFor(label, value);
+        lock (_lock) _fromRecord.Add(tok);
+        return tok;
+    }
 
     internal List<Hit> RawSpans(string text)
     {
@@ -278,6 +333,7 @@ public sealed class PHISession
     /// <summary>Decide what a TTS engine gets for this LLM reply (which may hold tokens).</summary>
     public TtsRoute ForTts(string text, string engine)
     {
+        text = Speakable(text, engine);
         var tokens = Vault.Token.Matches(text).Select(m => m.Value).Where(t => Vault.ValueOf(t) is not null).ToList();
         var labels = tokens.Select(t => Vault.LabelOf(t)!).ToList();
         var raw = RawLabels(text);
@@ -308,6 +364,52 @@ public sealed class PHISession
     /// routes for the whole sentences it could release (see <see cref="PHIZero.TtsStream.SentenceCut"/>).</summary>
     public TtsStream TtsStream(string engine) => new PHIZero.TtsStream(this, engine);
 
+    static readonly Regex SpokenToken = new($@"\[({string.Join("|", Rules.TokenLabels)})(?:_\d+)?\]|\b({string.Join("|", Rules.TokenLabels)})_\d+\b",
+                                            RegexOptions.CultureInvariant);
+
+    /// <summary>What may be said at all, before routing (v0.8). Token-shaped text this call did not issue becomes
+    /// neutral words (A3; never a guessed value). A SECRET is never spoken. With the read-back gate on (N1), a
+    /// record value of a gated label the caller did not say is held until verified, then spoken in part only.
+    /// Same rule as phizero.guard.Session._speakable.</summary>
+    string Speakable(string text, string engine)
+    {
+        var unknown = new List<string>();
+        text = SpokenToken.Replace(text, m =>
+        {
+            if (m.Value.StartsWith('[') && Vault.ValueOf(m.Value) is not null) return m.Value;
+            unknown.Add(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+            return Rules.UnknownToken;
+        });
+        if (unknown.Count > 0)
+            Guard.Ledger.Add("tts", "unknown_token", engine, unknown, "token not issued in this call, spoken as neutral words", Id);
+        var rb = Policy.ReadBack;
+        List<string> secret = [], held = [], part = [];
+        text = Vault.Token.Replace(text, m =>
+        {
+            var t = m.Value;
+            var lab = Vault.LabelOf(t);
+            if (lab == "SECRET") { secret.Add(lab); return Rules.Neutral.GetValueOrDefault("SECRET", "that code"); }
+            bool gated;
+            lock (_lock) gated = rb.Enabled && lab is not null && rb.Labels.Contains(lab) && _fromRecord.Contains(t) && !_callerSaid.Contains(t);
+            if (!gated) return t;
+            if (Verified && rb.PartialAfterVerified)
+            {
+                var alnum = new string((Vault.ValueOf(t) ?? "").Where(char.IsAsciiLetterOrDigit).ToArray());
+                var tail = alnum.Length > rb.PartialChars ? alnum[^rb.PartialChars..] : alnum;
+                part.Add(lab!);
+                return "the one ending in " + string.Join(" ", tail.ToCharArray());
+            }
+            held.Add(lab!);
+            return Rules.Neutral.GetValueOrDefault(lab!, Rules.UnknownToken);
+        });
+        if (secret.Count > 0) Guard.Ledger.Add("tts", "blocked", engine, secret, "a secret is never spoken", Id);
+        if (held.Count > 0)
+            Guard.Ledger.Add("tts", "held", engine, held, Verified ? "read-back gate: never read back in full"
+                                                                   : "read-back gate: record value, caller not verified", Id);
+        if (part.Count > 0) Guard.Ledger.Add("tts", "partial", engine, part, "read-back gate: last characters only", Id);
+        return text;
+    }
+
     // ---- tools ----
 
     /// <summary>Real values back only for labels this tool may get; raw PHI of other labels is blocked.
@@ -337,6 +439,13 @@ public sealed class PHISession
             }
         }
         var outp = (IDictionary<string, object?>)Walk(new Dictionary<string, object?>(args))!;
+        var badIds = (cfg?.IdArgs ?? []).Where(k => args.TryGetValue(k, out var v) && !Issued(v)).ToList();
+        if (badIds.Count > 0)
+        {
+            var labs = badIds.Select(_ => "ID_NUMBER").ToList();
+            Guard.Ledger.Add(hop, "blocked", labels: labs, reason: $"id argument(s) [{string.Join(", ", badIds)}] not issued in this call", session: Id);
+            throw new PHIBlockedException(hop, labs, $"tool '{tool}': [{string.Join(", ", badIds)}] must be a token or a tool result from this call");
+        }
         if (bad.Count > 0)
         {
             Guard.Ledger.Add(hop, "blocked", labels: bad, reason: "PHI label not in tool allowlist", session: Id);
@@ -346,15 +455,60 @@ public sealed class PHISession
         return outp;
     }
 
-    /// <summary>Mask what a tool returns before it goes back into the LLM context.</summary>
-    public object? ToolResult(string tool, object? result) => result switch
+    /// <summary>v0.8 (N7): a token this call issued, or a value a tool returned in this call.</summary>
+    bool Issued(object? v)
     {
-        string s => Mask(s, "", $"tool:{tool}:result"),
-        JsonElement { ValueKind: JsonValueKind.String } je => Mask(je.GetString()!, "", $"tool:{tool}:result"),
-        IDictionary<string, object?> d => d.ToDictionary(kv => kv.Key, kv => ToolResult(tool, kv.Value)),
-        IList l => l.Cast<object?>().Select(x => ToolResult(tool, x)).ToList(),
-        _ => result,
-    };
+        var s = v switch
+        {
+            string str => str,
+            JsonElement { ValueKind: JsonValueKind.String } je => je.GetString(),
+            int or long => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture),
+            _ => null,
+        };
+        if (s is null) return false;
+        s = s.Trim();
+        var m = Vault.Token.Match(s);
+        if (m.Success && m.Length == s.Length && Vault.ValueOf(s) is not null) return true;
+        lock (_lock) return _toolValues.Contains(s);
+    }
+
+    /// <summary>Mask what a tool returns before it goes back into the LLM context.</summary>
+    public object? ToolResult(string tool, object? result)
+    {
+        switch (result)
+        {
+            case string s: return MaskToolString(tool, s);
+            case JsonElement { ValueKind: JsonValueKind.String } je: return MaskToolString(tool, je.GetString()!);
+            case IDictionary<string, object?> d: return d.ToDictionary(kv => kv.Key, kv => ToolResult(tool, kv.Value));
+            case IList l: return l.Cast<object?>().Select(x => ToolResult(tool, x)).ToList();
+            case int or long:
+                lock (_lock) _toolValues.Add(Convert.ToString(result, System.Globalization.CultureInfo.InvariantCulture)!);
+                return result;
+            default: return result;
+        }
+    }
+
+    string MaskToolString(string tool, string s)
+    {
+        var outp = Mask(s, "", $"tool:{tool}:result");
+        lock (_lock)
+            foreach (var v in new[] { s.Trim(), outp.Trim() })
+                if (v.Length <= 64) _toolValues.Add(v);  // an ID the model may pass to the next tool
+        return outp;
+    }
+
+    // ---- memory hop ----
+
+    /// <summary>v0.8 (N3): mask text before an agent-memory or vector-store write. Every find becomes this
+    /// session's token, so it stops resolving when the session ends (EndSession purges the vault). Labels in
+    /// policy memory.allow_labels are written as real values. Never a SECRET.</summary>
+    public string ForMemory(string text, string? engine = null)
+    {
+        var outp = Mask(text, "", "memory", engine);
+        if (Learn(outp).Count > 0) outp = MaskKnown(outp, "memory", engine);
+        var allow = Policy.Memory.AllowLabels.Where(l => l != "SECRET").ToHashSet();
+        return allow.Count > 0 ? Vault.Rehydrate(outp, allow) : outp;
+    }
 }
 
 /// <summary>Streamed LLM text -> TTS routes, one per releasable piece (<see cref="PHISession.TtsStream"/>).</summary>
@@ -421,6 +575,23 @@ internal static class Text
     public static string Blank(string text) => Placeholder.Replace(text, m => new string(' ', m.Length));
 
     public static bool ContainsToken(string text) => Vault.Token.IsMatch(text);
+
+    /// <summary>v0.8 (N5): the keypad digits in text (spec/rules.yaml `keypad`): the first group that matched.</summary>
+    public static List<(int Start, int End)> KeypadSpans(string bare)
+    {
+        var outp = new List<(int, int)>();
+        if (Rules.Keypad is not { } rx) return outp;
+        foreach (Match m in rx.Matches(bare))
+        {
+            var g = m.Groups.Cast<Group>().Skip(1).FirstOrDefault(x => x.Success);
+            if (g is null) continue;
+            int a = g.Index, b = g.Index + g.Length;
+            while (b > a && bare[b - 1] is ' ' or ',') b--;
+            while (a < b && bare[a] is ' ' or ',') a++;
+            if (b > a) outp.Add((a, b));
+        }
+        return outp;
+    }
 
     /// <summary>Spans of text that equal or sound like a word of a watched value.</summary>
     public static List<(int Start, int End, string Label, string Value)> WatchFind(string text, List<(string Label, string Value)> watched)
