@@ -1,0 +1,114 @@
+2026-12-21T12:28:28.6904481Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-21T12:28:34.4537063Z Debug heard: Hi, this is [NAME_2]. Text=Hi, this is [NAME_2].
+2026-12-21T12:28:40.4206611Z Debug model reply: Can you confirm your date of birth? Text=Can you confirm your date of birth?
+2026-12-21T12:28:40.4561919Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-21T12:28:46.7066196Z Debug heard: It's [DOB_1]. Text=It's [DOB_1].
+2026-12-21T12:28:47.5057706Z Debug model reply: And your medical record number, please? Text=And your medical record number, please?
+2026-12-21T12:28:47.5493112Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-21T12:28:54.2991881Z Debug heard: [MRN_1]. Text=[MRN_1].
+2026-12-21T12:28:55.1229956Z Debug model reply: What is the reason for the visit? Text=What is the reason for the visit?
+2026-12-21T12:28:55.1524022Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-21T12:29:02.2849009Z Debug heard: a follow-up for my blood pressure. Text=a follow-up for my blood pressure.
+2026-12-21T12:29:03.6657821Z Debug model reply: I have Tuesday at ten AM. Does that work? Text=I have Tuesday at ten AM. Does that work?
+2026-12-21T12:29:03.7141283Z Information turn 4: 0 tokens to the model Turn=4 Tokens=0
+2026-12-21T12:29:09.7042146Z Debug heard: Yes, Tuesday works. Text=Yes, Tuesday works.
+2026-12-21T12:29:11.0884101Z Debug model reply: What is the best number to call you back on? Text=What is the best number to call you back on?
+2026-12-21T12:29:11.1370963Z Information turn 5: 0 tokens to the model Turn=5 Tokens=0
+2026-12-21T12:29:19.1478140Z Debug heard: [PHONE_1]. Text=[PHONE_1].
+2026-12-21T12:29:21.5826266Z Debug model reply: Thank you, [NAME_2]. Your appointment is scheduled for Tuesday at [ID_NUMBER] AM. We’ll contact you at [PHONE_1] if needed. Have a great day! Goodbye. Text=Thank you, [NAME_2]. Your appointment is scheduled for Tuesday at [ID_NUMBER] AM. We’ll contact you at [PHONE_1] if needed. Have a great day! Goodbye.
+2026-12-21T12:29:21.6162514Z Information turn 6: 1 tokens to the model Turn=6 Tokens=1
+2026-12-21T12:29:27.3807679Z Information phone call ended after 6 turns Turns=6
+2026-12-21T12:29:27.9148049Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-21T12:29:33.2127240Z Debug heard: [NAME_2]. Text=[NAME_2].
+2026-12-21T12:29:33.9859344Z Debug model reply: What is your home address? Text=What is your home address?
+2026-12-21T12:29:34.0293611Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-21T12:29:40.6181007Z Debug heard: [ADDRESS_1]. Text=[ADDRESS_1].
+2026-12-21T12:29:41.3902104Z Debug model reply: What is your insurance member ID? Text=What is your insurance member ID?
+2026-12-21T12:29:41.4257216Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-21T12:29:49.4609887Z Debug heard: It is the Act [MEMBER_ID_1]. Text=It is the Act [MEMBER_ID_1].
+2026-12-21T12:29:51.2155173Z Debug model reply: What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:29:51.2510829Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-21T12:29:57.5717538Z Debug heard: I've had headaches for two weeks. Text=I've had headaches for two weeks.
+2026-12-21T12:29:58.8376965Z Debug model reply: Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:29:58.8771606Z Information turn 4: 0 tokens to the model Turn=4 Tokens=0
+2026-12-21T12:29:59.5104002Z Information phone call ended after 4 turns Turns=4
+2026-12-21T12:30:00.0393090Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-21T12:30:06.1889416Z Debug heard: Hi, this is [NAME_2]. Text=Hi, this is [NAME_2].
+2026-12-21T12:30:07.0094994Z Debug model reply: Can you confirm your date of birth? Text=Can you confirm your date of birth?
+2026-12-21T12:30:07.0418946Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-21T12:30:14.1268118Z Debug heard: It's [DOB_1]. Text=It's [DOB_1].
+2026-12-21T12:30:14.9877574Z Debug model reply: And your medical record number, please? Text=And your medical record number, please?
+2026-12-21T12:30:15.0210926Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-21T12:30:22.1098111Z Debug heard: [MRN_1]. Text=[MRN_1].
+2026-12-21T12:30:23.0344073Z Debug model reply: What is the reason for the visit? Text=What is the reason for the visit?
+2026-12-21T12:30:23.0687141Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-21T12:30:30.0212867Z Debug heard: a follow-up for my blood pressure. Text=a follow-up for my blood pressure.
+2026-12-21T12:30:31.2586137Z Debug model reply: I have Tuesday at ten AM. Does that work? Text=I have Tuesday at ten AM. Does that work?
+2026-12-21T12:30:31.3007208Z Information turn 4: 0 tokens to the model Turn=4 Tokens=0
+2026-12-21T12:30:37.2046118Z Debug heard: Yes, Tuesday works. Text=Yes, Tuesday works.
+2026-12-21T12:30:38.5826142Z Debug model reply: What is the best number to call you back on? Text=What is the best number to call you back on?
+2026-12-21T12:30:38.6196475Z Information turn 5: 0 tokens to the model Turn=5 Tokens=0
+2026-12-21T12:30:46.0346486Z Debug heard: [PHONE_1]p[ID_NUMBER_1]. Text=[PHONE_1]p[ID_NUMBER_1].
+2026-12-21T12:30:48.6932895Z Debug model reply: Thank you, [NAME_2]. Your appointment is scheduled for Tuesday at [ID_NUMBER] AM. You can reach us at [PHONE_1] if you need to make any changes. Have a great day! Goodbye. Text=Thank you, [NAME_2]. Your appointment is scheduled for Tuesday at [ID_NUMBER] AM. You can reach us at [PHONE_1] if you need to make any changes. Have a great day! Goodbye.
+2026-12-21T12:30:48.7250698Z Information turn 6: 2 tokens to the model Turn=6 Tokens=2
+2026-12-21T12:30:54.5600900Z Information phone call ended after 6 turns Turns=6
+2026-12-21T12:30:55.0836554Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-21T12:31:00.2585321Z Debug heard: [NAME_1]. Text=[NAME_1].
+2026-12-21T12:31:00.9630503Z Debug model reply: What is your home address? Text=What is your home address?
+2026-12-21T12:31:00.9965455Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-21T12:31:07.7547554Z Debug heard: [ADDRESS_1]. Text=[ADDRESS_1].
+2026-12-21T12:31:08.4737431Z Debug model reply: What is your insurance member ID? Text=What is your insurance member ID?
+2026-12-21T12:31:08.5101285Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-21T12:31:16.2936618Z Debug heard: It is the X[MEMBER_ID_1]. Text=It is the X[MEMBER_ID_1].
+2026-12-21T12:31:17.7127977Z Debug model reply: What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:31:17.7464977Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-21T12:31:24.2086963Z Debug heard: I've had headaches for two weeks. Text=I've had headaches for two weeks.
+2026-12-21T12:31:25.6961832Z Debug model reply: Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:31:25.7347527Z Information turn 4: 0 tokens to the model Turn=4 Tokens=0
+2026-12-21T12:31:26.3358960Z Information phone call ended after 4 turns Turns=4
+2026-12-21T12:31:26.8475290Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-21T12:31:33.7810647Z Debug heard: Hi, this is [NAME_1]. Text=Hi, this is [NAME_1].
+2026-12-21T12:31:34.6453903Z Debug model reply: Can you confirm your date of birth? Text=Can you confirm your date of birth?
+2026-12-21T12:31:34.6801953Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-21T12:31:43.0019045Z Debug heard: It's [DOB_1]. Text=It's [DOB_1].
+2026-12-21T12:31:43.8822359Z Debug model reply: And your medical record number, please? Text=And your medical record number, please?
+2026-12-21T12:31:43.9165166Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-21T12:31:51.3803622Z Debug heard: [MRN_1]. Text=[MRN_1].
+2026-12-21T12:31:52.2859772Z Debug model reply: What is the reason for the visit? Text=What is the reason for the visit?
+2026-12-21T12:31:52.3231929Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-21T12:31:58.6290041Z Debug heard: a follow-up for my blood pressure. Text=a follow-up for my blood pressure.
+2026-12-21T12:31:59.7664303Z Debug model reply: I have Tuesday at ten AM. Does that work? Text=I have Tuesday at ten AM. Does that work?
+2026-12-21T12:31:59.7983868Z Information turn 4: 0 tokens to the model Turn=4 Tokens=0
+2026-12-21T12:32:05.9175127Z Debug heard: Yes, Tuesday works. Text=Yes, Tuesday works.
+2026-12-21T12:32:07.1228406Z Debug model reply: What is the best number to call you back on? Text=What is the best number to call you back on?
+2026-12-21T12:32:07.1613743Z Information turn 5: 0 tokens to the model Turn=5 Tokens=0
+2026-12-21T12:32:14.8977887Z Debug heard: [PHONE_1]. Text=[PHONE_1].
+2026-12-21T12:32:17.7223732Z Debug model reply: Thank you, [NAME_1]. Your appointment is scheduled for Tuesday at [ID_NUMBER] AM. We’ll contact you at [PHONE_1] if needed. Have a great day! Goodbye. Text=Thank you, [NAME_1]. Your appointment is scheduled for Tuesday at [ID_NUMBER] AM. We’ll contact you at [PHONE_1] if needed. Have a great day! Goodbye.
+2026-12-21T12:32:17.7576935Z Information turn 6: 1 tokens to the model Turn=6 Tokens=1
+2026-12-21T12:32:23.9767024Z Information phone call ended after 6 turns Turns=6
+2026-12-21T12:32:24.5130304Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-21T12:32:30.8211024Z Debug heard: [NAME_2]. Text=[NAME_2].
+2026-12-21T12:32:31.5802899Z Debug model reply: What is your home address? Text=What is your home address?
+2026-12-21T12:32:31.6174881Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-21T12:32:38.3020670Z Debug heard: [ADDRESS_1]. Text=[ADDRESS_1].
+2026-12-21T12:32:39.0382773Z Debug model reply: What is your insurance member ID? Text=What is your insurance member ID?
+2026-12-21T12:32:39.0755329Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-21T12:32:47.1695196Z Debug heard: It is the X[MEMBER_ID_1]. Text=It is the X[MEMBER_ID_1].
+2026-12-21T12:32:48.6302357Z Debug model reply: What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:32:48.6666816Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-21T12:32:55.0885637Z Debug heard: I've had headaches for two weeks. Text=I've had headaches for two weeks.
+2026-12-21T12:32:56.3520555Z Debug model reply: Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:32:56.3851294Z Information turn 4: 0 tokens to the model Turn=4 Tokens=0
+2026-12-21T12:32:56.9669516Z Information phone call ended after 4 turns Turns=4

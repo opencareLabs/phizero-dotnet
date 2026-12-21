@@ -1,0 +1,24 @@
+2026-12-21T12:33:15.2397703Z Debug heard: Hi, this is Marisol Quintero. Text=Hi, this is Marisol Quintero.
+2026-12-21T12:33:16.1588285Z Debug model reply: Can you confirm your date of birth? Text=Can you confirm your date of birth?
+2026-12-21T12:33:22.8286607Z Debug heard: It's March 7th, 1960. Text=It's March 7th, 1960.
+2026-12-21T12:33:23.3048979Z Debug model reply: And your medical record number, please? Text=And your medical record number, please?
+2026-12-21T12:33:30.3510952Z Debug heard: 018 159 08. Text=018 159 08.
+2026-12-21T12:33:30.7913209Z Debug model reply: What is the reason for the visit? Text=What is the reason for the visit?
+2026-12-21T12:33:37.2945611Z Debug heard: a follow-up for my blood pressure. Text=a follow-up for my blood pressure.
+2026-12-21T12:33:37.8610041Z Debug model reply: I have Tuesday at ten AM. Does that work? Text=I have Tuesday at ten AM. Does that work?
+2026-12-21T12:33:43.6630349Z Debug heard: Yes, Tuesday works. Text=Yes, Tuesday works.
+2026-12-21T12:33:44.1958232Z Debug model reply: What is the best number to call you back on? Text=What is the best number to call you back on?
+2026-12-21T12:33:52.1529583Z Debug heard: 555-301-6613. Text=555-301-6613.
+2026-12-21T12:33:53.6408759Z Debug model reply: Thank you, Marisol. Your appointment is confirmed for Tuesday at 10 AM. You'll be contacted before your visit. Goodbye! Text=Thank you, Marisol. Your appointment is confirmed for Tuesday at 10 AM. You'll be contacted before your visit. Goodbye!
+2026-12-21T12:34:00.0053324Z Debug heard: Marisol Quintero. Text=Marisol Quintero.
+2026-12-21T12:34:00.5995423Z Debug model reply: Thank you, Marisol. What is your home address? Text=Thank you, Marisol. What is your home address?
+2026-12-21T12:34:07.2008890Z Debug heard: 21 Larksboro Lane, Dayton. Text=21 Larksboro Lane, Dayton.
+2026-12-21T12:34:07.7136394Z Debug model reply: Thank you. What is your insurance member ID? Text=Thank you. What is your insurance member ID?
+2026-12-21T12:34:15.5273396Z Debug heard: It is the Act 8609-13909. Text=It is the Act 8609-13909.
+2026-12-21T12:34:16.5405960Z Debug model reply: Thank you. What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day! Text=Thank you. What brings you in today?  
+
+Thank you for calling Riverside Family Clinic. Have a great day!
+2026-12-21T12:34:23.1441244Z Debug heard: I've had headaches for two weeks. Text=I've had headaches for two weeks.
+2026-12-21T12:34:24.2674447Z Debug model reply: Thank you for sharing that, Marisol. We’ll look into your headaches and schedule an appointment accordingly. Have a great day! Text=Thank you for sharing that, Marisol. We’ll look into your headaches and schedule an appointment accordingly. Have a great day!

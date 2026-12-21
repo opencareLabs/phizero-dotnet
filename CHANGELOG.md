@@ -7,6 +7,24 @@ Nothing has been published to NuGet yet.
 
 ## [Unreleased]
 
+### Added (v0.8.1)
+- Spoken emails and SSNs from the shared spec (opencareLabs/phizero v0.8.1): on VoiceSafeKit's SpokenPII held-out
+  set .NET now hides 108 of 108 (v0.8: 104), the same as Python.
+- `DetectionSettings.KeepDatesPlaces` (`detection.keep_dates_places`, off by default) for clinics using HIPAA expert
+  determination; `tools/spokenpii-bench --keep-dates-places`.
+- `V081Tests`: the setting, and the shared 200-reply read-back set (`spec/readback-set.yaml`) gate on and off.
+
+### Fixed (v0.8.1)
+- Leak scan: a software version after a version key and digits at the edge of a long trace or span id are no
+  longer counted as pieces of a value (false hits, the same fix as Python).
+- `tools/azure-live --compare-text`: a `for_tts` step whose `expect` names the exact voice text (an unknown token
+  said as "that detail") is scored against that text, not as "changed a clean sentence".
+
+### Proof (v0.8.1)
+- Azure comparison rerun on v0.8.1 (Speech F0, de-id): Azure alone 9 of 18 at the model, PHIZero 0 of 18; spec
+  cases with a value through, Azure alone 33 of 95, PHIZero 0 of 97. Phone test, split number, shared vault,
+  tricks, SpokenPII and the read-back set rerun too. The real Twilio call is carried from v0.7.
+
 ### Added (v0.8)
 - Cards and secrets from the shared spec (opencareLabs/phizero v0.8): `CARD`, `EXPIRY` (only in the card window) and
   `SECRET` (PINs, also in money form after "PIN", passwords and codes up to the end of the sentence, API keys). A

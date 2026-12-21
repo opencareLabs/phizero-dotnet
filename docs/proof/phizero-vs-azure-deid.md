@@ -1,5 +1,15 @@
 # Proof: PHIZero and the Azure de-identification service alone
 
+> **Latest run: v0.8.1, 21 Dec 2026.** The same harness was run again on the v0.8.1 branch (spec at phizero
+> `761be32`, the same `spec/` as the v0.8.1 PR head): call runs Azure alone 9 of 18 values at the AI model, PHIZero 0
+> of 18 (local finder, local + Azure, rules + Azure), PHIZero off 6 of 6; text cases with a value through, Azure alone
+> 33 of 95, PHIZero 0 of 97; other kinds hidden, Azure alone 9 of 10, PHIZero 10 of 10. The table is in the
+> [README](../../README.md#proof-with-real-cloud-services) and is printed from the evidence by
+> `python tools/proof_card.py --table`. Evidence: [`evidence-azure-v081/`](evidence-azure-v081/) (call runs, with
+> `values.json` from `--rescan`) and [`evidence-compare-v081/compare-text.json`](evidence-compare-v081/compare-text.json).
+> Azure cost read from Cost Management for 1 to 21 Dec: $0 ([`azure-cost.json`](evidence-azure-v081/azure-cost.json);
+> the data can lag a day). The rest of this page is the first run (17 Dec, v0.5) and its method.
+
 Date: 17 Dec 2026, about 21:20 to 22:05 IST (15:50 to 16:35 UTC). One Windows PC. **Fake patients only.**
 Code: `main` at `45d4fd3` plus this pull request (`tools/azure-live`: the `azure-plain` run and `--compare-text`).
 The library code (`src/`) was not changed. Shared spec: opencareLabs/phizero at `b2f6333`.

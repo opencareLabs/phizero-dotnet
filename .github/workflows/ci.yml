@@ -73,7 +73,7 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       PHIZERO_NER_MODEL: ${{ github.workspace }}/models/bert-base-NER
       NER_REV: 8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa  # Xenova/bert-base-NER (MIT), pinned
-      NEXT_SPEC_REF: 761be3297ee15cfcf81530947d49e2d03dd63827
+      NEXT_SPEC_REF: 3804f62f26f3e9c0f5d6703bebf17394fdacfe10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

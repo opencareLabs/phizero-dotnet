@@ -1,0 +1,20 @@
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"Hi, this is Marisol Quintero."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"It\u0027s March 7th, 1960."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"018 159 08."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"a follow-up for my blood pressure."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"Yes, Tuesday works."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"555-301-6613."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"Marisol Quintero."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"21 Larksboro Lane, Dayton."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"It is the Act 8609-13909."},"events":[]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.PhoneTest","tags":{"stt.text":"I\u0027ve had headaches for two weeks."},"events":[]}

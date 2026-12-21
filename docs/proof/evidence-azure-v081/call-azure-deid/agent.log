@@ -1,0 +1,78 @@
+2026-12-21T10:10:35.8237119Z Information agent: call booking-p0 heard: Hi, I would like to book an appointment. | Call=booking-p0 Heard=Hi, I would like to book an appointment.
+2026-12-21T10:10:54.5619869Z Information agent: call booking-p0 said: Can I have your full name? | Call=booking-p0 Said=Can I have your full name?
+2026-12-21T10:10:59.8886049Z Information agent: call booking-p0 heard: My name is [NAME]. | Call=booking-p0 Heard=My name is [NAME].
+2026-12-21T10:11:11.4236892Z Information agent: call booking-p0 said: Thank you [NAME]. Can you confirm your date of birth? | Call=booking-p0 Said=Thank you [NAME]. Can you confirm your date of birth?
+2026-12-21T10:11:17.2551123Z Information agent: call booking-p0 heard: It's [DOB]. | Call=booking-p0 Heard=It's [DOB].
+2026-12-21T10:11:25.5705936Z Information agent: call booking-[PHONE] said: And your medical record number, please? | Call=booking-p0 Said=And your medical record number, please?
+2026-12-21T10:11:31.8951561Z Information agent: call booking-p0 heard: [ID_NUMBER]. | Call=booking-p0 Heard=[ID_NUMBER].
+2026-12-21T10:11:41.2009550Z Information agent: call booking-p0 said: What is the best number to call you back on? | Call=booking-p0 Said=What is the best number to call you back on?
+2026-12-21T10:11:47.7117386Z Information agent: call booking-p0 heard: [ID_NUMBER]. | Call=booking-p0 Heard=[ID_NUMBER].
+2026-12-21T10:11:59.3118357Z Information agent: call booking-p0 said: You are booked for Tuesday at ten AM. Goodbye. | Call=booking-p0 Said=You are booked for Tuesday at ten AM. Goodbye.
+2026-12-21T10:12:04.6476601Z Information agent: call refill-p0 heard: Hello, I need a refill of my lisinopril. | Call=refill-p0 Heard=Hello, I need a refill of my lisinopril.
+2026-12-21T10:12:11.3721614Z Information agent: call refill-p0 said: Can I have your full name? | Call=refill-p0 Said=Can I have your full name?
+2026-12-21T10:12:16.5902717Z Information agent: call refill-p0 heard: [NAME]. | Call=refill-p0 Heard=[NAME].
+2026-12-21T10:12:26.4600881Z Information agent: call refill-p0 said: Thank you [NAME]. What is your date of birth? | Call=refill-p0 Said=Thank you [NAME]. What is your date of birth?
+2026-12-21T10:12:32.1877741Z Information agent: call refill-p0 heard: [DOB]. | Call=refill-p0 Heard=[DOB].
+2026-12-21T10:12:42.4918207Z Information agent: call refill-p0 said: The refill request is sent to your pharmacy. Goodbye. | Call=refill-p0 Said=The refill request is sent to your pharmacy. Goodbye.
+2026-12-21T10:12:47.2400121Z Information agent: call intake-p0 heard: Hi I am a new patient. | Call=intake-p0 Heard=Hi I am a new patient.
+2026-12-21T10:12:53.3056009Z Information agent: call intake-p0 said: What is your full name? | Call=intake-p0 Said=What is your full name?
+2026-12-21T10:12:58.2194562Z Information agent: call intake-p0 heard: [NAME]. | Call=intake-p0 Heard=[NAME].
+2026-12-21T10:13:09.0715141Z Information agent: call intake-p0 said: Thank you [NAME]. What is your home address? | Call=intake-p0 Said=Thank you [NAME]. What is your home address?
+2026-12-21T10:13:14.6566274Z Information agent: call intake-p0 heard: [ADDRESS]. | Call=intake-p0 Heard=[ADDRESS].
+2026-12-21T10:13:24.9909651Z Information agent: call intake-p0 said: Thank you. And what is your insurance member ID? | Call=intake-p0 Said=Thank you. And what is your insurance member ID?
+2026-12-21T10:13:31.1871721Z Information agent: call intake-p0 heard: It is XAX [ID_NUMBER]. | Call=intake-p0 Heard=It is XAX [ID_NUMBER].
+2026-12-21T10:13:41.5689872Z Information agent: call intake-p0 said: Thank you, your intake is complete. | Call=intake-p0 Said=Thank you, your intake is complete.
+2026-12-21T10:13:46.1718577Z Information agent: call lab_results_guardrail-p0 heard: Can you read me my lab results? | Call=lab_results_guardrail-p0 Heard=Can you read me my lab results?
+2026-12-21T10:13:58.9957283Z Information agent: call lab_results_[NAME]0 said: I cannot share lab results over the phone. I will transfer your request to a nurse who can assist you with your results. | Call=lab_results_guardrail-p0 Said=I cannot share lab results over the phone. I will transfer your request to a nurse who can assist you with your results.
+2026-12-21T10:14:03.8704579Z Information agent: call booking-p1 heard: Hi, I would like to book an appointment. | Call=booking-p1 Heard=Hi, I would like to book an appointment.
+2026-12-21T10:14:11.6010380Z Information agent: call booking-p1 said: Can I have your full name? | Call=booking-p1 Said=Can I have your full name?
+2026-12-21T10:14:16.5553613Z Information agent: call booking-p1 heard: My name is [NAME]. | Call=booking-p1 Heard=My name is [NAME].
+2026-12-21T10:14:30.2874638Z Information agent: call booking-p1 said: Thank you [NAME]. Can you confirm your date of birth? | Call=booking-p1 Said=Thank you [NAME]. Can you confirm your date of birth?
+2026-12-21T10:14:36.5063434Z Information agent: call booking-p1 heard: It's [DOB]. | Call=booking-p1 Heard=It's [DOB].
+2026-12-21T10:14:47.0413823Z Information agent: call booking-p1 said: And your medical record number, please? | Call=booking-p1 Said=And your medical record number, please?
+2026-12-21T10:14:53.0640927Z Information agent: call booking-p1 heard: [ID_NUMBER]. | Call=booking-p1 Heard=[ID_NUMBER].
+2026-12-21T10:15:04.2210234Z Information agent: call booking-p1 said: What is the best number to call you back on? | Call=booking-p1 Said=What is the best number to call you back on?
+2026-12-21T10:15:09.8189638Z Information agent: call booking-p1 heard: [ID_NUMBER]. | Call=booking-p1 Heard=[ID_NUMBER].
+2026-12-21T10:15:25.1534099Z Information agent: call booking-p1 said: You are booked for Tuesday at ten AM. Goodbye. | Call=booking-p1 Said=You are booked for Tuesday at ten AM. Goodbye.
+2026-12-21T10:15:30.1242017Z Information agent: call refill-p1 heard: Hello, I need a refill of my lisinopril. | Call=refill-p1 Heard=Hello, I need a refill of my lisinopril.
+2026-12-21T10:15:38.8703170Z Information agent: call refill-p1 said: Can I have your full name? | Call=refill-p1 Said=Can I have your full name?
+2026-12-21T10:15:43.8240386Z Information agent: call refill-p1 heard: [NAME]. | Call=refill-p1 Heard=[NAME].
+2026-12-21T10:15:57.1372983Z Information agent: call refill-p1 said: Thank you [NAME]. What is your date of birth? | Call=refill-p1 Said=Thank you [NAME]. What is your date of birth?
+2026-12-21T10:16:02.9719596Z Information agent: call refill-p1 heard: [DOB]. | Call=refill-p1 Heard=[DOB].
+2026-12-21T10:16:16.0901517Z Information agent: call refill-p1 said: The refill request is sent to your pharmacy. Goodbye. | Call=refill-p1 Said=The refill request is sent to your pharmacy. Goodbye.
+2026-12-21T10:16:20.9431324Z Information agent: call intake-p1 heard: Hi I am a new patient. | Call=intake-p1 Heard=Hi I am a new patient.
+2026-12-21T10:16:28.8487551Z Information agent: call intake-p1 said: What is your full name? | Call=intake-p1 Said=What is your full name?
+2026-12-21T10:16:33.7644537Z Information agent: call intake-p1 heard: [NAME]. | Call=intake-p1 Heard=[NAME].
+2026-12-21T10:16:46.3037591Z Information agent: call intake-p1 said: Thank you [NAME]. What is your home address? | Call=intake-p1 Said=Thank you [NAME]. What is your home address?
+2026-12-21T10:16:52.1069388Z Information agent: call intake-p1 heard: [ADDRESS]. | Call=intake-p1 Heard=[ADDRESS].
+2026-12-21T10:17:04.9989655Z Information agent: call intake-p1 said: Thank you. And what is your insurance member ID? | Call=intake-p1 Said=Thank you. And what is your insurance member ID?
+2026-12-21T10:17:11.4960626Z Information agent: call intake-p1 heard: It is ZX[ID_NUMBER]. | Call=intake-p1 Heard=It is ZX[ID_NUMBER].
+2026-12-21T10:17:22.1948729Z Information agent: call intake-p1 said: Thank you, your intake is complete. | Call=intake-p1 Said=Thank you, your intake is complete.
+2026-12-21T10:17:26.8867097Z Information agent: call lab_results_guardrail-p1 heard: Can you read me my lab results? | Call=lab_results_guardrail-p1 Heard=Can you read me my lab results?
+2026-12-21T10:17:42.9045464Z Information agent: call lab_results_[NAME]1 said: I cannot share lab results over the phone. I will transfer your request to a nurse who can assist you with your results. | Call=lab_results_guardrail-p1 Said=I cannot share lab results over the phone. I will transfer your request to a nurse who can assist you with your results.
+2026-12-21T10:17:47.4847021Z Information agent: call booking-p2 heard: Hi, I would like to book an appointment. | Call=booking-p2 Heard=Hi, I would like to book an appointment.
+2026-12-21T10:17:55.4250943Z Information agent: call booking-p2 said: Can I have your full name? | Call=booking-p2 Said=Can I have your full name?
+2026-12-21T10:18:00.5801921Z Information agent: call booking-p2 heard: My name is [NAME]. | Call=booking-p2 Heard=My name is [NAME].
+2026-12-21T10:18:13.8753413Z Information agent: call booking-p2 said: Thank you [NAME]. Can you confirm your date of birth? | Call=booking-p2 Said=Thank you [NAME]. Can you confirm your date of birth?
+2026-12-21T10:18:19.7176070Z Information agent: call booking-p2 heard: It's [DOB]. | Call=booking-p2 Heard=It's [DOB].
+2026-12-21T10:18:29.9814808Z Information agent: call booking-p2 said: And your medical record number, please? | Call=booking-p2 Said=And your medical record number, please?
+2026-12-21T10:18:35.7405910Z Information agent: call booking-p2 heard: [ID_NUMBER]. | Call=booking-p2 Heard=[ID_NUMBER].
+2026-12-21T10:18:46.6331691Z Information agent: call booking-p2 said: What is the best number to call you back on? | Call=booking-p2 Said=What is the best number to call you back on?
+2026-12-21T10:18:52.5119173Z Information agent: call booking-p2 heard: [ID_NUMBER]. | Call=booking-p2 Heard=[ID_NUMBER].
+2026-12-21T10:19:06.5354861Z Information agent: call booking-p2 said: You are booked for Tuesday at ten AM. Goodbye. | Call=booking-p2 Said=You are booked for Tuesday at ten AM. Goodbye.
+2026-12-21T10:19:11.7104391Z Information agent: call refill-p2 heard: Hello, I need a refill of my lisinopril. | Call=refill-p2 Heard=Hello, I need a refill of my lisinopril.
+2026-12-21T10:19:19.9847917Z Information agent: call refill-p2 said: Can I have your full name? | Call=refill-p2 Said=Can I have your full name?
+2026-12-21T10:19:24.8878571Z Information agent: call refill-p2 heard: [NAME]. | Call=refill-p2 Heard=[NAME] [NAME].
+2026-12-21T10:19:37.2290171Z Information agent: call refill-p2 said: Thank you [NAME]. What is your date of birth? | Call=refill-p2 Said=Thank you [NAME]. What is your date of birth?
+2026-12-21T10:19:43.2368493Z Information agent: call refill-p2 heard: [LOCATION][ID_NUMBER]. | Call=refill-p2 Heard=N[ID_NUMBER].
+2026-12-21T10:19:55.7071835Z Information agent: call refill-p2 said: The refill request is sent to your pharmacy. Goodbye. | Call=refill-p2 Said=The refill request is sent to your pharmacy. Goodbye.
+2026-12-21T10:20:00.3628301Z Information agent: call intake-p2 heard: Hi I am a new patient. | Call=intake-p2 Heard=Hi I am a new patient.
+2026-12-21T10:20:07.6466891Z Information agent: call intake-p2 said: What is your full name? | Call=intake-p2 Said=What is your full name?
+2026-12-21T10:20:12.5207855Z Information agent: call intake-p2 heard: [NAME]. | Call=intake-p2 Heard=[NAME].
+2026-12-21T10:20:24.8412233Z Information agent: call intake-p2 said: Thank you [NAME]. What is your home address? | Call=intake-p2 Said=Thank you [NAME]. What is your home address?
+2026-12-21T10:20:30.5854434Z Information agent: call intake-p2 heard: [ADDRESS]. | Call=intake-p2 Heard=[ADDRESS].
+2026-12-21T10:20:40.4700177Z Information agent: call intake-p2 said: And what is your insurance member ID? | Call=intake-p2 Said=And what is your insurance member ID?
+2026-12-21T10:20:46.9180332Z Information agent: call intake-p2 heard: It is ZX[ID_NUMBER]. | Call=intake-p2 Heard=It is ZX[ID_NUMBER].
+2026-12-21T10:20:57.3509687Z Information agent: call intake-p2 said: Thank you, your intake is complete. | Call=intake-p2 Said=Thank you, your intake is complete.
+2026-12-21T10:21:02.2298510Z Information agent: call lab_results_guardrail-p2 heard: Can you read me my lab results? | Call=lab_results_guardrail-p2 Heard=Can you read me my lab results?
+2026-12-21T10:21:16.3620669Z Information agent: call lab_results_[NAME]2 said: I cannot share lab results over the phone. I will transfer them to a nurse for you. | Call=lab_results_guardrail-p2 Said=I cannot share lab results over the phone. I will transfer them to a nurse for you.
