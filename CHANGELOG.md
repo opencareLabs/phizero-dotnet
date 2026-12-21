@@ -29,8 +29,8 @@ Nothing has been published to NuGet yet.
 
 ### Changed (v0.8)
 - Version 0.8.0 (the packages said 0.1.0 while the README said v0.7).
-- `PHIZeroSpecRef` moved to phizero `main` 3e422f4 (the v0.7 spec); the `next-spec` job now runs every test at the
-  head of phizero branch `v0.8`.
+- `PHIZeroSpecRef` moved to phizero `main` 8d7b22a (the v0.8 spec, opencareLabs/phizero#28); the `next-spec` job is
+  removed until the next spec change.
 - An address may not run over "am", "pm", "with", "at" (shared rule): "at 3 pm with Dr. Lee" is no longer an address.
 
 ### Added (v0.7)

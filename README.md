@@ -271,7 +271,7 @@ patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 
 | Tests (v0.8) | Count | Source |
 |---|---|---|
-| xUnit, `PHIZero.Tests` | 232 passed, 7 skipped at the pinned spec (3e422f4 on phizero `main`: the v0.8 tests skip there); 255 passed with the v0.8 spec (phizero branch `v0.8`, the `next-spec` job) | [CI](https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml) |
+| xUnit, `PHIZero.Tests` | 255 passed at the pinned v0.8 spec (8d7b22a on phizero `main`) | [CI](https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml) |
 | xUnit, `PHIZero.Observability.Tests` (v0.8) | 11: Sentry events, transactions, breadcrumbs and logs, OTLP export to a fake endpoint, `phizero map`; each leak test has a control that leaks without PHIZero | [`tests/PHIZero.Observability.Tests/`](tests/PHIZero.Observability.Tests/) |
 | v0.8 guard tests | 16: secrets, unknown tokens, the read-back scripts gate on and off, tool ID arguments, the memory hop, a multi-step tool loop, exception text, keypad and secret fields, the map JSON shape | [`V08Tests.cs`](tests/PHIZero.Tests/V08Tests.cs) |
 | Shared cases from `spec/cases/`, run by both libraries | 90 (16 new in v0.8: cards, expiry, PINs, passwords, codes, API keys, keypad entries, secret log fields, tokens the voice must not say) | [shared spec](docs/SHARED-SPEC.md) |
@@ -281,7 +281,8 @@ patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 | Kokoro first audio, PC CPU (median of 15, v0.6) | 1.04 s (v0.5 way in the same run: 3.2 s) | [docs/local-tts.md](docs/local-tts.md), [evidence](docs/proof/evidence-v06/kokoro-speed-dotnet.json) |
 
 The shared spec is pinned to a commit on phizero `main` (`PHIZeroSpecRef` in `Directory.Build.props`); CI fails
-when the pin is not on `main`, and a `next-spec` job runs every test at the head of the open phizero spec PR.
+when the pin is not on `main`. While a spec change waits in an open phizero PR, a `next-spec` job runs every test at
+its head.
 
 ### Phone calls (stand-ins and one real call)
 
