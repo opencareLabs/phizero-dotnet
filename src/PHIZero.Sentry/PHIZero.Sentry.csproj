@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>PHIZero.Sentry</PackageId>
+    <RootNamespace>PHIZero.Sentry</RootNamespace>
+    <Description>Sentry for .NET without PHI: a safe options preset and scrub hooks for error events, transactions and spans, breadcrumbs and Sentry logs. Values are masked with the PHIZero detector and vault; frame names, files and line numbers stay. Its own package, so PHIZero core users get no Sentry dependency.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Sentry" Version="7.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PHIZero\PHIZero.csproj" />
+  </ItemGroup>
+
+</Project>
