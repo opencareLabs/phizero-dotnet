@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.SemanticKernel.Core" Version="1.83.0" />
     <PackageReference Include="OpenTelemetry" Version="1.22.0" />
-    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
   </ItemGroup>
 
