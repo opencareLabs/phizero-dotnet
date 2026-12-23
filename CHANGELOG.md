@@ -13,6 +13,8 @@ Nothing has been published to NuGet yet.
 - `DetectionSettings.KeepDatesPlaces` (`detection.keep_dates_places`, off by default) for clinics using HIPAA expert
   determination; `tools/spokenpii-bench --keep-dates-places`.
 - `V081Tests`: the setting, and the shared 200-reply read-back set (`spec/readback-set.yaml`) gate on and off.
+- `PHIZeroSpecRef` moved to phizero `main` 3fb0721 (the v0.8.1 spec, opencareLabs/phizero#29); the `next-spec` job
+  is removed.
 
 ### Fixed (v0.8.1)
 - Leak scan: a software version after a version key and digits at the edge of a long trace or span id are no

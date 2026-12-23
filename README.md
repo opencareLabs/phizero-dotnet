@@ -279,7 +279,7 @@ patients, 12 calls, 39 turns. "PHIZero off" is the same demo with the guard off.
 
 | Tests (v0.8.1) | Count | Source |
 |---|---|---|
-| xUnit, `PHIZero.Tests` | 272 passed at the v0.8.1 shared spec (phizero PR head, run on this PC; CI runs it at the pin and at the PR head) | [CI](https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml) |
+| xUnit, `PHIZero.Tests` | 272 passed at the pinned v0.8.1 spec (3fb0721 on phizero `main`) | [CI](https://github.com/opencareLabs/phizero-dotnet/actions/workflows/ci.yml) |
 | xUnit, `PHIZero.Observability.Tests` (v0.8) | 11: Sentry events, transactions, breadcrumbs and logs, OTLP export to a fake endpoint, `phizero map`; each leak test has a control that leaks without PHIZero | [`tests/PHIZero.Observability.Tests/`](tests/PHIZero.Observability.Tests/) |
 | v0.8.1 tests | 5 kinds: the keep-dates-and-places setting (off by default, keeps dates and places, still masks the rest) and the 200-reply read-back set gate on and off; plus leak-scan checks that SDK versions and trace-id digits are not pieces of a value | [`V081Tests.cs`](tests/PHIZero.Tests/V081Tests.cs), [`FuzzyTests.cs`](tests/PHIZero.Tests/FuzzyTests.cs) |
 | v0.8 guard tests | 16: secrets, unknown tokens, the read-back scripts gate on and off, tool ID arguments, the memory hop, a multi-step tool loop, exception text, keypad and secret fields, the map JSON shape | [`V08Tests.cs`](tests/PHIZero.Tests/V08Tests.cs) |
