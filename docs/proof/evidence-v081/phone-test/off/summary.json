@@ -1,0 +1,124 @@
+{
+  "label": "PC CPU",
+  "mode": "off",
+  "live": false,
+  "llm": "Ollama phizero-qwen3-4b at http://127.0.0.1:11434/v1",
+  "stt": "Whisper base.en (Whisper.net 1.9.1, CPU), energy end-of-speech",
+  "local_tts": "Kokoro-82M ONNX (PHIZero.Kokoro)",
+  "transport": "TwilioMediaStream (8 kHz mu-law) on Kestrel ws://127.0.0.1",
+  "patients": 1,
+  "phi_values": 6,
+  "phi_to_llm": 5,
+  "phi_to_cloud_tts": 1,
+  "phi_to_logs": 5,
+  "phi_to_traces": 5,
+  "phi_to_local_tts": 0,
+  "leaked_values": {
+    "llm": [
+      "Marisol",
+      "Quentaro",
+      "01815908",
+      "5553016613",
+      "ZX860913909"
+    ],
+    "cloud_tts": [
+      "Marisol"
+    ],
+    "logs": [
+      "Marisol",
+      "Quentaro",
+      "01815908",
+      "5553016613",
+      "ZX860913909"
+    ],
+    "traces": [
+      "Marisol",
+      "Quentaro",
+      "01815908",
+      "5553016613",
+      "ZX860913909"
+    ]
+  },
+  "turns_answered": "10 of 10",
+  "calls": [
+    {
+      "call": "booking-p0",
+      "kind": "booking",
+      "turns": 6,
+      "seconds": 44.9
+    },
+    {
+      "call": "intake-p0",
+      "kind": "intake",
+      "turns": 4,
+      "seconds": 30.1
+    }
+  ],
+  "caller_turns": [
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 6.9,
+      "media_frames_back": 35
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 6.7,
+      "media_frames_back": 35
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 7,
+      "media_frames_back": 35
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 6.6,
+      "media_frames_back": 35
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 5.8,
+      "media_frames_back": 35
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 9,
+      "media_frames_back": 35
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 5.9,
+      "media_frames_back": 25
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 6.6,
+      "media_frames_back": 25
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 8.3,
+      "media_frames_back": 25
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 7.2,
+      "media_frames_back": 25
+    }
+  ],
+  "kokoro_load_and_warm_s": 4.84,
+  "kokoro_first_audio_s": [],
+  "kokoro_first_audio_median_s": null,
+  "log_bytes": 2758,
+  "trace_spans": 20
+}

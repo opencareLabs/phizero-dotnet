@@ -1,0 +1,60 @@
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Hi, this is [NAME_2]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"It\u0027s [DOB_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[MRN_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"a follow-up for my blood pressure."},"events":["phone.turn","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Yes, Tuesday works."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[PHONE_1]."},"events":["phone.turn","tts.routed","tts.cloud","tts.routed","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[NAME_2]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[ADDRESS_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"It is the Act [MEMBER_ID_1]."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"I\u0027ve had headaches for two weeks."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Hi, this is [NAME_2]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"It\u0027s [DOB_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[MRN_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"a follow-up for my blood pressure."},"events":["phone.turn","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Yes, Tuesday works."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[PHONE_1]p[ID_NUMBER_1]."},"events":["phone.turn","tts.routed","tts.cloud","tts.routed","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[NAME_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[ADDRESS_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"It is the X[MEMBER_ID_1]."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"I\u0027ve had headaches for two weeks."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Hi, this is [NAME_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"It\u0027s [DOB_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[MRN_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"a follow-up for my blood pressure."},"events":["phone.turn","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"Yes, Tuesday works."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[PHONE_1]."},"events":["phone.turn","tts.routed","tts.cloud","tts.routed","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[NAME_2]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"[ADDRESS_1]."},"events":["phone.turn","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"It is the X[MEMBER_ID_1]."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud","tts.cloud"]}
+{"name":"stt.final","source":"PHIZero.PhoneTest","tags":{},"events":[]}
+{"name":"phone.turn","source":"PHIZero.Telephony","tags":{"stt.text":"I\u0027ve had headaches for two weeks."},"events":["phone.turn","tts.cloud","tts.cloud","tts.cloud"]}

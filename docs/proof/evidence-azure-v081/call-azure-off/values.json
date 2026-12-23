@@ -1,0 +1,56 @@
+[
+  {
+    "patient": 0,
+    "label": "NAME",
+    "value": "Marisol",
+    "llm_requests": "reached",
+    "cloud_tts": "reached",
+    "logs": "reached",
+    "traces": "reached"
+  },
+  {
+    "patient": 0,
+    "label": "NAME",
+    "value": "Quentaro",
+    "llm_requests": "reached",
+    "cloud_tts": "-",
+    "logs": "reached",
+    "traces": "reached"
+  },
+  {
+    "patient": 0,
+    "label": "MRN",
+    "value": "01815908",
+    "llm_requests": "reached",
+    "cloud_tts": "-",
+    "logs": "reached",
+    "traces": "reached"
+  },
+  {
+    "patient": 0,
+    "label": "PHONE",
+    "value": "5553016613",
+    "llm_requests": "reached",
+    "cloud_tts": "-",
+    "logs": "reached",
+    "traces": "reached"
+  },
+  {
+    "patient": 0,
+    "label": "ADDRESS",
+    "value": "Larkspur",
+    "llm_requests": "reached",
+    "cloud_tts": "-",
+    "logs": "reached",
+    "traces": "reached"
+  },
+  {
+    "patient": 0,
+    "label": "MEMBER_ID",
+    "value": "ZX860913909",
+    "llm_requests": "reached",
+    "cloud_tts": "-",
+    "logs": "reached",
+    "traces": "reached"
+  }
+]

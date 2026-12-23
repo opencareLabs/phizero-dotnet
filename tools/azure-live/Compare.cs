@@ -139,7 +139,7 @@ static class CompareText
                     "mask" => S(step["mask"]), "scrub" => S(step["scrub"]), "tool_result" => S(step["tool_result"]),
                     "for_tts" => S(step["for_tts"]), _ => string.Concat(((List<object>)step["tts_stream"]).Select(S)),
                 };
-                if (step.TryGetValue("expect", out var ex))
+                if (step.TryGetValue("expect", out var ex) && kind != "for_tts")  // a for_tts expect is the exact voice text, not masks
                 {
                     stepSecrets.AddRange(Spans(S(ex), input));
                     // a word the expect line keeps as an everyday word ("mark it down" vs the name Mark) is not scanned for
@@ -297,8 +297,11 @@ static class CompareText
         var over = new JsonArray();
         foreach (var p in L(step, "present").Where(p => !Tok.IsMatch(p))) if (!outp.Contains(p)) over.Add($"lost: {p}");
         int left = L(step, "absent").Count(a => sent.Contains(a));  // a part of a value left in: a leak, not an over-mask
-        if (step.TryGetValue("expect", out var ex) && !Tok.IsMatch(S(ex)) && outp != S(ex)) over.Add("changed text that must stay");
-        if (tts && step.TryGetValue("route", out var rt) && S(((Dictionary<object, object>)rt)["action"]) == "clean" && outp != S(step["for_tts"]))
+        bool ttsExpect = tts && step.ContainsKey("for_tts") && step.ContainsKey("expect");
+        if (step.TryGetValue("expect", out var ex) && !ttsExpect && !Tok.IsMatch(S(ex)) && outp != S(ex)) over.Add("changed text that must stay");
+        // v0.8: a for_tts step with expect names the exact voice text (an unknown token becomes "that detail"); else a clean sentence must not change
+        if (ttsExpect && outp != S(step["expect"])) over.Add("voice text not as the spec expects");
+        if (!ttsExpect && tts && step.TryGetValue("route", out var rt) && S(((Dictionary<object, object>)rt)["action"]) == "clean" && outp != S(step["for_tts"]))
             over.Add("changed a clean sentence");
         var kinds = leaks.Values.Concat(Enumerable.Repeat("part left", left)).Select(v => (JsonNode)v).ToArray();
         return new JsonObject { ["out"] = outp, ["leaks"] = leaks.Count + left, ["leak_kinds"] = new JsonArray(kinds), ["overmask"] = over };

@@ -1,0 +1,255 @@
+{
+  "label": "PC CPU",
+  "mode": "guarded",
+  "live": false,
+  "llm": "Ollama phizero-qwen3-4b at http://127.0.0.1:11434/v1",
+  "stt": "Whisper base.en (Whisper.net 1.9.1, CPU), energy end-of-speech",
+  "local_tts": "Kokoro-82M ONNX (PHIZero.Kokoro)",
+  "transport": "TwilioMediaStream (8 kHz mu-law) on Kestrel ws://127.0.0.1",
+  "patients": 3,
+  "phi_values": 18,
+  "phi_to_llm": 0,
+  "phi_to_cloud_tts": 0,
+  "phi_to_logs": 0,
+  "phi_to_traces": 0,
+  "phi_to_local_tts": 6,
+  "leaked_values": {
+    "llm": [],
+    "cloud_tts": [],
+    "logs": [],
+    "traces": []
+  },
+  "turns_answered": "30 of 30",
+  "calls": [
+    {
+      "call": "booking-p0",
+      "kind": "booking",
+      "turns": 6,
+      "seconds": 58.8
+    },
+    {
+      "call": "intake-p0",
+      "kind": "intake",
+      "turns": 4,
+      "seconds": 31.6
+    },
+    {
+      "call": "booking-p1",
+      "kind": "booking",
+      "turns": 6,
+      "seconds": 54.6
+    },
+    {
+      "call": "intake-p1",
+      "kind": "intake",
+      "turns": 4,
+      "seconds": 31.3
+    },
+    {
+      "call": "booking-p2",
+      "kind": "booking",
+      "turns": 6,
+      "seconds": 57.2
+    },
+    {
+      "call": "intake-p2",
+      "kind": "intake",
+      "turns": 4,
+      "seconds": 32.5
+    }
+  ],
+  "caller_turns": [
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 11.7,
+      "media_frames_back": 608
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 6.6,
+      "media_frames_back": 608
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 7.1,
+      "media_frames_back": 608
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 8.1,
+      "media_frames_back": 608
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 6.9,
+      "media_frames_back": 608
+    },
+    {
+      "call": "booking-p0",
+      "replied": true,
+      "seconds": 15.2,
+      "media_frames_back": 608
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 6.2,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 6.8,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 9.4,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p0",
+      "replied": true,
+      "seconds": 7.2,
+      "media_frames_back": 55
+    },
+    {
+      "call": "booking-p1",
+      "replied": true,
+      "seconds": 7,
+      "media_frames_back": 625
+    },
+    {
+      "call": "booking-p1",
+      "replied": true,
+      "seconds": 7.5,
+      "media_frames_back": 625
+    },
+    {
+      "call": "booking-p1",
+      "replied": true,
+      "seconds": 7.6,
+      "media_frames_back": 625
+    },
+    {
+      "call": "booking-p1",
+      "replied": true,
+      "seconds": 7.7,
+      "media_frames_back": 625
+    },
+    {
+      "call": "booking-p1",
+      "replied": true,
+      "seconds": 6.8,
+      "media_frames_back": 625
+    },
+    {
+      "call": "booking-p1",
+      "replied": true,
+      "seconds": 14.9,
+      "media_frames_back": 625
+    },
+    {
+      "call": "intake-p1",
+      "replied": true,
+      "seconds": 5.9,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p1",
+      "replied": true,
+      "seconds": 7,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p1",
+      "replied": true,
+      "seconds": 8.8,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p1",
+      "replied": true,
+      "seconds": 7.5,
+      "media_frames_back": 55
+    },
+    {
+      "call": "booking-p2",
+      "replied": true,
+      "seconds": 7.8,
+      "media_frames_back": 609
+    },
+    {
+      "call": "booking-p2",
+      "replied": true,
+      "seconds": 8.7,
+      "media_frames_back": 609
+    },
+    {
+      "call": "booking-p2",
+      "replied": true,
+      "seconds": 7.9,
+      "media_frames_back": 609
+    },
+    {
+      "call": "booking-p2",
+      "replied": true,
+      "seconds": 7,
+      "media_frames_back": 609
+    },
+    {
+      "call": "booking-p2",
+      "replied": true,
+      "seconds": 6.9,
+      "media_frames_back": 609
+    },
+    {
+      "call": "booking-p2",
+      "replied": true,
+      "seconds": 15.8,
+      "media_frames_back": 609
+    },
+    {
+      "call": "intake-p2",
+      "replied": true,
+      "seconds": 7.1,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p2",
+      "replied": true,
+      "seconds": 6.9,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p2",
+      "replied": true,
+      "seconds": 9.2,
+      "media_frames_back": 55
+    },
+    {
+      "call": "intake-p2",
+      "replied": true,
+      "seconds": 7.2,
+      "media_frames_back": 55
+    }
+  ],
+  "kokoro_load_and_warm_s": 3.9,
+  "kokoro_first_audio_s": [
+    0.726,
+    0.712,
+    0.655,
+    0.728,
+    0.765,
+    0.826
+  ],
+  "kokoro_first_audio_median_s": 0.728,
+  "log_bytes": 11404,
+  "trace_spans": 60
+}

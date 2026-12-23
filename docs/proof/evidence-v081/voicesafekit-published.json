@@ -1,0 +1,6 @@
+{
+ "about": "VoiceSafeKit's own published result on the same held-out file, copied as written. Not run by PHIZero.",
+ "source": "https://github.com/MohamadKanso/VoiceSafeKit/blob/f89d28fe1015d8384b58bfe1a243f7777ed795be/benchmarks/RESULTS-asr-heldout.md (line 5)",
+ "licence": "MIT, Copyright (c) 2026 Mohamad Kanso",
+ "row": "| VoiceSafeKit 0.7.1 | 99% (107/108) | 2% (1/40) |"
+}

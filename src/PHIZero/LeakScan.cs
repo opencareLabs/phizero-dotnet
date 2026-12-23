@@ -23,6 +23,21 @@ public static class LeakScan
     static readonly Regex Decimal = new(@"^\d\.\d$", RegexOptions.CultureInvariant);
     // a time, a date or a decimal with a fraction ("19:21:48.219", "13:51:33.896170Z", "2026-12-20", "8.25") is not a piece
     static readonly Regex Clock = new(@"^(?:\d+\.\d{2,}|\d{4}-\d{2}-\d{2}.*)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+    // a value right after a version key ("scope.version": "5.3.0", sdk.version=1.45.3) is a software version, not a piece
+    static readonly Regex VersionKey = new(@"version[""']?\s*[:=]\s*[""']?$", RegexOptions.CultureInvariant);
+
+    /// <summary>A run at the edge of a long letters-and-digits word is part of an ID, not a piece: a trace or span id
+    /// such as "319c0e5f8a2b7d41" (12+ characters with a letter in them). Only a written run counts here.</summary>
+    static bool InLongId(string text, int start, int end)
+    {
+        for (int i = start; i < end; i++) if (!char.IsAsciiDigit(text[i])) return false;
+        int a = start, b = end;
+        while (a > 0 && char.IsAsciiLetterOrDigit(text[a - 1])) a--;
+        while (b < text.Length && char.IsAsciiLetterOrDigit(text[b])) b++;
+        if (b - a < 12) return false;
+        for (int i = a; i < b; i++) if (char.IsAsciiLetter(text[i])) return true;
+        return false;
+    }
 
     /// <summary>Digit runs that may be a piece of a value: 3+ digits, or 2 digits said on their own ("zero eight",
     /// "08."). A run inside a time, a date or a decimal with a fraction ("19:21:48.219", "2026-12-20", "8.25") is not a
@@ -38,11 +53,14 @@ public static class LeakScan
             var raw = m.Value.TrimEnd(' ', ',', '.', '-', '/', '(', ')', '+');
             var before = m.Index > 0 ? text[m.Index - 1] : ' ';
             var after = m.Index + raw.Length < text.Length ? text[m.Index + raw.Length] : ' ';
-            if (Clock.IsMatch(raw) || before == ':' || after == ':' || JsonNumber(text, m.Index))
-                continue;  // a time, a date, a decimal with a fraction, or a JSON number ("input_tokens": 166)
+            if (Clock.IsMatch(raw) || before == ':' || after == ':' || JsonNumber(text, m.Index)
+                || VersionKey.IsMatch(text.Substring(Math.Max(0, m.Index - 24), Math.Min(24, m.Index))))
+                continue;  // a time, a date, a decimal with a fraction, a JSON number ("input_tokens": 166) or a version
             if (d.Length >= 3)
             {
-                if (!(char.IsLetterOrDigit(before) && char.IsLetterOrDigit(after))) outp.Add(d);  // not inside an ID ("0x2a016bf0")
+                // not inside an ID ("0x2a016bf0") nor at the edge of a long one ("319c0e5f8a2b7d41")
+                if (!(char.IsLetterOrDigit(before) && char.IsLetterOrDigit(after)) && !InLongId(text, m.Index, m.Index + raw.Length))
+                    outp.Add(d);
                 continue;
             }
             if (!(char.IsLetterOrDigit(before) || ":-/#_=".Contains(before) || char.IsLetterOrDigit(after) || ":_".Contains(after)

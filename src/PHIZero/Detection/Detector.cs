@@ -126,8 +126,12 @@ public sealed class Detector
         }
         spans.AddRange(WholeAnswer(text, expected, spans));
         spans = GrowNames(text, spans).Where(s => !(s.Label == "NAME" && Rules.MedicineSlot(text, s.Start))).ToList();
+        if (_cfg.KeepDatesPlaces) spans = spans.Where(s => !KeptByExpertDetermination.Contains(s.Label)).ToList();
         return Merge(spans.Select(s => Trim(text, s)).OfType<Span>().ToList());
     }
+
+    /// <summary>v0.8.1: the labels <see cref="DetectionSettings.KeepDatesPlaces"/> leaves in the text.</summary>
+    public static readonly IReadOnlySet<string> KeptByExpertDetermination = new HashSet<string> { "DATE", "LOCATION" };
 
     /// <summary>The agent asked for one item and the reply is short: the reply is that item.</summary>
     static List<Span> WholeAnswer(string text, string? expected, List<Span> spans)

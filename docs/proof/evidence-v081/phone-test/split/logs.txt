@@ -1,0 +1,17 @@
+2026-12-21T12:35:25.8011440Z Information phone call started, [ID_NUMBER] Hz Rate=[ID_NUMBER]
+2026-12-21T12:35:31.7535838Z Debug heard: Hi, this is [NAME_2]. Text=Hi, this is [NAME_2].
+2026-12-21T12:35:37.6396865Z Debug model reply: And your medical record number, please? Text=And your medical record number, please?
+2026-12-21T12:35:37.6872740Z Information turn 1: 1 tokens to the model Turn=1 Tokens=1
+2026-12-21T12:35:43.4926591Z Debug heard: [ID_NUMBER_1]. Text=[ID_NUMBER_1].
+2026-12-21T12:35:44.2414047Z Debug model reply: What is the reason for the visit? Text=What is the reason for the visit?
+2026-12-21T12:35:44.2741425Z Information turn 2: 1 tokens to the model Turn=2 Tokens=1
+2026-12-21T12:35:46.9722757Z Debug heard: [ID_NUMBER_2]. Text=[ID_NUMBER_2].
+2026-12-21T12:35:48.0083311Z Debug model reply: Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:35:48.0386810Z Information turn 3: 1 tokens to the model Turn=3 Tokens=1
+2026-12-21T12:35:50.3814072Z Debug heard: [ID_NUMBER_3]. Text=[ID_NUMBER_3].
+2026-12-21T12:35:51.4562344Z Debug model reply: Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:35:51.4888088Z Information turn 4: 1 tokens to the model Turn=4 Tokens=1
+2026-12-21T12:35:57.7622815Z Debug heard: a follow-up for my blood pressure. Text=a follow-up for my blood pressure.
+2026-12-21T12:35:59.0083881Z Debug model reply: Thank you for calling Riverside Family Clinic. Have a great day! Goodbye. Text=Thank you for calling Riverside Family Clinic. Have a great day! Goodbye.
+2026-12-21T12:35:59.0431251Z Information turn 5: 0 tokens to the model Turn=5 Tokens=0
+2026-12-21T12:35:59.6463049Z Information phone call ended after 5 turns Turns=5
